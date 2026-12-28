@@ -1,0 +1,21 @@
+{
+  "title": "Explicit Matrices with Sign-Rank a Fixed Power Above the Square Root",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "email": "qianpeng@student.unimelb.edu.au",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "For every sufficiently large integer N, we construct an N × N sign matrix S_N with signrank_R(S_N) ≥ N^{1/2 + 10^{-8}} whose entries are computable in deterministic poly(log N) time. This breaks the √N barrier of Forster's spectral bound by a fixed power of N. The question of a linear lower bound for explicit matrices remains open. We bound the fourth moment of the singular values of a normalized realization using two estimates on a single weighted matrix with the prescribed signs. One controls its operator norm. The other bounds signed sums on rectangles with at most ⌈√N⌉ rows and columns. A quadratic phase over an odd-degree extension of the field with three elements gives both estimates. The local cancellation follows from an incidence bound for points and lines over these fields.",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "version": "1.0.0",
+  "publication_date": "2026-12-28"
+}
