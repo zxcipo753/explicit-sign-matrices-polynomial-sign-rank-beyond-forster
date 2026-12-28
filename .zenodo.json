@@ -1,5 +1,5 @@
 {
-  "title": "Explicit Matrices with Sign-Rank a Fixed Power Above the Square Root",
+  "title": "Explicit Sign-Rank via Rectangles and Opposite Corners",
   "creators": [
     {
       "name": "Peng, Qian",
@@ -11,11 +11,18 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "For every sufficiently large integer N, we construct an N × N sign matrix S_N with signrank_R(S_N) ≥ N^{1/2 + 10^{-8}} whose entries are computable in deterministic poly(log N) time. This breaks the √N barrier of Forster's spectral bound by a fixed power of N. The question of a linear lower bound for explicit matrices remains open. We bound the fourth moment of the singular values of a normalized realization using two estimates on a single weighted matrix with the prescribed signs. One controls its operator norm. The other bounds signed sums on rectangles with at most ⌈√N⌉ rows and columns. A quadratic phase over an odd-degree extension of the field with three elements gives both estimates. The local cancellation follows from an incidence bound for points and lines over these fields.",
+  "description": "For every sufficiently large order N, we construct a symmetric regular sign matrix of real sign-rank at least N^(1/2 + 1/6300). Its entries are computable deterministically in time polynomial in log N. The unweighted operator norm is O(√N log(2N)). All row and column sums are zero at even orders and equal to a common sign at odd orders. For N = p² − 1 with p prime and p ≡ 3 modulo 4, the construction is exactly balanced and the exponent improves to 1/2 + 1/180. The stronger exponent also holds at every sufficiently large order with O(log N) advice bits. We bound the fourth moment of a normalized realization by signed rectangle sums and count incidences at opposite corners on the graph of a finite-field norm. A trace test gives P-uniform polynomial-size circuits consisting of a single MOD₃ gate over conjunctions of literals, with sign-rank at least 2^((1/2 + 1/6260 − o(1))n) for n bits per party. The accompanying Python program checks finite examples and the rational exponent calculations.",
   "upload_type": "publication",
   "publication_type": "preprint",
+  "version": "2.0.0",
+  "publication_date": "2026-12-28",
   "access_right": "open",
   "license": "cc-by-4.0",
-  "version": "1.0.0",
-  "publication_date": "2026-12-28"
+  "keywords": [
+    "real sign-rank",
+    "finite fields",
+    "incidence geometry",
+    "communication complexity",
+    "circuit complexity"
+  ]
 }

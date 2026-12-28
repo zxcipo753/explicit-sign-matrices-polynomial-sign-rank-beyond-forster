@@ -1,7 +1,7 @@
 cff-version: "1.2.0"
-message: "If you use the verification code, please cite this release and the accompanying preprint."
+message: "Please cite this release when using the verification software or the accompanying preprint."
 type: software
-title: "Explicit Matrices with Sign-Rank a Fixed Power Above the Square Root"
+title: "Explicit Sign-Rank via Rectangles and Opposite Corners"
 authors:
   - family-names: "Peng"
     given-names: "Qian"
@@ -10,6 +10,12 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "1.0.0"
+version: "2.0.0"
 date-released: "2026-12-28"
 license: CC-BY-4.0
+keywords:
+  - real sign-rank
+  - finite fields
+  - incidence geometry
+  - communication complexity
+  - circuit complexity

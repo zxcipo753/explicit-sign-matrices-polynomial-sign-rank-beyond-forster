@@ -1,57 +1,62 @@
-# Explicit Matrices with Sign-Rank a Fixed Power Above the Square Root
+# Explicit Sign-Rank via Rectangles and Opposite Corners
 
-Qian Peng and Peiwei Wu  
-December 28, 2026 · Version 1.0.0
+**Qian Peng and Peiwei Wu**  
+Version 2.0.0 · December 28, 2026  
+Corresponding author — Qian Peng, [qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)
 
-For every sufficiently large integer $N$, the paper constructs an $N \times N$ sign matrix $S_N$ with $\operatorname{signrank}_{\mathbb R}(S_N) \ge N^{1/2 + 10^{-8}}$. A single deterministic algorithm computes an entry in time polynomial in $\log N$. The lower bound allows arbitrary real realizations with strict signs. A linear lower bound for explicit matrices remains open.
+[Read the preprint](main.pdf) · [LaTeX source](main.tex) · [Verification code](verify.py)
 
-## Reading the paper
+The paper constructs symmetric regular sign matrices with real sign-rank above the square root of their order by a fixed power. A realization must have the prescribed strict signs at every entry. Its magnitudes and precision are unrestricted.
 
-[The preprint](main.pdf) states the result in Theorem 1. Section 2 proves the fourth-moment inequality. Section 3 gives the entry algorithm and the operator norm estimate. Sections 4 and 5 bound the signed rectangle sums using point-line incidences. Section 6 combines the estimates and derives the exponent.
+## Results
 
-For two $n$-bit labels $x,y$, take $N=2^n$, $i=1+\operatorname{val}(x)$ and $j=1+\operatorname{val}(y)$. Here $\operatorname{val}$ is the unsigned binary value.
+The table gives the gain $c$ in the exponent $1/2+c$. The middle column allows constant factors and a fixed power of $\log(2N)$ in the denominator. The last column gives selected gains for the inequality $\mathrm{sr}(S_N)\ge N^{1/2+c}$ at all sufficiently large admissible orders.
 
-## Running the finite checks
+| Family and entry computation | Gain up to logarithms | Gain without losses |
+| --- | ---: | ---: |
+| All orders, deterministic | $1/6260$ | $1/6300$ |
+| $N=p^2-1$ for primes $p\equiv3\pmod4$, deterministic | $1/176$ | $1/180$ |
+| All orders with $O(\log N)$ bits of advice | $1/176$ | $1/180$ |
+| Earlier one-dimensional quadratic phase, Appendix A | $1/21978$ | $1/22000$ |
 
-Run both commands from this directory with Python 3.9 or later. The script uses only the standard library.
+In the first three rows an entry takes time polynomial in $\log(2N)$ with the indicated information. The unweighted operator norm is $O(\sqrt N\log(2N))$. All row and column sums are zero for even $N$ and equal to a common sign for odd $N$. The larger gain at arbitrary orders uses a supplied prime and nonsquare.
 
-```sh
+- **Sections 2–4** derive the moment inequality and count rectangles by covering the grid at each end of a diagonal.
+- **Sections 5–7** prove the character bounds, evaluate every ordered pair of energy terms and give the entry and bordering algorithms.
+- **Section 8** gives a P-uniform polynomial-size MOD₃ of ANDs of literals with sign-rank at least $2^{(1/2+1/6260-o(1))n}$ for $n$ bits per party. Exact balance uses additional constant depth. The threshold-of-majority gate bound assumes ordinary majorities of polynomial fan-in.
+- **Section 9** proves that the single-scale and multiscale estimates can certify exponents up to $7/12$ and $3/5$, respectively. The actual sign-ranks can be larger.
+
+## Verify the release
+
+Run these commands from the release directory. The verifier uses only the Python standard library and was tested with Python 3.9.6. It reads no input files and requires no network access.
+
+~~~sh
 python3 -I -B verify.py
 python3 -I -B -O verify.py
-```
+shasum -a 256 -c SHA256SUMS.txt
+~~~
 
-Both runs should exit with status zero and print the same output, ending in `PASS | finite checks only`. The checks use explicit exceptions so they remain active under optimization.
+Both Python runs should exit with status 0 and produce identical output ending in
 
-- The index tests cover orders 1 through 10,000 and binary labels through 13 bits.
-- Rational frames of orders 2, 4, 6 and 8 test the fourth-moment argument using a Gram matrix norm bound and the relaxed constant $7/3$.
-- The script checks the walk encoding on all 511 nonempty labelled three-by-three bipartite graphs. It tests scalar growth on small subsets of fields of orders 3 and 9, including the even-degree subplane example.
-- Fields of orders 3, 27 and 243 supply triple-sum, convolution, character and spectral tests. The script also checks the generating series recurrence over the field of order 3 and the rational arithmetic of the exponents.
+~~~text
+PASS: finite controls and exact loss arithmetic only.
+~~~
 
-In the test basis for the field of order 27, the exact signed rectangle maxima for the weighted matrix are
+The verifier checks the rational exponents, all 511 nonempty three-by-three bipartite graphs, 531 energy and opposite-point examples, 64 regular extensions and the binary encoding lengths through 199 bits. It also checks exact Gram powers 2 and 32 for the trace character at field orders 3 and 27, respectively.
 
-| Matrix order | Side limit | Maximum |
-| ---: | ---: | ---: |
-| 3 | 2 | 8 |
-| 5 | 3 | 14 |
-| 9 | 3 | 14 |
-| 10 | 4 | 24 |
-| 16 | 4 | 24 |
+**Grid coverage (P2-01).** The direct comparison now includes five-element sets. For each grid the verifier compares the count from the ratio histogram with a determinant test on every unordered triple of distinct grid points, weighted by six. It counts a case only after the comparison passes and requires exactly 142 comparisons. The field orders 3, 5 and 7 contribute 4, 26 and 112 cases respectively, including all 22 five-element sets.
 
-The script searches exhaustively for primitive polynomials in its small examples. The uniform entry algorithm in Section 3 uses deterministic irreducible-polynomial construction. The finite checks do not establish the asymptotic bound or the running time of that algorithm.
+The finite examples test identities and calculations. The proofs of the asymptotic statements are in the paper. The checksum manifest covers the citation file, this guide, the PDF, the LaTeX source and the verifier.
 
-## Rebuilding the PDF
+## Rebuild the paper
 
-[The LaTeX source](main.tex) includes its bibliography. The supplied PDF was built with Tectonic 0.17.0. To rebuild without changing the distributed PDF, run
+The bibliography and diagram are embedded in the source. To reproduce the offline build with Tectonic 0.17.0 and a populated TeX cache, write to a separate directory so that the release PDF remains available for comparison.
 
-```sh
-mkdir -p build
-SOURCE_DATE_EPOCH=1798459200 tectonic --outdir build main.tex
-```
-
-## Checking file integrity
-
-Run `shasum -a 256 -c SHA256SUMS.txt` on macOS or `sha256sum -c SHA256SUMS.txt` on Linux. The manifest covers `CITATION.cff`, `README.md`, `main.pdf`, `main.tex` and `verify.py`.
+~~~sh
+mkdir -p ../build
+SOURCE_DATE_EPOCH=1798459200 tectonic --only-cached --outdir ../build main.tex
+~~~
 
 ## Citation and license
 
-See [CITATION.cff](CITATION.cff) for the software citation. The preprint metadata is in `.zenodo.json`. This release uses the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/).
+[CITATION.cff](CITATION.cff) describes the software release. [Zenodo metadata](.zenodo.json) describes the accompanying preprint. This release uses the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/).

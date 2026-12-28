@@ -1,1085 +1,1672 @@
-\documentclass[11pt]{article}
-\usepackage[letterpaper,hmargin=1.15in,vmargin=1.00in]{geometry}
+\documentclass[11pt,twoside]{article}
+\usepackage[letterpaper,hmargin=1.16in,vmargin=1.08in,headheight=15pt,headsep=16pt]{geometry}
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage[protrusion=true,expansion=false]{microtype}
 \usepackage[hidelinks,allbordercolors={0 0 0},bookmarksnumbered=true]{hyperref}
 \hypersetup{
-  pdftitle={Explicit Matrices with Sign-Rank a Fixed Power Above the Square Root},
+  pdftitle={Explicit Sign-Rank via Rectangles and Opposite Corners},
   pdfauthor={Qian Peng and Peiwei Wu},
-  pdfsubject={Real sign-rank of explicit sign matrices},
-  pdfkeywords={sign-rank, explicit matrices, finite fields, point-line incidences}
+  pdfsubject={Lower bounds on the real sign-rank of explicit symmetric matrices},
+  pdfkeywords={sign-rank, finite fields, additive energy, incidence geometry, communication complexity}
 }
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
 \DeclareMathOperator{\rank}{rank}
 \DeclareMathOperator{\sgn}{sgn}
-\DeclareMathOperator{\signrank}{signrank}
 \DeclareMathOperator{\tr}{tr}
 \DeclareMathOperator{\Tr}{Tr}
-\DeclareMathOperator{\val}{val}
-\DeclareMathOperator{\poly}{poly}
-\newcommand{\sr}{\signrank_{\mathbb R}}
-\newcommand{\R}{\mathbb R}
+\DeclareMathOperator{\sr}{sr}
+\DeclareMathOperator{\Nm}{N}
+\DeclareMathOperator{\Mod}{MOD}
 \newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
 \newcommand{\E}{\mathbb E}
 \newcommand{\one}{\mathbf 1}
-\newcommand{\trans}{\mathsf T}
-\newcommand{\abs}[1]{\lvert #1\rvert}
-\newcommand{\norm}[1]{\lVert #1\rVert}
-\newcommand{\ip}[2]{\langle #1,#2\rangle}
-\newcommand{\eps}{\varepsilon}
-
-\setlength{\emergencystretch}{1.2em}
+\newcommand{\T}{\mathsf T}
+\newcommand{\op}{2\to 2}
+\newcommand{\AC}{\mathrm{AC}^0}
+\newcommand{\TC}{\mathrm{TC}^0}
+\newcommand{\less}{\mathrel{\lesssim_*}}
+\newcommand{\more}{\mathrel{\gtrsim_*}}
+\newcommand{\simlog}{\mathrel{\asymp_*}}
+\setlength{\emergencystretch}{1.6em}
 \clubpenalty=10000
 \widowpenalty=10000
 \displaywidowpenalty=10000
-\setlength{\skip\footins}{16pt plus 4pt minus 2pt}
+\setlength{\skip\footins}{15pt plus 3pt minus 2pt}
 \raggedbottom
 
-\title{Explicit Matrices with Sign-Rank\\a Fixed Power Above the Square Root}
-\author{Qian Peng\thanks{Corresponding author. E-mail: \texttt{qianpeng@student.unimelb.edu.au}.}
+\makeatletter
+\def\ps@paper{%
+  \def\@oddhead{\small\hfil\textsc{Explicit sign-rank via rectangles and opposite corners}\hfil\llap{\thepage}}%
+  \def\@evenhead{\small\rlap{\thepage}\hfil\textsc{Qian Peng and Peiwei Wu}\hfil}%
+  \let\@oddfoot\@empty\let\@evenfoot\@empty}
+\makeatother
+\pagestyle{paper}
+\title{Explicit Sign-Rank via Rectangles\\and Opposite Corners}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}.}
   \and Peiwei Wu}
 \date{December 28, 2026}
 
 \begin{document}
 \maketitle
-\vspace{-1.1em}
-
+\vspace{-1em}
 \begin{abstract}
-For every sufficiently large integer \(N\), we construct an \(N\times N\)
-sign matrix \(S_N\) with \mbox{\(\signrank_{\mathbb R}(S_N)\ge N^{1/2+10^{-8}}\)}
-whose entries are computable in deterministic \(\poly(\log N)\) time.
-This breaks the \(\sqrt N\) barrier of Forster's spectral bound by a
-fixed power of \(N\). The question of a linear lower bound for explicit
-matrices remains open.
-We bound the fourth moment of the singular values of a normalized
-realization using two estimates on a single weighted matrix with the
-prescribed signs. One controls its operator norm. The other bounds
-signed sums on rectangles with at most \(\lceil\sqrt N\rceil\) rows
-and columns. A quadratic phase over an odd-degree extension of
-\(\F_3\) gives both estimates. The local cancellation follows from
-an incidence bound for points and lines over these fields.
+For every sufficiently large \(N\), we construct a symmetric \(N\times N\)
+sign matrix of real sign-rank at least \(N^{1/2+1/6300}\).
+A deterministic algorithm computes an entry in time polynomial in
+\(\log N\). All row and column sums are equal, zero for even \(N\) and
+of absolute value one for odd \(N\). The operator norm is
+\(O(\sqrt N\log(2N))\). For \(N=p^2-1\) with \(p\) prime and
+\(p\equiv3\pmod4\), the lower bound improves to \(N^{1/2+1/180}\).
+This stronger exponent holds at every sufficiently large order with
+\(O(\log N)\) bits of advice.
+
+We bound the fourth moment of a normalized realization using signed sums
+on rectangles of unequal sides. For our finite-field construction, these
+sums are controlled by additive energy on the graph of a quadratic norm.
+Counting incidences from both ends of a diagonal gives the required
+energy saving. A trace test also gives polynomial-size uniform
+\(\Mod_3\)-of-AND circuits with sign-rank
+\(2^{(1/2+1/6260-o(1))n}\) or greater on \(n\) bits per party.
 \end{abstract}
 
-\section{Introduction}
+\section{Introduction}\label{sec:intro}
 
-The real sign-rank of \(S\in\{-1,1\}^{N\times N}\) is
+A sign matrix specifies only which entries of a real matrix are
+positive and which are negative. Its \emph{real sign-rank} is
 \[
-  \sr(S)=\min\bigl\{\rank R : R\in\R^{N\times N},\
-                    S_{ij}R_{ij}>0 \text{ for all } i,j\bigr\}.
+  \sr(S)=\min\{\rank M : M\in\R^{N\times N},\
+                        S_{ij}M_{ij}>0\ \text{for all }i,j\},
+       \qquad S\in\{-1,1\}^{N\times N}.
 \]
-The entries of a realizing matrix may have arbitrary magnitudes.
-In particular, there is no lower bound on the margin and no restriction
-on the precision of a realization.
+There is no restriction on the precision of \(M\) or the margin of
+the realization. Forster's spectral bound~\cite{Forster} gives
+\(\sr(S)\ge N/\|S\|_{\op}\). Since the sum of the squared singular
+values of \(S\) is \(N^2\), this bound can never exceed \(\sqrt N\).
+How much larger a lower bound can one prove for a matrix whose entries
+are efficiently computable? See Alon, Moran and Yehudayoff~\cite{AMY}
+for background on the explicit construction problem.
 
-Forster's spectral bound~\cite{Forster} gives
-\(\sr(S)\ge N/\norm{S}\), where \(\norm{\cdot}\) denotes the Euclidean
-operator norm. Every sign matrix has Frobenius norm \(N\), so its
-largest singular value is at least \(\sqrt N\). Hadamard matrices attain
-equality. Thus even a perfectly flat singular spectrum can yield only
-\(\sqrt N\) through this bound. We ask how far an explicit family can
-exceed this threshold.
+We call a sign matrix \emph{regular} if all row and column sums have
+the same value, and \emph{balanced} if that value is zero.
+Write \(U\less V\) for \(U\le C(\log(2N))^C V\) with a fixed
+constant \(C\), using \(\log(2q)\) in estimates over \(\F_q\).
+Write \(\simlog\) for comparison in both directions and \(O_*\) for
+big O with the same logarithmic allowance. The symbols
+\(\ll,\gg,\asymp\) allow constant factors only.
 
-\begin{theorem}\label{thm:main}
-A single deterministic algorithm takes \(N,i,j\) in binary with
-\(1\le i,j\le N\) and returns \(S_N(i,j)\in\{-1,1\}\) in
-\(\poly(\log N)\) bit operations. For every sufficiently large
-integer \(N\), the resulting matrix satisfies
+\begin{theorem}[All orders]\label{thm:all}
+A single deterministic algorithm, given \(N,i,j\) in binary with
+\(1\le i,j\le N\), computes \(S_N(i,j)\) in time polynomial in
+\(\log(2N)\). The matrices \(S_N\) are symmetric regular sign matrices
+with common sum zero for even \(N\) and of absolute value one for odd
+\(N\). They satisfy
 \[
-                         \sr(S_N)\ge N^{1/2+10^{-8}}.
+  \sr(S_N)\more N^{1/2+1/6260},
+  \qquad \|S_N\|_{\op}\ll \sqrt N\log(2N).
 \]
+In particular, \(\sr(S_N)\ge N^{1/2+1/6300}\) for every sufficiently
+large \(N\).
 \end{theorem}
 
-\paragraph{Context.}
-Alon, Moran and Yehudayoff~\cite{AMY} discuss the difficulty of
-improving the explicit square-root lower bound. The choice of family
-matters. Amano~\cite{Amano} proves that the Sylvester Hadamard matrices
-have sign-rank \(\Theta(\sqrt N)\). For both Paley Hadamard families
-over prime fields, Song~\cite{Song} obtains a lower bound of order
-\(\sqrt N(\log N)^{1/3}\). For our family of general sign matrices,
-the gain over \(\sqrt N\) eventually exceeds every fixed power of
-\(\log N\).
-
-\paragraph{Proof idea.}
-Fix a matrix \(F\) with the desired signs and with \(\abs{F_{ij}}\ge1\).
-We call \(F\) a witness. The entries of \(F\) are fixed before we
-consider any low-rank realization of its signs.
-Let \(M\) be a realization in Forster's normalization. If its rank
-is small, then \(\sum_h\sigma_h(M)^4\) is large. This use of a fourth
-moment differs from the higher moments of row combinations in
-Bergamo's work on pattern matrices~\cite{Bergamo}.
-
-Expanding the moment gives a sum over four-cycles. Fix one edge
-\((i,j)\). In the matrix \(\abs M\) of entrywise absolute values, the
-column at \(j\) and the row at \(i\) assign weights to the two endpoints
-of the opposite edge. Gaussian rounding lets us control that edge by
-signed rectangle sums of \(F\). The operator norm of \(F\) controls
-the cost of summing over the initial edge. In particular, a power
-saving on rectangles of side \(\lceil\sqrt N\rceil\) gives a fixed
-power improvement over the spectral threshold when \(\norm F=O(\sqrt N)\).
-
-We take \(F\) to have entries \(2\) and \(-1\), according to whether
-the field trace of \((xy)^2+xy\) vanishes. Multiplicative characters
-give the global estimate. For the local estimate, the identity
+\begin{theorem}[Prime parameter]\label{thm:prime}
+For \(N=p^2-1\) with \(p\) prime and \(p\equiv3\pmod4\), there are
+symmetric balanced sign matrices with deterministic entry time
+polynomial in \(\log N\) and
 \[
-                    (xy)^2+xy=(x,x^2)\cdot(y,y^2)
+  \sr(S_N)\more N^{1/2+1/176},
+  \qquad \|S_N\|_{\op}\ll \sqrt N\log(2N).
 \]
-lets us study triple sums on a parabola. If too many triples
-had sums in a small set, they would force many point-line incidences
-and ultimately a subfield
-of size close to the square root of the field size. Choosing an odd
-extension degree rules out such a subfield.
+With \(O(\log N)\) advice bits depending only on \(N\), the same bounds
+hold at every order, with symmetry and the common sums of
+Theorem~\ref{thm:all}. In each case
+\(\sr(S_N)\ge N^{1/2+1/180}\) for all sufficiently large admissible orders.
+\end{theorem}
 
-Throughout, \(U\ll V\) and \(U=O(V)\) mean \(U\le cV\) with an
-absolute constant \(c\) in the indicated range. We write \(U\asymp V\)
-when both \(U\ll V\) and \(V\ll U\) hold.
-
-\section{From signed rectangles to sign-rank}\label{sec:rank}
-
-Write \([N]=\{1,\ldots,N\}\). For \(1\le K\le N\) an integer, define
+\begin{theorem}[Shallow circuits]\label{thm:circuit}
+There is a P-uniform family of polynomial-size circuits on two
+\(n\)-bit inputs. Each circuit has a single \(\Mod_3\) gate over ANDs
+of \(O(\log(2n))\) literals each. Its sign matrix satisfies
 \[
- D_K(F)=
- \max_{\substack{I,J\subseteq[N]\\ |I|,|J|\le K}}
- \ \max_{\substack{\alpha\in\{-1,1\}^{I}\\ \beta\in\{-1,1\}^{J}}}
- \left|\sum_{i\in I,\,j\in J}\alpha_i\beta_j F_{ij}\right|.
+             \sr(S)\ge 2^{(1/2+1/6260-o(1))n}.
 \]
-The signs are chosen separately on the two sides of the rectangle.
+A P-uniform family in \(\AC[3]\) achieves the same bound with symmetry
+and exact balance. A nonuniform \(\TC\) family achieves
+\(2^{(1/2+1/176-o(1))n}\).
+\end{theorem}
 
-\begin{theorem}\label{thm:moment}
-Let \(F\in\R^{N\times N}\) satisfy \(\abs{F_{ij}}\ge1\) everywhere.
-Set \(r=\sr(\sgn F)\), \(B=\norm F\) and \(C=\sinh(\pi/2)\).
-Then
-\begin{equation}\label{eq:moment}
-             \frac{N^4}{r^3}
-             \le C\,\frac{D_K(F)}{K^2}\,N B(B+K)^2 .
+Each bound in Theorem~\ref{thm:circuit} also holds, up to a polynomial
+factor, for the number of bottom gates in a threshold of ordinary
+majorities of polynomial fan-in computing the same function.
+Section~\ref{sec:circuits} gives the wire and communication bounds.
+The parameter \(n\) counts the bits on \emph{one} side of the matrix.
+
+\subsection{How the two kinds of rectangles enter}
+
+The operator norm controls an average over entire rows and columns.
+A low-rank realization also forces a large fourth moment of its singular
+values. When we expand this moment, each term uses the four corners of a
+submatrix. To bound the sum of these terms, we use cancellation on
+submatrices of many different shapes. At a prospective rank
+\(N^{1/2+c}\), the critical sizes in our estimate are
+\[
+                    h=N^{1/2+3c},\qquad t=N^{1/2+c}.
+\]
+Section~\ref{sec:moment} derives this asymmetry by following two steps
+of a path in the matrix of absolute values of the realization.
+
+The second kind of rectangle is geometric. Put \(V=\F_{q^2}\) and let
+\(Q\) be its norm over \(\F_q\). For \(x,y\in V^\times\) we evaluate
+\[
+       f(xy)=\Tr_{q^2/q}(xy)+Q(x)Q(y)=Q(1+xy)-1 .
+\]
+An additive character of this expression is a Fourier kernel on the
+lift \(x\mapsto(x,Q(x))\). Additive quadruples on the lift project to
+rectangles in the plane \(V\). A corner and its two side directions
+place the opposite corner in a Cartesian grid. Counting from each
+end of the diagonal and multiplying the two bounds removes the
+dependence on the numbers of rectangles at individual corners.
+
+Section~\ref{sec:grid} proves the grid estimate needed in odd extension
+degree. For prime fields we use the stronger Cartesian incidence
+theorem of Stevens and de Zeeuw~\cite{SdZ}. Section~\ref{sec:energy}
+converts both estimates into energy bounds. Sections~\ref{sec:local}
+and~\ref{sec:global} give the local and global character estimates.
+Section~\ref{sec:construction} computes the exponents and constructs
+the matrices, including their regular borders. Section~\ref{sec:limits}
+determines the limits of the moment inequalities. Appendix~\ref{sec:parabola}
+treats the one-dimensional phase \((xy)^2+xy\) by a separate argument.
+
+\section{From signed rectangles to even moments}\label{sec:moment}
+
+For a real \(N\times N\) matrix \(F\) define \(D_F(h,t)\) to be
+the maximum of
+\[
+ \left|\sum_{i\in I,\,j\in J}\alpha_i\beta_j F_{ij}\right|
+\]
+over \(|I|=h\), \(|J|=t\) and signs \(\alpha_i,\beta_j\).
+Suppose \(F\) is a \emph{witness} for \(S\), meaning
+\(S=\sgn F\) and \(|F_{ij}|\ge1\). Put \(B=\|F\|_{\op}\).
+
+\begin{lemma}[Moment bound]\label{lem:moment}
+Suppose \(B\less\sqrt N\) and, for all \(1\le h,t\le N\),
+\begin{equation}\label{eq:envelope}
+  \max\{D_F(h,t),D_{F^\T}(h,t)\}
+      \less \sum_\ell N^{\lambda_\ell} h^{1-d_\ell}t^{1-e_\ell},
+           \qquad 0\le d_\ell,e_\ell\le \tfrac12 .
 \end{equation}
-In particular, if \(K=\lceil\sqrt N\rceil\), \(B\ll\sqrt N\) and
-\(D_K(F)\ll K^2N^{-\xi}\), then \(r\gg N^{1/2+\xi/3}\).
-\end{theorem}
+The list of exponents is fixed and finite. Put
+\(g_\ell=(d_\ell+e_\ell)/2-\lambda_\ell\). Then
+\begin{equation}\label{eq:gain}
+    \sr(S)\more N^{1/2+c_*},
+        \qquad c_*=\min_\ell\frac{g_\ell}{3-3d_\ell-e_\ell}.
+\end{equation}
+\end{lemma}
 
-We give the normalization argument in detail to make clear why the
-estimate is uniform over real realizations.
+We prove the lemma via a recurrence for every fixed even moment.
+The fourth moment will give~\eqref{eq:gain}.
 
-\begin{lemma}[Radial normalization {\cite{Forster}}]\label{lem:frame}
-If \(\sr(S)=r\), there are unit vectors \(u_i,v_j\in\R^r\) such that
+\subsection{Normalizing a strict realization}
+
+Write \(r=\sr(S)\). Following Forster's normalization~\cite{Forster},
+start with a rank factorization in \(\R^r\). Perturb the row vectors
+\(w_i\) into general position, preserving all the strict signs. We
+transform rows by \(T\) and columns by \(T^{-\T}\) and then normalize
+each vector to length one. We claim we can make the resulting row
+vectors \(u_i\) satisfy \(\sum_i u_i u_i^\T=(N/r)I_r\).
+
+For \(r=N\), send the row basis to the coordinate basis. Otherwise
+minimize \(\sum_i\log\|Tw_i\|_2\) subject to \(|\det T|=1\).
+Compactness of the Grassmannians and general position give a common
+\(b>0\) such that at most \(j\) rows lie within distance \(b\) of any
+\(j\)-plane through zero for \(0\le j<r\). Write the singular values
+as \(s_1\ge\cdots\ge s_r\). By considering the span of the last \(j\)
+right singular vectors, the \((j+1)\)st smallest transformed length
+is at least \(b s_{r-j}\). Thus
 \[
-   \sgn\ip{u_i}{v_j}=S_{ij},
-   \qquad \sum_{i=1}^N u_i u_i^{\trans}=\frac Nr I_r .
+          \prod_i\|Tw_i\|_2
+          \ge b^N\Big(\prod_{a=1}^r s_a\Big)s_1^{N-r}
+          =b^N s_1^{N-r}.
 \]
+The determinant constraint now makes sublevel sets compact. At a
+minimizer, differentiation along \(\exp(tH)T\) for every traceless
+symmetric \(H\) gives \(\sum_i u_i^\T H u_i=0\). The frame operator
+is therefore scalar, and its trace is \(N\), as claimed.
+
+Let \(M_{ij}=\langle u_i,v_j\rangle\) be this normalized realization
+and \(X=|M|\) entrywise. Every column of \(M\) has squared norm
+\(N/r\), so \(\|M\|_F^2=N^2/r\) and \(0\le X_{ij}\le 1\).
+Let \(P_k\) be the alternating product of \(k\) factors, starting
+with \(X\), then \(X^\T\), and so on. Apply the power mean inequality
+to the at most \(r\) nonzero squared singular values, then take absolute
+values in the expansion of the trace. This gives
+\begin{equation}\label{eq:cycle}
+     \frac{N^{2k}}{r^{2k-1}}
+       \le \tr\big((MM^\T)^k\big)\le\|P_k\|_F^2 .
+\end{equation}
+The rank constraint enters before we pass to \(X\).
+
+\subsection{Two comparisons}
+
+Entrywise \(0\le X\le F\circ M\), where \(\circ\) is the Hadamard
+product. Taking absolute values of test vectors gives
+\(\|X\|_{\op}\le\|F\circ M\|_{\op}\le B\). For the second inequality,
+compress \(F\otimes I_r\) by the two isometries sending coordinate
+vectors to \(e_i\otimes u_i\) and \(e_j\otimes v_j\), respectively.
+
+For a common standard Gaussian vector \(\xi\), take the signs of
+\(\langle u_i,\xi\rangle\) and \(\langle v_j,\xi\rangle\).
+By rotational invariance in their plane, the expected product is
+\(2\arcsin(M_{ij})/\pi\). Since \(F_{ij}\arcsin(M_{ij})\ge X_{ij}\),
+\[
+          \sum_{I\times J} X_{ij}\le \frac{\pi}{2}D_F(h,t).
+\]
+The same comparison holds for \(X^\T\). This transfers the entire
+family of estimates~\eqref{eq:envelope} to nonnegative rectangle masses.
+
+\subsection{One more step along a path}
+
+For a nonnegative row \(z\) put \(m=\|z\|_1\), \(v=\|z\|_2^2\).
+Let \(w=zX\) or \(zX^\T\), and denote decreasing rearrangements by
+stars. We first show
+\begin{equation}\label{eq:sorted}
+ w_h^*\less\sum_\ell N^{\lambda_\ell}h^{-d_\ell}
+                      m^{1-2e_\ell}v^{e_\ell}.
+\end{equation}
+Average over the largest \(h\) outputs. Group inputs by consecutive
+blocks of ranks \([t,2t)\) with \(t\) a power of two. Apply the
+rectangle comparison with the output set first, using the appropriate
+orientation of~\eqref{eq:envelope}. The factor from an input block
+for a term with exponent \(e\) is bounded by
+\[
+ t^{1-e}z_t^*=(tz_t^*)^{1-2e}\big(t(z_t^*)^2\big)^e
+                   \le m^{1-2e}v^e .
+\]
+There are \(O(\log(2N))\) blocks. We omit zero rows throughout.
+
+Put \(b=\|w\|_1\). Also \(w_h^*\le b/h\). Bound the minimum of a sum
+and \(b/h\) by the sum of the termwise minima. For a term \(Ah^{-d}\)
+in~\eqref{eq:sorted}, interpolate with weight \(1/(2(1-d))\) on
+\(Ah^{-d}\) and the remaining weight on \(b/h\). Squaring gives a
+factor \(h^{-1}\), including at \(d=1/2\). Summing the harmonic series
+and using the fixed number of terms gives
+\begin{equation}\label{eq:interpolation}
+ \|w\|_2^2\less \sum_\ell
+ \left(N^{\lambda_\ell}m^{1-2e_\ell}v^{e_\ell}
+                        b^{1-2d_\ell}\right)^{1/(1-d_\ell)}.
+\end{equation}
+
+Take \(z\) successively to be the rows of \(P_j\), with \(w\) the
+corresponding rows of \(P_{j+1}\). The two mass vectors are
+\(P_j\one\) and \(P_{j+1}\one\). Their root mean squares are at most
+\(B^j\) and \(B^{j+1}\). The average of \(v\) is
+\(V_j=\|P_j\|_F^2/N\). In the average of~\eqref{eq:interpolation},
+H\"older's inequality applies to \(m^2,v,b^2\) with respective weights
+\((1-2e,2e,1-2d)/(2(1-d))\), which sum to one. Hence
+\begin{equation}\label{eq:path}
+ V_{j+1}\less\sum_\ell
+ \left(N^{\lambda_\ell} B^{j(1-2e_\ell)+(j+1)(1-2d_\ell)}
+                        V_j^{e_\ell}\right)^{1/(1-d_\ell)}.
+\end{equation}
+
+Write \(r=N^{1/2+c}\) and the inductive estimate as
+\(V_j\less N^{j-1/2-b_j}\). We have \(V_1=N/r\), while
+\eqref{eq:cycle} requires \(V_k\ge (N/r)^{2k-1}\). Substituting
+\(B\less\sqrt N\) into~\eqref{eq:path} yields, for each fixed \(k\),
+\begin{equation}\label{eq:rec}
+ \begin{gathered}
+ b_1=c,\qquad b_{j+1}=\min_\ell\frac{g_\ell+e_\ell b_j}{1-d_\ell},\\
+ b_k\le (2k-1)c+O_k\!\left(\frac{\log\log(3N)}{\log(2N)}\right).
+ \end{gathered}
+\end{equation}
+At \(k=2\) the minimizing term satisfies
+\(g_\ell\le(3-3d_\ell-e_\ell)c+O(\log\log(3N)/\log(2N))\).
+The denominator in~\eqref{eq:gain} is at least one. This proves
+Lemma~\ref{lem:moment}.\hfill\(\square\)
+
+The same calculation explains the critical sizes from the introduction.
+At \(h=N^{1/2+3c}\), \(t=N^{1/2+c}\), a term in~\eqref{eq:envelope}
+divided by \(ht\) is \(N^{-g_\ell-(3d_\ell+e_\ell)c}\).
+Equating its exponent to \(-3c\) gives precisely its threshold
+in~\eqref{eq:gain}.
+
+\section{Cartesian incidences in odd extension degree}\label{sec:grid}
+
+For the all-orders construction we need a Cartesian incidence estimate
+in fixed characteristic. In a field of square order a subfield can
+itself form a dense grid. We work with \(q=3^m\) for odd \(m\), so every
+proper subfield has size at most \(q^{1/3}\). The argument below uses
+restricted differences and ratio sets, following the sum-product
+methods of Bourgain, Katz and Tao~\cite{BKT}, Jones~\cite{Jones}
+and Li and Roche-Newton~\cite{LiRN}. We track the losses from two
+sets of multipliers separately.
+
+\begin{proposition}[Collinear triples]\label{prop:triples}
+For \(A\subset\F_q\) with \(n=|A|\ge1\), let \(T(A)\) count ordered
+collinear triples of distinct points of \(A^2\). Then
+\begin{equation}\label{eq:triples}
+ T(A)\ll n^{5-1/58}+n^{5-1/4}q^{1/12}
+                    +n^{5+1/54}q^{-1/54}.
+\end{equation}
+\end{proposition}
+
+\subsection{Restricted differences}
+
+\begin{lemma}\label{lem:graph}
+Suppose a bipartite graph between two subsets of an abelian group,
+each of size at most \(n\), has
+at least \(\delta n^2\) edges, \(0<\delta\le1\). Assume all the differences
+\(x-y\) on edges lie in a set of size at most \(n\). Then there is a set
+\(U\) of left vertices with
+\begin{equation}\label{eq:walks}
+                 |U|\gg\delta n,\qquad |U-U|\ll n\delta^{-5}.
+\end{equation}
 \end{lemma}
 
 \begin{proof}
-Factor a rank-\(r\) realization as \(R_{ij}=w_i^{\trans}z_j\).
-The strict signs persist in an open neighborhood of the row vectors.
-For any choice of \(r\) rows, dependence is the zero set of a nonzero
-determinant polynomial. Avoiding finitely many such sets, we can
-perturb the rows so that every \(r\) of them are independent.
-
-We seek an invertible linear map \(T\) such that the normalized images
-\(u_i=Tw_i/\norm{Tw_i}_2\) satisfy the frame identity. For \(r=N\)
-we can send the row basis to the standard basis. For \(r<N\), consider
-\[
-                 \Phi(T)=\sum_{i=1}^N\log\norm{Tw_i}_2,
-                 \qquad \abs{\det T}=1 .
-\]
-For \(0\le j<r\), the \((j+1)\)-st smallest distance of the \(w_i\)
-to a \(j\)-dimensional subspace is positive by general position.
-It varies continuously on the compact Grassmannian. Thus a common
-\(c>0\) works as a lower bound for every such subspace and every \(j\).
-
-Let \(s_1\ge\cdots\ge s_r>0\) be the singular values of \(T\).
-Outside distance \(c\) from the span of the bottom \(j\) right
-singular vectors, a vector has transformed length at least
-\(cs_{r-j}\). Hence the \((j+1)\)-st smallest transformed length is
-at least \(cs_{r-j}\). All lengths after the first \(r\) are at
-least \(cs_1\) as well. Consequently
-\[
-          \prod_i\norm{Tw_i}_2
-             \ge c^N\Bigl(\prod_{h=1}^r s_h\Bigr)s_1^{N-r}
-             = c^N s_1^{N-r}.
-\]
-On a sublevel set of \(\Phi\), this bounds \(s_1\) from above, and
-\(s_r\ge s_1^{-(r-1)}\). The sublevel set is compact, so a minimizer
-exists.
-
-For every traceless symmetric matrix \(H\), the variation \(e^{tH}T\)
-preserves the determinant. At a minimum the derivative at zero gives
-\[
-   0=\sum_i u_i^{\trans}Hu_i
-     =\tr\left(H\sum_i u_i u_i^{\trans}\right).
-\]
-The frame operator is therefore scalar, and its trace is \(N\).
-In both cases take \(v_j\) to be \(T^{-\trans}z_j\) divided by its
-length. The two transformations preserve the inner products before
-normalization, and the rescalings preserve their signs.
+Pad to \(n\) vertices per side. Call an ordered left pair poor if it
+has fewer than \(\delta^2 n/10000\) common neighbors. Choose a uniform
+right vertex. Let \(s\) be the size of its neighborhood and \(p\) the
+number of poor pairs in it. Then \(\E s^2\ge(\E s)^2\ge\delta^2 n^2\)
+and \(\E p\le\delta^2 n^2/10000\). Fix a neighborhood with
+\(s^2-100p\ge\delta^2 n^2/2\). Discard
+vertices with more than \(s/4\) poor partners in the neighborhood.
+At most \(4p/s\le s/25\) vertices are discarded. For
+any two remaining vertices there are at least \(s/2\) middle vertices
+in the original neighborhood good with both. Thus there are
+\(\gg\delta^5 n^3\) four-step walks for each such endpoint pair. For a
+fixed start the four edge differences recover the walk, and their
+alternating sum gives the endpoint difference. Choose one pair for
+each difference. There are at most \(n^4\) lists, proving~\eqref{eq:walks}.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:moment}]
-Apply Lemma~\ref{lem:frame} to \(S=\sgn F\). Write
-\(M_{ij}=\ip{u_i}{v_j}\) and \(X_{ij}=\abs{M_{ij}}\).
-Then \(0\le X_{ij}\le1\). For each \(j\), the frame identity gives
-\(\sum_i M_{ij}^2=N/r\), whence \(\norm M_{\mathrm F}^2=N^2/r\).
-Cauchy--Schwarz on the at most \(r\) nonzero squared singular values
-gives
-\begin{equation}\label{eq:cycles}
-\begin{aligned}
-  \frac{N^4}{r^3}
-  &\le \sum_h \sigma_h(M)^4
-   = \tr\bigl((MM^{\trans})^2\bigr)\\
-  &= \sum_{i,j,k,\ell} M_{ij}M_{kj}M_{i\ell}M_{k\ell}
-   \le \sum_{i,j,k,\ell} X_{ij}X_{kj}X_{i\ell}X_{k\ell}.
-\end{aligned}
-\end{equation}
-The indices range independently, including repeated rows and columns.
-The rank constraint has served its purpose before we pass to \(X\).
+\subsection{Two sets of multipliers}
 
-\smallskip
-\noindent\emph{Operator norm.}
-Let \(Y=F\circ M\), where \(\circ\) denotes entrywise multiplication.
-Sign agreement gives \(Y_{ij}=\abs{F_{ij}}X_{ij}\ge X_{ij}\).
-Define isometries by \(Ue_i=e_i\otimes u_i\) and
-\(Ve_j=e_j\otimes v_j\), with \(e_i\) the coordinate vectors.
-Then
+We now prove Proposition~\ref{prop:triples}.
+Vertical and horizontal triples contribute \(O(n^4)\). For the other
+triples all three coordinates on each axis are distinct. Their count
+is at most \(n^5\) since fixing two points and the first coordinate of
+the third suffices. Write this count as \(n^5/K\), \(K\ge1\), ignoring
+the zero case. We can assume \(K\le n^{1/58}\), since otherwise~\eqref{eq:triples}
+already holds. Bounded \(n\) can be absorbed in constants.
+
+Fix two distinct first coordinates \(b_1,b_2\) by averaging. As the
+third varies the ratios \(t=(b_3-b_1)/(b_2-b_1)\) form a set \(T\) of
+at most \(n\) elements, excluding \(0,1\). There are at least \(n^3/K\)
+solutions
 \[
-     Y=U^{\trans}(F\otimes I_r)V,\qquad
-     \norm Y\le B,\qquad \norm X\le B.
+                   x=(1-t)u+tv,\qquad x,u,v\in A,\quad t\in T
 \]
-Indeed, \(\abs{p^{\trans}Xq}\le\abs p^{\trans}Y\abs q\)
-for arbitrary real test vectors \(p,q\), with absolute values taken
-coordinatewise.
+with the three second coordinates distinct. Retain only outputs \(x\)
+participating in at least \(n^2/(2K)\) solutions. At least half the
+solutions remain. Fix a \(t\) contributing \(\gg n^2/K\) solutions.
+The pairs \((x,(1-t)u)\) are distinct, with differences in \(tA\).
+By Lemma~\ref{lem:graph} a subset \(U\) of retained outputs has size \(s\gg n/K\) and
+\(|U-U|\ll nK^5\ll sK^6\).
 
-\smallskip
-\noindent\emph{Mass on a rectangle.}
-For \(I,J\) of size at most \(K\), we claim that
-\begin{equation}\label{eq:mass}
-           \sum_{I\times J}X_{ij}\le
-           \sum_{I\times J}Y_{ij}\le C D_K(F).
+Return to \emph{all} the slopes. Average the guaranteed counts for
+\(x\in U\) over the input \(u\) to fix \(u_*\) with
+\(\gg sn/K\) pairs \((v-u_*,t)\) having nonzero product in \(U-u_*\).
+They are edges of a graph \(G\subset L\times R\) on nonzero elements
+with \(|L|,|R|\le n\). Write \(E\) for its edge count.
+
+For some nonzero \(\ell_0\in L,r_0\in R\), the graph induced between
+\(N_G(r_0)\) and \(N_G(\ell_0)\) has a nonempty subgraph of minimum degree
+\(\gg E^2/n^3\). Indeed the sum of these induced edge counts over all
+choices is \(\sum_{\ell r\in G}\deg(\ell)\deg(r)\gg E^3/n^2\), by discarding
+edges at endpoints of degree below \(E/(4n)\). The sum of the vertex
+counts is at most \(2nE\). Take a pair with at least the ratio of the
+sums, then iteratively delete vertices below half that edge-to-vertex
+ratio.
+
+Divide the surviving left and right sets by \(\ell_0,r_0\) respectively
+to obtain \(P,Q\). Set \(X=(U-u_*)/(\ell_0r_0)\) for this section only.
+The two neighborhood conditions and the surviving edges give
+\begin{equation}\label{eq:coeff}
+ \begin{gathered}
+ P,Q\subset X,\quad |X|=s,\quad |X-X|\ll sK^6,\qquad
+ H\gg E^2/n^3\gg s/K^3,\\
+ |\{y\in Q:ay\in X\}|\ge H \quad(a\in P),\\
+ |\{x\in P:bx\in X\}|\ge H \quad(b\in Q).
+ \end{gathered}
 \end{equation}
-Take a standard Gaussian vector \(g\in\R^r\) and round each vector
-to the sign of its inner product with \(g\). By rotational symmetry,
-the chance of opposite signs is the angle between the vectors divided
-by \(\pi\). Thus
-\[
- h_{ij}=\E\bigl[\sgn\ip{g}{u_i}\,\sgn\ip{g}{v_j}\bigr]
-       =\frac{2}{\pi}\arcsin M_{ij}.
-\]
-The formula also holds for parallel and antiparallel vectors.
-Multiplying the row signs and the column signs separately over
-\(d\) independent rounds realizes \(h_{ij}^d\) as an expected product
-of signs. For every positive integer \(d\), averaging the entire
-signed sum gives
-\[
-               \left|\sum_{I\times J}F_{ij}h_{ij}^d\right|
-               \le D_K(F).
-\]
-The power series for \(\sin(\pi t/2)\) has absolute coefficient sum
-\(\sinh(\pi/2)\). Substituting \(M_{ij}=\sin(\pi h_{ij}/2)\) in
-\(\sum_{I\times J}F_{ij}M_{ij}\) proves~\eqref{eq:mass}.
+Here \(H\) denotes the minimum degree and we used \(s\gg n/K\).
+Zero may belong to \(X\), and neither coefficient set contains zero.
 
-For \(a,b\in[0,1]^N\), this implies
-\begin{equation}\label{eq:weights}
-  a^{\trans}Xb\le C D_K(F)
-      \left(1+\frac{\norm a_1}{K}\right)
-      \left(1+\frac{\norm b_1}{K}\right).
+\subsection{Sums and coverings}
+
+For any coefficient \(a\in P\cup Q\) and any \(Y\subset X\), at least
+\(99\%\) of \(aY\) is covered by \(O(K^9)\) translates of \(X\). Indeed
+there is a set \(Z\subset X\) of size at least \(H\) with \(aZ\subset X\).
+For any remaining \(Y'\subset Y\), count the differences in
+\(a(Y'-Z)\subset a(X-X)\). Some translate of \(aZ\) covers at least
+\(|Y'||Z|/|X-X|\) elements of \(aY'\).
+Iterate until the uncovered fraction is at most \(1/100\). Negatives
+are covered by translates of \(-X\). We will use finitely many such
+covers on the same domain, retaining their intersection.
+
+To prove \(|X+X-X-X|\ll sK^{24}\) we use the minimal-growth
+argument of Petridis~\cite{Petridis}. Put
+\(D=|X-X|/s\), choose nonempty \(V\subset X\) minimizing
+\(\kappa=|V-X|/|V|\le D\). Then \(|V-X+C|\le\kappa |V+C|\) for every
+finite \(C\). Insert the translates \(V+c\) one at a time. If the part
+already present corresponds to \(W\subset V\), the increase after
+subtracting \(X\) is at most \(|V-X|-|W-X|\le\kappa(|V|-|W|)\).
+This proves the inequality, including empty overlaps. Thus
+\(|V-X-X|\le D^2|V|\). The triangle bound
+\(|B-C|\le |B-V||V-C|/|V|\) follows by fixing a representation of each
+difference and inserting any \(v\in V\) in the middle. Apply it to
+\(B=C=X+X\).
+
+For a set \(Y\) of size at least two write
+\[
+             R(Y)=\{(a-b)/(c-d):a,b,c,d\in Y,\ c\ne d\}.
+\]
+Whenever \(r\notin R(Y)\) the map \((x,y)\mapsto x+ry\) is injective on
+\(Y^2\). We can assume \(H\ge2\) since \(H\gg n/K^4\).
+
+\subsection{Comparing ratio sets}
+
+\paragraph{Different ratio sets.}
+If the ratio sets differ, exchange \(P,Q\) if needed and take
+\(r=(a-b)/(c-d)\in R(P)\setminus R(Q)\), with coefficients in \(P\).
+Take \(x,y\in Q\) from sets of size \(\ge H\) with \(cx,ay\in X\),
+respectively. Cover \(dx\) and \(by\) as above, retaining constant
+fractions of both sets. The values of \((c-d)(x+ry)=cx-dx+ay-by\)
+lie in \(O(K^{18})\) translates of \(X+X-X-X\). Injectivity therefore
+gives \(H^2\ll sK^{24+18}\), so \(s\ll K^{48}\).
+
+\paragraph{Failure of multiplicative closure.}
+Now suppose \(R(P)=R(Q)=D_0\). If for some \(p\in P\) and
+\(r=(a-b)/(c-d)\in D_0\) we have \(pr\notin D_0\), take \(x,y\in Q\)
+with \(cx,py\in X\), each from a set of size at least \(H\). Cover
+\(dx\), \(a(py)\) and \(b(py)\), the last two on the domain of \(py\) in
+\(X\). The image of \((c-d)x+(a-b)py\) has size at least a constant
+times \(H^2\) and at most \(O(sK^{24+27})\). This gives \(s\ll K^{57}\).
+
+\paragraph{Failure of translation invariance.}
+If \(r-1\notin D_0\) for some \(r=(a-b)/(c-d)\in D_0\), form
+\(U_1,U_2\subset Q\) exactly as in the first case, imposing \(cx,ay\in X\)
+and the covers for \(dx,by\). We have
+\[
+ |U_1+rU_2|\ll sK^{42},\quad |U_1-U_2|\ll sK^6,\quad
+ |U_1|,|U_2|\gg H .
+\]
+Injectivity of \(x+(r-1)y\) gives
+\[
+        |U_1|^2|U_2|\le4|U_1-U_2|\,|U_1+rU_2| .
+\]
+Indeed at least half the pairs have differences with multiplicity
+\(\ge |U_1||U_2|/(2|U_1-U_2|)\). Each representation
+\(x-y=x'-y'\) of such a difference supplies \((x'+ry,y')\) in
+\((U_1+rU_2)\times U_2\). Its difference recovers \(x+(r-1)y\),
+hence the original pair, and the second coordinate distinguishes
+representations. Consequently \(s\ll K^{57}\) here as well.
+
+\paragraph{The stable case.}
+Otherwise \(D_0-1=D_0\) and \(pD_0=D_0\) for every \(p\in P\) by
+finiteness. The additive period group of \(D_0\) contains \(1\) and
+is stable under multiplication by every \(p\in P\). It contains the
+subring generated by \(P\) and \(1\), which is a field by finiteness.
+If this is a proper subfield, \(n/K^4\ll H\le |P|\le q^{1/3}\).
+Otherwise \(D_0=\F_q\).
+
+In this last case average over \(r\) to find one for which the number
+of collisions of \(x+ry\) on \(X^2\) is \(\le s^2+s^4/q\). Off-diagonal
+collisions with different second coordinates determine \(r\) uniquely.
+Represent this \(r\) with coefficients in \(P\). Use the restrictions
+and covers of the first case. They may depend on \(r\), so we keep
+the collision bound on all of \(X^2\). Cauchy--Schwarz bounds the image from below
+by the square of the restricted domain size divided by the full
+collision count. Thus
+\[
+                 H^4/(s^2+s^4/q)\ll sK^{42}.
+\]
+Hence \(\min(s,q/s)\ll K^{54}\). In total, at least one of
+\(n\ll K^{58}\), \(n\ll K^4 q^{1/3}\) or \(q/n\ll K^{54}\) holds.
+Substitution into \(n^5/K\) gives the three terms of~\eqref{eq:triples}, respectively.\hfill\(\square\)
+
+\begin{corollary}[Grid incidences]\label{cor:grid}
+Let \(\mathcal G\) be an invertible affine image of a Cartesian grid
+with at most \(a\le q\) elements on each axis. The number of incidences
+between \(\mathcal G\) and \(L\) distinct lines satisfies
+\begin{equation}\label{eq:incidence}
+ I\ll L+L^{2/3}\left(a^{5-1/58}+q^{1/12}a^{5-1/4}
+                                 +q^{-1/54}a^{5+1/54}\right)^{1/3}.
 \end{equation}
-To see this, put \(t_a=\max(1,\norm a_1/K)\). The vector \(a/t_a\)
-lies in the unit cube with coordinate sum at most \(K\). All vertices
-of this polytope are integral. Two fractional coordinates admit
-opposite perturbations, while a single fractional coordinate leaves
-slack in the integral sum constraint. Thus \(a/t_a\) is a convex
-combination of indicators of sets of size at most \(K\). Decomposing
-\(b/t_b\) in the same way and applying~\eqref{eq:mass} bounds the
-bilinear form by \(C D_K(F)t_a t_b\). This proves~\eqref{eq:weights}.
+\end{corollary}
 
-\smallskip
-\noindent\emph{Summing over the initial edge.}
-Let \(d=X\one\), \(e=X^{\trans}\one\), where \(\one\) is the all-ones
-vector. For fixed \(i,j\), take \(a_j=X_{\cdot j}\) and
-\(b_i=X_{i\cdot}^{\trans}\). Their masses are \(e_j\) and \(d_i\).
-The last sum in~\eqref{eq:cycles} is
+\begin{proof}
+Undo the affine map and pad both axes to size \(a\). On lines with at least three
+points the cube of the occupancy is at most a constant times the
+number of ordered distinct triples. For different axes \(A,B\), the
+non-axis-parallel triple count is a scalar product of their ratio
+histograms, counting \((b_3-b_1)/(b_2-b_1)\) on distinct triples.
+Cauchy--Schwarz and~\eqref{eq:triples} bound it. The axis-parallel terms are
+\(O(a^4)\). Apply H\"older to the line occupancies.
+\end{proof}
+
+\section{Energy from opposite corners}\label{sec:energy}
+
+Let \(q\) be odd. Identify \(V=\F_{q^2}\) with a plane over \(\F_q\).
+For a nonsquare \(\nu\), a basis \(1,i\) with \(i^2=\nu\) gives
 \[
+ Q(x)=\Nm_{q^2/q}(x)=x_1^2-\nu x_2^2,\qquad
+ x\cdot_Q y=x_1 y_1-\nu x_2 y_2 .
+\]
+The form is nondegenerate and anisotropic. Every line direction
+is therefore distinct from its perpendicular. If \(A\subset V\),
+put \(\gamma(x)=(x,Q(x))\) and define the energy
+\[
+ E(A)=\#\{(x,y,z,w)\in A^4:
+           \gamma(x)+\gamma(w)=\gamma(y)+\gamma(z)\}.
+\]
+This interpretation of energy in terms of rectangles connects the
+problem to work on finite-field restriction and rectangle counts
+\cite{Lewko,RS}.
+
+\begin{proposition}[Energy bounds]\label{prop:energy}
+For \(n=|A|\), \(1\le n\le q^2\), we have
+\begin{equation}\label{eq:energy}
  \begin{aligned}
-  \sum_{i,j}X_{ij}\,a_j^{\trans}Xb_i
-  &\le \frac{C D_K(F)}{K^2}
-        (d+K\one)^{\trans}X(e+K\one)\\
-  &\le \frac{C D_K(F)}{K^2}\,N B(B+K)^2,
+ E(A)&\less n^{5/2-1/348}+q^{1/36}n^{5/2-1/24}
+                    +q^{-1/162}n^{5/2+1/324} && (q=3^m,\ m\text{ odd}),\\
+ E(A)&\less n^{12/5}+p^{-20/17}n^{7/2} && (q=p\text{ prime}).
  \end{aligned}
+\end{equation}
+\end{proposition}
+
+\subsection{Removing short and rich sides}
+
+A quadruple with opposite vertices \(x,w\) and other vertices \(y,z\)
+has \(w=y+z-x\). Indeed,
+\[
+ Q(x)+Q(w)-Q(y)-Q(z)=2(y-x)\cdot_Q(z-x),
 \]
-since both \(d\) and \(e\) have Euclidean norm at most \(B\sqrt N\).
-This proves~\eqref{eq:moment}. Substitution of the stated bounds on
-\(K,B,D_K(F)\) and taking a cube root give the last assertion.
+so the lifted equation is precisely orthogonality of the two sides. Zero sides cost \(O(n^2)\), and the remaining
+rectangles have four distinct vertices by anisotropy. Ordering the
+vertices changes counts by at most an absolute factor.
+
+We measure the occupancy of a line by the number of its points in \(A\). The number of lines with at least \(k\ge2\) points is
+\(O(n^2/k^2)\) by pairs. Lines with at least \(3\sqrt n\) points have
+\(O(n)\) incidences in total. Indeed for \(L\) such lines and \(I\)
+incidences, \(I^2\le n(I+L^2)\) by counting pairs through points,
+and \(L\le I/(3\sqrt n)\). Rectangles using any such side cost \(O(n^2)\), since
+an incident point and line and the opposite point determine the
+other two vertices. Rectangles having any side of occupancy below
+\(t\) cost \(O(n^2t)\) by fixing an adjacent side by its endpoints and
+choosing a vertex on the short perpendicular. The complementary
+vertex is forced. These arguments also give \(E(A)\ll n^{5/2}\)
+over every odd field.
+
+We can now discard side occupancies below \(n^{2/5}\) at cost
+\(O(n^{12/5})\), and those above \(3\sqrt n\). Decompose according to
+dyadic occupancies of the four sides. At one corner denote the larger
+of its two dyadic sizes by \(a\), and at its opposite by \(c\). Both
+lie between a constant times \(n^{2/5}\) and \(3\sqrt n\).
+
+\subsection{Flags at opposite corners}
+
+A flag here is the corner point together with its two unordered
+perpendicular lines. Mark the line of larger dyadic occupancy, breaking ties
+by a fixed ordering of the directions. Use a bipartite graph of flags at these two
+opposite corners, with an edge for each rectangle in the chosen
+classes. To avoid multiplicity, fix an ordering of the plane, use the
+least vertex on the left and its opposite on the right, and count
+each geometric rectangle once. There is at most
+one geometric rectangle for a pair of flags. Indeed the flag at \(x\)
+and the point \(w\) alone determine both other points by projection
+parallel to the two directions. In particular, \emph{for one fixed flag
+its neighbors have distinct point coordinates}. All these opposite
+points lie in an affine grid of at most \(2a\) by \(2a\) points, by taking
+one point of \(A\) on each of the two lines through \(x\) and adding their
+displacements to \(x\). The reverse assertion uses \(2c\). Figure~\ref{fig:flags} depicts
+the two grids in the coordinate directions of the sides.
+
+\begin{figure}[htb]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(304,94)
+ \newcommand{\dotpt}[2]{\put(#1,#2){\makebox(0,0){\(\bullet\)}}}
+ \newcommand{\gridpt}[2]{\put(#1,#2){\makebox(0,0){\(\circ\)}}}
+ \newcommand{\quadpoints}{%
+   \put(12,15){\line(1,0){76}}\put(12,63){\line(1,0){76}}
+   \put(12,15){\line(0,1){48}}\put(88,15){\line(0,1){48}}
+   \put(6,9){\makebox(0,0)[tr]{\(x\)}}\put(94,9){\makebox(0,0)[tl]{\(y\)}}
+   \put(6,69){\makebox(0,0)[br]{\(z\)}}\put(94,69){\makebox(0,0)[bl]{\(w\)}}
+   \dotpt{12}{15}\dotpt{88}{15}\dotpt{12}{63}\dotpt{88}{63}}
+ \newcommand{\vguide}[2]{\multiput(#1,#2)(0,4){17}{\line(0,1){1.3}}}
+ \newcommand{\hguide}[2]{\multiput(#1,#2)(4,0){25}{\line(1,0){1.3}}}
+ \put(5,2){\begin{picture}(118,90)
+    \linethickness{0.3pt}
+    \vguide{40}{15}\vguide{108}{15}\hguide{12}{35}\hguide{12}{79}
+    \linethickness{0.8pt}
+    \put(12,15){\line(1,0){101}}\put(12,15){\line(0,1){70}}
+    \linethickness{0.4pt}\quadpoints
+    \dotpt{40}{15}\dotpt{108}{15}\dotpt{12}{35}\dotpt{12}{79}
+    \gridpt{40}{35}\gridpt{108}{35}\gridpt{40}{79}\gridpt{108}{79}
+ \end{picture}}
+ \put(184,15){\begin{picture}(118,76)
+    \linethickness{0.3pt}
+    \vguide{60}{-2}\vguide{-8}{-2}\hguide{-8}{43}\hguide{-8}{-1}
+    \linethickness{0.8pt}
+    \put(-13,63){\line(1,0){101}}\put(88,-7){\line(0,1){70}}
+    \linethickness{0.4pt}\quadpoints
+    \dotpt{60}{63}\dotpt{-8}{63}\dotpt{88}{43}\dotpt{88}{-1}
+    \gridpt{60}{43}\gridpt{-8}{43}\gridpt{60}{-1}\gridpt{-8}{-1}
+ \end{picture}}
+\end{picture}
+\caption{The same rectangle viewed from \(x\) (left) and \(w\) (right).
+The heavier lines specify the flag. Filled points belong to \(A\).
+Open circles illustrate other grid positions, which need not lie in \(A\).}
+\label{fig:flags}
+\end{figure}
+
+\subsection{Pruning and covering in both directions}
+
+For a nonempty class with \(R\) edges take dyadic bins of the two
+original endpoint degrees, say \(k\) and \(\ell\), retaining
+\(\gg R/\log^2(2n)\) edges. Write \(R'\) for the retained count.
+There are at most \(R/k\) and \(R/\ell\) vertices in these bins. Delete
+vertices iteratively of current degree below \(kR'/(4R)\) on the first
+side or \(\ell R'/(4R)\) on the second. At least \(R'/2\) edges remain.
+Thus the minimum degrees are \(\more k,\more \ell\), and the
+maximum degrees are at most \(2k,2\ell\).
+
+Select left flags greedily whenever their grid adds at least half the
+remaining graph's left minimum degree in new points of \(A\) to the
+union of the selected grids. At most \(O_*(n/k)\) grids are selected.
+On termination at least half the edges at every left flag have their
+opposite point covered, by distinctness of the neighbors' points.
+Consequently the number of distinct right flags with point in this
+union is \(\more R/\ell\). Such flags inject into incidences with the lines of occupancy
+at least \(c\), by keeping the marked line through the point. Its
+perpendicular is unique. If \(J(a,c)\) is an upper bound for incidences
+of one such grid with these \(O(n^2/c^2)\) lines, then
+\[
+ \frac{R}{\ell}\less \frac{n}{k}J(a,c),\qquad
+ \frac{R}{k}\less \frac{n}{\ell}J(c,a).
+\]
+In the second inequality we perform a separate greedy selection
+starting on the other side of the same graph. Multiplication gives
+\begin{equation}\label{eq:opposite}
+                     R\less n\sqrt{J(a,c)J(c,a)}.
+\end{equation}
+This cancellation of the two degrees is the reason to count opposite
+corners. The polylogarithmic number of classes is harmless.
+
+\subsection{Substitution of the incidence estimates}
+
+For the odd-degree family set
+\(U(a)=a^{5-1/58}+q^{1/12}a^{5-1/4}+q^{-1/54}a^{5+1/54}\).
+By~\eqref{eq:incidence} we can use
+\[
+                 J(a,c)\ll (n^2/c^2)^{2/3} U(a)^{1/3}.
+\]
+The additive line term is absorbed since \(n^2/c^2\ll n^{6/5}
+\ll a^{5-1/58}\). If the side bound exceeds \(q\), use the smaller
+actual size, then increase it in the displayed monomials. By~\eqref{eq:opposite}
+\[
+ R\less n^{7/3}
+        \left(\frac{U(a)}{a^4}\frac{U(c)}{c^4}\right)^{1/6}.
+\]
+Both quotients are increasing. At \(a=c=3\sqrt n\), a monomial
+\(u^w q^v\) in \(U(u)\) contributes at most a constant times
+\(n^{7/3+(w-4)/6}q^{v/3}\). The three substitutions give the first
+line of~\eqref{eq:energy}.
+
+For prime \(p\) first suppose \(n\le c_0 p^{20/17}\) with a sufficiently
+small absolute \(c_0>0\). The Cartesian incidence theorem of Stevens
+and de Zeeuw~\cite[Theorem~4]{SdZ} applies to a square grid of side
+\(u\) and \(L\ge u\) lines provided \(uL\ll p^2\). The size hypothesis
+\(u^3\le L^3\) holds in this range. The bound is
+\(O(u^{5/4}L^{3/4}+L)\) incidences. An invertible affine change of
+coordinates suffices. Here we can pad the sides to \(u\le 2a\),
+with the field-size cap understood. For \(L<u\) the trivial \(uL\)
+is already \(\le u^{5/4}L^{3/4}\).
+The restriction on the characteristic follows from
+\[
+             uL\ll a n^2/c^2\ll n^{1/2+2-4/5}
+                         = n^{17/10}\le c_0^{17/10}p^2 .
+\]
+Also, \(n^2/c^2\ll a^5\) absorbs the line term after replacing \(L\) by
+its upper bound. Inserting both orientations into~\eqref{eq:opposite} gives
+\[
+ J(a,c)\ll a^{5/4}(n^2/c^2)^{3/4},\qquad
+ R\less n^{5/2}(ac)^{-1/8}\ll n^{12/5}.
+\]
+Above the cutoff use \(n^{5/2}\ll p^{-20/17}n^{7/2}\).
+This completes the proof of Proposition~\ref{prop:energy}.\hfill\(\square\)
+
+\section{Local cancellation on the norm graph}\label{sec:local}
+
+For any nontrivial additive character \(\psi\) of \(\F_q\) define
+the complex matrix on \(V^\times\) by
+\[
+      H_\psi(x,y)=\psi(f(xy))
+       =\psi(\Tr_{q^2/q}(xy)+Q(x)Q(y)).
+\]
+Multiplicativity of \(Q\) makes \(H_\psi\) a Fourier kernel on the lift
+\(\gamma\). More precisely, the pairing
+\[
+ \langle(x,a),(y,b)\rangle=\Tr_{q^2/q}(xy)+ab
+             \qquad\text{on }V\oplus\F_q
+\]
+is nondegenerate because the trace product is nondegenerate.
+Here the pairing on the first two coordinates serves a different
+purpose from the polarization of \(Q\) in Section~\ref{sec:energy}.
+
+\begin{lemma}[Local character bound]\label{lem:local}
+Let \(A,B'\subset V^\times\) have sizes \(h,t\). For arbitrary complex
+weights \(|a_x|,|b_y|\le1\), put
+\(Z=\sum_{x\in A,y\in B'}a_xb_y H_\psi(x,y)\). Then
+\begin{equation}\label{eq:local}
+            |Z|\le (ht)^{1/2}q^{3/8}
+                         (E(A)E(B'))^{1/8}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Cauchy--Schwarz on \(A\) removes the row weights. On expanding the
+square, we get
+\[
+ |Z|^2\le h\sum_{y,y'\in B'} b_y\overline{b_{y'}}
+       \sum_{x\in A}\psi(\langle\gamma(x),\gamma(y)-\gamma(y')\rangle).
+\]
+Apply Cauchy--Schwarz over ordered pairs in \(B'\), using
+\(\sum_{y,y'}|b_yb_{y'}|^2\le t^2\). Expand the remaining squared
+magnitudes. In terms of the difference counts
+\(r_A(u)=\#\{(x,x')\in A^2:\gamma(x)-\gamma(x')=u\}\), we obtain
+\[
+ |Z|^4\le h^2t^2\sum_{u,v} r_A(u) r_{B'}(v)\psi(\langle u,v\rangle).
+\]
+The last sum is nonnegative by construction. By orthogonality each
+row of the full Fourier matrix has norm \(q^{3/2}\) and the rows are
+mutually orthogonal. Hence the sum is at most
+\(q^{3/2}\|r_A\|_2\|r_{B'}\|_2\). Since \(\|r_A\|_2^2=E(A)\), taking
+fourth roots proves~\eqref{eq:local}.
 \end{proof}
 
-The local condition can fail even when the global norm is optimal.
-For the Sylvester matrix \(F_{xy}=(-1)^{x\cdot y}\) indexed by
-\(\F_2^{2a}\), an \(a\)-dimensional subspace and its orthogonal
-complement give an all-positive rectangle of side \(K=2^a\).
-Here \(D_K(F)=K^2\), so~\eqref{eq:moment} yields only the square-root
-scale for this witness.
+\subsection{Two real witnesses}
 
-\section{A trace construction and its operator norm}\label{sec:global}
+For a function \(W\) on \(\F_q\), use the normalized coefficients
+\(\widehat W(\psi)=q^{-1}\sum_t W(t)\overline{\psi(t)}\).
+Each nonconstant character in the inversion formula gives a copy
+of~\eqref{eq:local}. A mean-zero choice removes the constant term altogether.
 
-\subsection{Computing an entry}
-
-For a given \(N\), choose the smallest positive odd integer \(m\) such
-that \(q=3^m\ge N+1\), and set \(K=\lceil\sqrt N\rceil\).
-If \(m>1\), the preceding admissible size \(q/9\) is an integer
-strictly below \(N+1\). Including \(m=1\), we obtain
-\begin{equation}\label{eq:sizes}
-       N+1\le q\le9N,\qquad
-       \frac{\sqrt q}{3}\le K\le2\sqrt N,\qquad K\le N\le q-1 .
-\end{equation}
-Use a polynomial basis for \(\F_q\) over \(\F_3\), writing \(\tau\)
-for the residue class of the indeterminate. For \(i\in[N]\) put
+\paragraph{The trace test.}
+For \(q=3^m\) use \(\psi(t)=\exp(2\pi i\Tr_{q/3}(t)/3)\)
+and take
 \[
-           x_i=\sum_{a=0}^{m-1}i_a\tau^a,\qquad
-           i=\sum_{a=0}^{m-1}i_a3^a,\quad i_a\in\{0,1,2\}.
+ F=H_\psi+\overline{H_\psi}.
 \]
-These field elements are distinct and nonzero. Write \(P(t)=t^2+t\)
-and let \(\Tr\) be the trace from \(\F_q\) to \(\F_3\). Define
-\begin{equation}\label{eq:matrix}
-        S_N(i,j)=
-        \begin{cases}
-            1 & \text{if }\Tr(P(x_ix_j))=0,\\
-           -1 & \text{otherwise}.
-        \end{cases}
-\end{equation}
+Its entries are \(2\) for trace zero and \(-1\) otherwise. The trace
+functional is nonzero even when \(3\mid m\), because its polynomial
+\(t+t^3+\cdots+t^{3^{m-1}}\) is nonzero of degree less than \(q\).
 
-Fix a deterministic algorithm for constructing a monic irreducible
-polynomial of degree \(m\) over \(\F_3\), including all choices of
-ordering. Shoup's fixed-characteristic result~\cite{Shoup} gives such
-an algorithm in time polynomial in \(m\). Starting with \(q=3\)
-and multiplying by \(9\) until \(q>N\) takes \(O(\log N)\)
-iterations on \(O(\log N)\)-bit integers. Since \(m=O(\log N)\),
-constructing the field, converting the indices and multiplying and
-reducing polynomials all take \(\poly(\log N)\) bit operations.
-The trace is evaluated exactly by adding the \(m\) terms in
+\paragraph{An interval test.}
+For \(q=p\) prime use a function
+\(W\) of the least residue of \(t\) with
 \[
-                    \Tr(t)=t+t^3+\cdots+t^{3^{m-1}},
+ W(t)=
+ \begin{cases}
+ (p+1)/(p-1)&0\le t<(p-1)/2,\\
+ -1& (p-1)/2\le t<p .
+ \end{cases}
 \]
-starting at \(t=P(x_ix_j)\) and cubing successively. This uses no
-advice or precomputed field table. The proof below works in every
-basis.
+Take \(F(x,y)=W(f(xy))\). It has \(|F|\ge1\). The mean of \(W\) on
+\(\F_p\) vanishes. The sum of absolute values of its normalized
+Fourier coefficients is \(O(\log(2p))\), since a nonzero frequency
+\(j\) gives a geometric progression on an interval and a coefficient
+\(O(1/\min(j,p-j))\). In both cases the actual matrix of signs is
+\(\sgn F\). Both~\eqref{eq:local} and the global estimate below pass
+to \(F\) with at most a logarithmic loss.
 
-For two \(n\)-bit labels \(x,y\), the convention is
-\[
-             N=2^n,\qquad i=1+\val(x),\qquad j=1+\val(y),
-\]
-where \(\val\) is the unsigned binary value. The common label length
-determines \(N\), and the all-ones label selects index \(2^n\).
-
-\subsection{Why weight the positive entries?}
-
-The trace polynomial is nonzero and has degree \(q/3<q\). As an
-\(\F_3\)-linear map to \(\F_3\) it is therefore onto, even when
-\(3\mid m\). In particular,
-\(\psi(t)=\exp(2\pi\mathrm i\Tr(t)/3)\) is a nontrivial additive
-character. For \(x,y\in\F_q^\times\) put
-\begin{equation}\label{eq:witness}
- H_{xy}=\psi(P(xy))+\overline{\psi(P(xy))}
-       =\begin{cases}
-           2 & \text{if }\Tr(P(xy))=0,\\
-          -1 & \text{otherwise}.
-         \end{cases}
-\end{equation}
-Our witness \(F\) is the restriction \(F_{ij}=H_{x_i x_j}\).
-It satisfies \(\sgn F=S_N\) and \(\abs{F_{ij}}\ge1\). Replacing \(1\)
-by \(2\) at positive entries removes the constant term from the
-character expansion. Indeed,
-\[
-               S_N=\tfrac23 F-\tfrac13\one\one^{\trans},
-          \qquad \norm{S_N}\ge N/3-2\norm F/3 .
-\]
-Testing any \(K\times K\) rectangle with all signs positive also gives
-\(D_K(S_N)\ge K^2/3-2D_K(F)/3\). Both estimates therefore depend on
-the choice of weights.
+\section{Global cancellation on a torus}\label{sec:global}
 
 \begin{proposition}\label{prop:global}
-The matrix in~\eqref{eq:witness} satisfies \(\norm H\le4\sqrt q\).
-In particular, \(\norm F\le4\sqrt q\).
+For every odd \(q\) and every nontrivial additive character \(\psi\) of
+\(\F_q\),
+\begin{equation}\label{eq:global}
+                         \|H_\psi\|_{2\to2}\le 2q.
+\end{equation}
 \end{proposition}
 
 \begin{proof}
-The normalized multiplicative characters
-\(v_\chi(y)=\chi(y)/\sqrt{q-1}\) form an orthonormal basis of
-\(\mathbb C^{\F_q^\times}\). Substituting \(t=xy\) gives
+On \(V^\times\) the normalized multiplicative characters form an
+orthonormal basis. The kernel sends the vector of \(\chi\) to that of
+\(\chi^{-1}\) times the scalar
 \[
-  H v_\chi=
-   \left(\sum_{\eps\in\{-1,1\}}
-                \sum_{t\in\F_q^\times}\chi(t)\psi(\eps P(t))\right)
-      v_{\chi^{-1}} .
+      \sum_{z\in\F_{q^2}^\times}\chi(z)
+                 \psi(\Tr_{q^2/q}z+Q(z)).
 \]
-Inversion permutes the basis. It suffices to bound each inner sum
-by \(2\sqrt q\) in absolute value, uniformly in \(\chi\), including
-the trivial character.
+Thus the norm is the largest absolute value of these sums. For the
+trivial \(\chi\) the sum is \(-q\psi(-1)-1\) by counting the fibers of
+\(Q(1+z)\). The following argument treats all \(\chi\) at once. It avoids
+a degree bound for \(z^{q+1}\), whose degree grows with \(q\).
 
-\smallskip
-\noindent\emph{An estimate over all extensions.}
-Fix \(\eps,\chi\) and put \(f(T)=\eps(T^2+T)\). Let \(d\) be the order
-of \(\chi\). For \(E_j=\F_{q^j}\) lift \(\chi\) by the norm and
-\(\psi\) by the trace from \(E_j\) to \(\F_q\), obtaining
-\(\chi_j,\psi_j\). Define
+\emph{The character sheaf.}
+Fix a prime \(\ell\) different from the characteristic and identify
+the character values with \(\ell\)-adic roots of unity using a fixed
+complex embedding of the coefficient field.
+Use the two-dimensional torus
+\(T=\operatorname{Res}_{\F_{q^2}/\F_q}\mathbb G_m\).
+Its rational points form the summation domain. Over \(\F_{q^2}\)
+it has coordinates \(u,v\) for the two embeddings, with rational
+points over the base given by \((z,z^q)\). The function on the split
+torus is
 \[
-   W_j=\sum_{t\in E_j^\times}\chi_j(t)\psi_j(f(t)).
+                              u+v+uv .
 \]
-Since \(\chi_j(z^d)=1\) for \(z\ne0\), the change of variable
-\(t=uz^d\) for each fixed \(z\) gives
-\[
-    W_j=\frac1{q^j-1}\sum_{u\in E_j^\times}\chi_j(u)
-                   \sum_{z\in E_j^\times}\psi_j(f(uz^d)).
-\]
-We use the additive Weil bound~\cite[Theorem~5.38]{LN}. Over a field
-of size \(Q\), the sum of a nontrivial additive character over the
-values of a polynomial of positive degree \(D\) prime to the
-characteristic has magnitude at most \((D-1)\sqrt Q\), with the
-variable ranging over the whole field. Here the trace is surjective,
-so \(\psi_j\) is nontrivial. The degree in \(z\) is \(2d\) for each
-\(u\ne0\), and \(3\nmid 2d\) since \(d\mid q-1\). Removing zero costs
-one term. Consequently
-\begin{equation}\label{eq:extension}
-              \abs{W_j}\le (2d-1)q^{j/2}+1\le 2d q^{j/2}
-              \qquad (j\ge1).
-\end{equation}
+Use the rank-one character sheaf for \(\chi\) given by the Lang cover
+\(t\mapsto\operatorname{Frob}_q(t)t^{-1}\), choosing the character or
+its inverse to give local geometric Frobenius trace \(\chi(z)\).
+Indeed a lift of a rational point \(z\) is sent by arithmetic Frobenius
+to its translate by \(z\). This is a finite \'etale cover with deck
+group \(T(\F_q)\). In split coordinates its formula is
+\((v^q/u,u^q/v)\). Precomposing with \((u v^q,v u^q)\) gives the
+coordinatewise \((q^2-1)\)-power map. Thus over the splitting field
+the character sheaf is Kummer, including when \(\chi\) is trivial.
+Tensor it with the pullback of the Artin--Schreier sheaf of \(\psi\)
+along \(f\). Over the splitting field the additive character is
+\(\psi\circ\Tr_{q^2/q}\), still nontrivial.
 
-\smallskip
-\noindent\emph{Uniformity in the character order.}
-The factor \(d\) can grow with \(q\). We remove it by using all the
-estimates in~\eqref{eq:extension} for the same character. Consider
-the formal series
-\[
-               L(Z)=\exp\left(\sum_{j\ge1} W_j Z^j/j\right).
-\]
-For a monic \(G\in\F_q[T]\) with \(G(0)\ne0\), assign the weight
-\[
-                w(G)=\chi\left(\prod_\alpha\alpha\right)
-                      \psi\left(\sum_\alpha f(\alpha)\right),
-\]
-where the roots are counted with multiplicity. Both arguments belong
-to \(\F_q\) by Frobenius invariance. These weights multiply under
-polynomial multiplication, and \(w(1)=1\).
+\emph{The geometric calculation.}
+Apply Fu's theorem~\cite[Theorem~0.1(i),(ii)]{Fu} over the splitting
+field. For a nondegenerate Laurent polynomial in \(d\) variables whose
+Newton polytope with zero adjoined has dimension \(d\), the twisted
+compactly supported cohomology is concentrated in degree \(d\) and
+has dimension \(d!\) times the volume of the polytope. Here the
+multiplicative twist is Kummer, and nondegeneracy has to be checked
+only on faces avoiding the origin.
+The polytope is \([0,1]^2\). The three corresponding vertex functions
+are \(u,v,uv\), and the two edge functions are \(u+uv,v+uv\). For the first edge the derivative in \(v\) is \(u\), and for the
+second the derivative in \(u\) is \(v\). Every vertex monomial likewise
+has a nonvanishing partial derivative on the torus. The theorem gives compactly supported geometric cohomology
+only in degree two, of dimension \(2!\operatorname{area}([0,1]^2)=2\).
 
-An irreducible \(G\ne T\) of degree \(e\mid j\) contributes
-\(e\,w(G)^{j/e}\) to \(W_j\). Its \(e\) roots form one Frobenius
-orbit, and passing from \(E_e\) to \(E_j\) raises the norm to the
-power \(j/e\) and multiplies the trace by \(j/e\). These orbits exhaust
-\(E_j^\times\). Expanding the formal logarithm and then using unique
-factorization gives
-\[
-   L(Z)=
-    \prod_{\substack{G\ \mathrm{monic\ irreducible}\\G\ne T}}
-          (1-w(G)Z^{\deg G})^{-1}
-    =\sum_{\substack{G\ \mathrm{monic}\\ G(0)\ne0}} w(G)Z^{\deg G}.
-\]
-For \(k\ge3\) write
-\(G(T)=T^k+c_1T^{k-1}+c_2T^{k-2}+\cdots+c_k\).
-The sum of the roots is \(-c_1\) and the sum of their squares is
-\(c_1^2-2c_2\). Hence
-\[
-         w(G)=\chi((-1)^k c_k)
-                    \psi\bigl(\eps(c_1^2-2c_2-c_1)\bigr).
-\]
-The coefficient \(c_2\) is free and distinct from \(c_k\).
-Summing over \(c_2\) gives zero because \(-2\eps\ne0\). Thus \(L\)
-is a polynomial of degree at most two.
-
-With \(q,d\) fixed,~\eqref{eq:extension} gives absolute convergence
-of the exponent for \(\abs Z<q^{-1/2}\). Its exponential is zero-free
-there and agrees with \(L\) by its Taylor series. Writing
-\(L(Z)=\prod_{a=1}^b(1-\alpha_a Z)\), we have \(b\le2\) and
-\(\abs{\alpha_a}\le\sqrt q\). The linear coefficient now gives
-\(\abs{W_1}=\abs{-\sum_a\alpha_a}\le2\sqrt q\).
-Adding the bounds for the two signs of the phase proves the estimate
-on \(H\). Restricting rows and columns uses coordinate projections
-and inclusions of norm one, which proves the estimate on \(F\).
+\emph{Descent of the estimate.}
+This is a geometric statement, so the same spaces compute the trace
+over the original field. The sheaf is lisse of finite monodromy and
+pure of weight zero. Deligne's weight bound~\cite[Th\'eor\`eme~3.3.1]{Deligne} gives absolute value at
+most \(q\) for every eigenvalue of geometric \(q\)-Frobenius on \(H_c^2\).
+Equivalently one may apply the weight bound over the quadratic
+extension and take square roots. The Grothendieck--Lefschetz trace formula~\cite{SGA} now
+bounds the displayed sum by \(2q\). This argument uses no purity
+claim requiring the origin to be interior to the polytope.
 \end{proof}
 
-\section{Cancellation on small signed rectangles}\label{sec:local}
+By the triangle inequality the trace witness has norm at most \(4q\),
+and the prime interval witness has norm \(O(p\log(2p))\).
+Restriction to any rows and columns preserves the upper bounds.
 
-The second estimate for the same witness comes from the parabola
-construction in Bourgain's work on two-source extraction~\cite{Bourgain}.
-Here the field can have proper subfields, and the rectangle sum allows
-an arbitrary sign on each row and each column. Set
+\section{Constructing the matrices}\label{sec:construction}
+
+We now prove Theorems~\ref{thm:all} and~\ref{thm:prime}. We first
+choose signs so that the operator estimate applies to the sign matrix
+itself. For example, the entrywise signs of the trace witness need not
+have small operator norm. Its weights \(2,-1\) cancel the constant
+Fourier coefficient, whereas the two signs have unequal frequencies.
+
+\subsection{Exact balance on the full multiplicative group}
+
+For each field family define a function \(G:\F_q\to\{-1,1\}\).
+For \(q=3^m\) inspect the
+trits of \(t\in\F_q\) in polynomial-basis order, starting with
+the constant coefficient. Set \(G(0)=+1\) and otherwise take \(G(t)=+1\)
+if the first nonzero trit is \(2\), and \(-1\) if it is \(1\). For a prime
+\(p\) use \(+1\) on
+\(\{-1,0,\ldots,(p-3)/2\}\) and \(-1\) elsewhere. In both cases
 \[
-                    \eta=\frac{1}{2{,}000{,}000}.
+             G(0)=G(-1)=1,\qquad \sum_t G(t)=1 .
+\]
+In the trit rule \(t\) and \(-t\) cancel off zero. In the interval
+rule there are \((p+1)/2\) positive residues. In either case use
+\(F(x,y)=G(f(xy))\). Its nonconstant Fourier coefficients have
+total absolute value \(O(\log(2q))\). For the interval this follows
+as in Section~\ref{sec:local}. For the trits, the indicator of an affine subspace
+has normalized Fourier \(\ell^1\) norm one, since its transform is supported on
+the annihilator of the direction space with constant magnitude
+equal to the density. Each first-nonzero-trit event is such a coset.
+There are \(2m\) of them plus the singleton zero. All nontrivial
+characters are covered by~\eqref{eq:local} and~\eqref{eq:global}.
+
+The constant coefficient \(1/q\) adds operator norm at most \(q\) and
+rectangle bound \(ht/q\). In~\eqref{eq:envelope} this gives an extra term
+\((d,e,\lambda)=(0,0,-1/2)\) with gain \(1/6\) in~\eqref{eq:gain}.
+The unweighted operator norm is \(O(q\log(2q))\). On the full group
+the row sum, also the column sum, is
+\[
+ \sum_{z\ne0} G(Q(1+z)-1)
+      =(q+1)\sum_t G(t)-qG(-1)-G(0)=0 .
+\]
+Indeed the norm has one preimage at zero and \(q+1\) at every nonzero
+value. Translation by one omits the element one when \(z=0\) is
+excluded. This calculation gives exactly balanced symmetric examples
+on the full group, with a cyclic group action by inverse scalings on
+the two label sets. Computing entries never requires discrete
+logarithms or a primitive generator.
+
+\subsection{The exponent calculation}
+
+In either field family take any of the corresponding real witnesses.
+Use a submatrix of order \(N\asymp q^2\) indexed by the same distinct
+nonzero elements on both sides. Express each summand of~\eqref{eq:energy} as
+\(n^{\alpha_i}q^{-\rho_i}\). By~\eqref{eq:local} each ordered pair of summands
+gives one term in~\eqref{eq:envelope}, with
+\[
+ d_i=(4-\alpha_i)/8,\quad e_j=(4-\alpha_j)/8,\quad
+ \lambda_{ij}=3/16-(\rho_i+\rho_j)/16 .
+\]
+The factor \(q^{3/8}\) becomes \(N^{3/16}\) up to constants, and
+\(0\le d_i,e_j\le1/2\). The global estimate gives \(B\less\sqrt N\).
+For each ordered pair of energy terms, the gain in~\eqref{eq:gain} is
+\begin{equation}\label{eq:powers}
+ c_{ij}=\frac{(5/2-\alpha_i+\rho_i)+(5/2-\alpha_j+\rho_j)}
+              {16(3-3d_i-e_j)} .
+\end{equation}
+The order matters because the two exponents in the denominator have
+different coefficients. In the order of~\eqref{eq:energy}, the odd-degree and
+prime matrices \((c_{ij})\) are respectively
+\[
+ \begin{pmatrix}
+ 1/6260 &35/74958&7/42269\\
+ 5/10662&1/1284&11/23170\\
+ 7/42297&11/23286&1/5836
+ \end{pmatrix},
+ \qquad
+ \begin{pmatrix}
+ 1/176&47/6358\\
+ 47/7106&3/374
+ \end{pmatrix}.
+\]
+Their minima are \(1/6260\) and \(1/176\). Both are smaller than \(1/6\),
+so the extra term for the unweighted witness leaves them unchanged.
+The exact gaps
+\[
+ \frac1{6260}-\frac1{6300}=\frac1{985950},\qquad
+ \frac1{176}-\frac1{180}=\frac1{7920}
+\]
+absorb every fixed power of the logarithm and every constant factor
+for sufficiently large \(N\). In particular we may retain a submatrix
+of order comparable to the final order when enforcing regularity.
+
+\subsection{Computing entries}
+
+\paragraph{All orders.}
+Take \(q=3^m\) for the least positive odd \(m\) with
+\(3^{2m}\ge N+1\), so \(q^2<81(N+1)\). Construct \(\F_q\) by
+Shoup's deterministic irreducible polynomial algorithm in fixed
+characteristic~\cite{Shoup}. Since \(q\equiv3\bmod4\), take
+\(V=\F_q[i]\), \(i^2=-1\). In this basis \(f(a+bi)=2a+a^2+b^2\).
+Map indices \(1,\ldots,N\) to their \(2m\) ternary digits, low order
+first, using the first \(m\) as polynomial-basis coefficients of \(a\)
+and the rest for \(b\). For the trace test, the algorithm multiplies the two elements,
+applies \(f\), and tests whether the trace to \(\F_3\) is zero.
+Frobenius iteration computes this trace in polynomial time in \(m\).
+For the regular construction below, use \(G\) on the same field
+value in place of the trace test. The coefficients of the product
+and the first nonzero trit are computable in time polynomial in \(m\).
+
+\paragraph{Orders determined by a prime.}
+Recover \(p\) from \(N+1=p^2\). Restrict the uniform
+claim to \(p\equiv3\bmod4\), so the same quadratic presentation works
+without any search for a nonsquare. There are infinitely many such
+primes, for example by taking a prime factor congruent to \(3\bmod4\)
+of four times the product of any finite list of them minus one.
+Use the two base-\(p\) digits of each nonzero index. The entire
+multiplicative group is used, so each row and each column is a
+permutation of the same list. In fact the matrix is symmetric and
+becomes a group circulant after inverting column labels. Use the
+interval sign rule \(G\) to obtain the zero sums. The algorithm is
+specified on the indicated orders.
+
+\paragraph{Arbitrary orders with advice.}
+Choose an odd prime
+\(p\asymp\sqrt N\) with \(p^2>N\) by Bertrand's postulate and supply
+\(p\) and one nonsquare \(\nu\bmod p\). Use \(i^2=\nu\) and the appropriate
+formula \(2a+a^2-\nu b^2\) for \(f\). This requires \(O(\log N)\) bits.
+The energy argument only requires anisotropy. No condition on
+\(p\bmod4\) is needed with this advice.
+Take the first \(N\) nonzero two-digit labels in base \(p\). The resulting
+restriction preserves the norm estimate and all the rectangle bounds,
+although it can change row sums. No fast deterministic search for
+the advice is required.
+
+\subsection{Preserving a submatrix at each residue modulo four}
+
+For \(N\ge4\) let \(n=\lfloor N/4\rfloor\) and take the \emph{unweighted}
+symmetric construction of order \(n\), denoted by \(S\). Put
+\[
+ D=\begin{pmatrix}S&-S\\-S&S\end{pmatrix},\qquad
+ w=\begin{pmatrix}\one_n\\-\one_n\end{pmatrix}.
+\]
+All line sums of \(D\) vanish. Pair positions \(j,n+j\) in this block.
+For a symmetric matrix \(A\), a column \(b\) and a sign \(d\), write
+\[
+               [A\,|\,b,d]=\begin{pmatrix}A&b\\ b^\T&d\end{pmatrix}.
+\]
+The following constructions leave a copy of \(S\) in an off-diagonal block.
+
+\paragraph{Even orders.}
+At \(4n\) take \(D\) in all four blocks of a two-by-two block matrix.
+At \(4n+2\) add two opposite columns, the first alternating in sign,
+their transposes and the corner
+\(\left(\begin{smallmatrix}1&-1\\-1&1\end{smallmatrix}\right)\).
+Every sum remains zero.
+
+\paragraph{Order \(4n+1\).}
+Start at order \(4n\). In the second diagonal block make every
+within-pair two-by-two square entirely positive. Each affected line
+sum increases by two. Border with a column equal to \(+1\) on the
+first group and \(-1\) on the second, with last diagonal \(+1\). The
+new common sum is one.
+
+\paragraph{Order \(4n+3\).}
+Put \(R=[D\,|\,w,1]\). Its row sums form the vector \(v=(w^\T,1)^\T\)
+of total one. Separately, form a copy of \(D\) using \(S\) with diagonal
+set to \(+1\). Change the first \(n\) diagonal entries of this copy to
+\(-1\), obtaining \(D'\). Its first \(n\) row sums are \(-2\) and the others
+are zero. Hence all sums of \(U=[D'\,|\,w,-1]\) equal \(-1\). The matrix
+\[
+             \begin{pmatrix}
+                 U & R & -v\\ R & U & -v\\ -v^\T&-v^\T&1
+             \end{pmatrix}
+\]
+has common sum \(-1\). In the last row we use \(-2\sum_j v_j+1=-1\).
+
+\paragraph{Rank, norm and entry time.}
+Restricting a strict realization to the retained copy of \(S\) proves
+the sign-rank bound because \(n\asymp N\). The block matrix before
+modification has norm at most a constant times \(\|S\|_{\op}\).
+Away from the borders only boundedly many entries per row and column
+change, by at most two. The resulting perturbation has bounded norm
+by the maximum absolute row and column sums. The bounded number of
+border rows and columns costs \(O(\sqrt N)\) in Frobenius norm. Thus
+the final unweighted norm is \(O(\sqrt N\log(2N))\).
+
+The block, any diagonal changes and any border entries can be determined
+directly from the indices. For \(N<4\), take a positive sign precisely
+when the sum of the two zero-based indices modulo \(N\) is below
+\(\lceil N/2\rceil\). This completes the proofs of
+Theorems~\ref{thm:all} and~\ref{thm:prime}.\hfill\(\square\)
+
+\section{Circuits and communication}\label{sec:circuits}
+
+For two inputs of \(n\) bits each, put \(N=2^n\). We identify the
+positive sign with Boolean acceptance. P-uniformity means that a
+deterministic machine, on input \(1^n\), outputs the circuit in time
+polynomial in \(n\).
+
+\subsection{A single modular gate over conjunctions}
+
+Consider the ternary trace test. Multiplication in the quadratic
+extension is bilinear over \(\F_3\). The norm is quadratic over
+\(\F_3\) and the traces are linear. Thus \(\Tr_{q/3}(f(xy))\) is a
+polynomial of degree at most four in the trits of both labels.
+Constructing the field and expanding in its polynomial basis produces
+all coefficients in polynomial time. With the usual integer labels
+we can compute their trits in uniform \(\TC\) by division by powers
+of three~\cite{HAB}. We next give an encoding that uses only small
+conjunctions below the modular gate.
+
+Split each binary input into blocks of \(b=\max(1,\lfloor\log_2 n\rfloor)\)
+bits, allowing a shorter final block. Encode a block of \(a\) bits
+in the least \(t\) trits with \(3^t\ge 2^a\). Concatenate the encodings,
+append a fixed nonzero trit and pad with zeros to length \(2m\) for
+the least admissible odd \(m\). This is an injection into
+\(\F_{q^2}^\times\), \(q=3^m\). Each block costs less than one extra
+trit and the final padding costs at most three, so
+\[
+  0<2m\log_2 3-n\le(\lceil n/b\rceil+4)\log_2 3 .
 \]
 
-\begin{proposition}\label{prop:local}
-For \(F\) and \(K\) as in Section~\ref{sec:global},
+All the rectangle bounds hold for arbitrary sets of labels. To track
+the overhead, put \(\theta=\log_N q\). Now
+\(\theta=1/2+O(1/\log(2n))\). For pair \(i,j\) in~\eqref{eq:powers},
+the local exponent is \(\theta(3-\rho_i-\rho_j)/8\) and the operator
+estimate is \(B\less N^\theta\). In the step from \(V_1\) to \(V_2\)
+in~\eqref{eq:path}, the power of \(B\) is \(3-2e_j-4d_i\) inside
+the parentheses. Thus the gain for this term changes to
 \[
-                        D_K(F)\ll K^2q^{-\eta/16}.
+ c_{ij}-(\theta-\tfrac12)
+ \frac{(3-\rho_i-\rho_j)/8+3-2e_j-4d_i}{3-3d_i-e_j}.
 \]
+The minimum over the nine terms is at least \(1/6260-o(1)\).
+This accounts for the change in both the local and global estimates.
+
+There are \(O(n^4)\) monomials, each touching at most four blocks.
+Enumerate the at most \(2^{4b}\) assignments on those blocks. For
+each assignment include zero, one or two copies of its matching
+conjunction of literals, according to the monomial's contribution
+modulo three, including its coefficient. A constant one can be
+supplied by two complementary literals. A single \(\Mod_3\) gate
+accepts when the sum is zero modulo three. This gives polynomial
+size, bottom fan-in at most \(4b\) and P-uniformity. For any fixed
+gain below \(1/6260\), a sufficiently large \emph{constant} \(b\)
+also works, because then \(\theta-1/2=O(1/b)+O(1/n)\).
+
+\subsection{Balance and the advice construction}
+
+Instead of taking the trace, compute each of the \(m\) coordinates of
+\(f(xy)\) by the same modular procedure. Constant-depth AND and OR
+gates can test that a given coordinate equals two and all earlier
+coordinates vanish, and can also test for the all-zero vector. This
+implements \(G\). The additional constant Fourier term has local
+exponent \(-\theta\) and its gain tends to \(1/6\).
+For \(n\ge2\) apply the \(4n'\) construction with \(n'=2^{n-2}\).
+The first two bits on each side choose the block and its sign, and
+the remaining bits select the entry of the smaller matrix. This
+preserves the asymptotic exponent and gives a symmetric balanced
+family in \(\AC[3]\).
+
+For prime parameters the advice consists of \(p\) and a nonsquare.
+Use integer arithmetic, including remainders and division by \(p\),
+to compute the base-\(p\) labels, the field product, the norm and
+the interval test. These operations are in \(\TC\) by~\cite{HAB}.
+Hardwiring the advice gives the stronger nonuniform bound at every
+bit length. This proves Theorem~\ref{thm:circuit}.\hfill\(\square\)
+
+\subsection{Consequences of strict sign-rank}
+
+\begin{corollary}\label{cor:cost}
+For each family in Theorem~\ref{thm:circuit}, let \(c=1/6260\)
+in the uniform cases and \(c=1/176\) in the nonuniform case. The
+private-coin unbounded-error cost is at least \((1/2+c-o(1))n\) bits.
+In a threshold of \(s\) ordinary majorities let \(w_j\) count the
+left literal occurrences at bottom gate \(j\), with repetitions. Then
+\[
+                  1+\sum_{j=1}^s(w_j+1)\ge 2^{(1/2+c-o(1))n}.
+\]
+In particular \(s\ge 2^{(1/2+c-o(1))n}\) for polynomial bottom fan-in.
+\end{corollary}
+
+\begin{proof}
+For a private-coin protocol of cost \(C\), append the output bit if
+necessary. The probability of each complete transcript factors into
+the two probabilities that the parties' private coins are consistent
+with it. The signed expectation is a sum of at most \(2^{C+1}\)
+rank-one matrices. Strict advantage on every input makes it a
+realization, so \(C\ge\log_2\sr(S)-1\).
+
+For a majority of literals, the number of true left occurrences
+determines the entire row of its communication matrix. There are at
+most \(w_j+1\) such rows, even with negations and repetitions.
+The top affine score has rank at most \(1+\sum_j(w_j+1)\), with
+the extra one accounting for its bias. A small shift of the threshold
+implements either fixed tie convention strictly on this finite domain.
+A polynomial fan-in factor costs only \(2^{o(n)}\).
+\end{proof}
+
+The proof allows arbitrary real weights on the top gate. With arbitrary
+bottom weights the row count need no longer be polynomial. Our
+construction uses modular gates explicitly and gives no implementation
+in ordinary \(\AC\).
+
+\section{Limits of the moment estimates}\label{sec:limits}
+
+We ask for the largest exponent that the inequalities themselves can
+prove, ignoring fixed powers of logarithms. These limits impose no
+upper bound on the actual sign-rank of the constructed matrices.
+
+\subsection{A single rectangle scale}
+
+For \(1\le K\le N\) integral, write
+\(D_K(F)=\max_{1\le h,t\le K} D_F(h,t)\). A useful comparison for
+Lemma~\ref{lem:moment} is the following fourth-moment estimate.
+
+\begin{lemma}\label{lem:single}
+For every witness \(F\), with \(r=\sr(\sgn F)\) and \(B=\|F\|_{\op}\),
+\begin{equation}\label{eq:single}
+             \frac{N^4}{r^3}\le
+             \frac{\pi D_K(F)}{2K^2}\,NB(B+K)^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use the normalized realization from Section~\ref{sec:moment}.
+For \(a,b\in[0,1]^N\) the Gaussian rounding comparison gives
+\[
+       a^\T X b\le\frac{\pi}{2}D_K(F)
+                   (1+\|a\|_1/K)(1+\|b\|_1/K).
+\]
+Indeed, divide each vector by its parenthetical factor. The resulting
+vectors lie in the convex hull of indicators of sets of size at most
+\(K\). A vertex of the unit cube cut by the sum bound cannot have
+two fractional entries, since they can be perturbed oppositely.
+One fractional entry cannot saturate an integral sum bound either.
+
+Set \(d=X\one\), \(e=X^\T\one\). In the expansion of
+\(\|XX^\T\|_F^2\) fix the entry \(X_{ij}\). The other three factors
+sum to \(a^\T X b\) with \(a_k=X_{kj}\), \(b_l=X_{il}\).
+Multiply the comparison by \(X_{ij}\) and sum over \(i,j\). By
+\eqref{eq:cycle},
+\[
+ \frac{N^4}{r^3}\le\frac{\pi D_K(F)}{2K^2}
+       (d+K\one)^\T X(e+K\one).
+\]
+Both \(d,e\) have norm at most \(B\sqrt N\), proving~\eqref{eq:single}.
+\end{proof}
+
+\subsection{Sharp exponents for the two inequalities}
+
+\begin{proposition}\label{prop:limits}
+Optimizing~\eqref{eq:single} over witnesses and scales can certify
+at most the exponent \(7/12\). With \(B\less\sqrt N\) and a fixed
+finite list in~\eqref{eq:envelope}, recurrence~\eqref{eq:rec} at
+any fixed even moment can certify at most \(3/5\).
+Both exponents are attained up to logarithms by the respective
+inequalities on suitable sign matrices.
 \end{proposition}
 
-We use the following incidence estimate. Its proof in
-Section~\ref{sec:incidences} allows arbitrary point and line sets in the
-specified fields.
-
-\begin{lemma}\label{lem:incidences}
-Let \(q=3^m\) with \(m\) odd. For a set \(\mathcal P\) of at most \(q\)
-points and a set \(\mathcal L\) of at most \(q\) distinct affine lines in
-\(\F_q^2\),
-\[
- I(\mathcal P,\mathcal L)
-   =\bigl|\{(p,\ell)\in\mathcal P\times\mathcal L:p\in\ell\}\bigr|
-   \ll q^{3/2-\eta}.
-\]
-\end{lemma}
-
-\subsection{Triple sums on the parabola}
-
-Write \(\gamma(x)=(x,x^2)\). For any \(K\)-element set \(A\subseteq\F_q\),
-let \(r_A(u,v)\) count the ordered triples \((a,b,c)\in A^3\) for
-which
-\[
-                      \gamma(a)+\gamma(b)+\gamma(c)=(u,v).
-\]
-The counts sum to \(K^3\), and each is at most \(2K\).
-Indeed, after fixing \(a\), we know \(s=b+c\) and \(t=b^2+c^2\).
-Since \(2\ne0\) in the field, \(bc=(s^2-t)/2\). The sum and product
-determine the unordered pair \(\{b,c\}\) with multiplicities.
-
-We claim that for every \(\mathcal T\subseteq\F_q^2\) of size at most \(q\),
-\begin{equation}\label{eq:targets}
-                     \sum_{(u,v)\in\mathcal T}r_A(u,v)
-                     \ll q^{3/2-\eta}.
-\end{equation}
-Fix \(b,c\) and use \(s,t\) as above. The remaining summand must have
-\(a=u-s\), whence \(v=(u-s)^2+t\). After the bijective change of
-coordinates \((u,v)\mapsto(u,v-u^2)\), the target lies on the line
-\[
-                           v-u^2=-2su+s^2+t .
-\]
-The slope and intercept recover \(s,t\). Each line thus occurs at most
-twice as \(b,c\) vary. Dropping the condition \(u-s\in A\) can only
-increase the count. By~\eqref{eq:sizes}, there are at most
-\(K^2\le4q\) distinct lines. Partition them into at most four sets
-of size at most \(q\) and apply Lemma~\ref{lem:incidences} to each
-set and the transformed targets. This proves~\eqref{eq:targets}.
-
-Let \(T_q\) be the sum of the \(q\) largest counts, so that
-\(T_q\ll q^{3/2-\eta}\). For these \(q\) counts, the sum of their
-squares is at most \(2KT_q\). Each of the remaining counts is at most
-\(T_q/q\), so the sum of their squares is at most \(K^3T_q/q\).
-Together they give
-\begin{equation}\label{eq:squares}
-         \sum_{u,v}r_A(u,v)^2\le (2K+K^3/q)T_q\ll q^{2-\eta}.
-\end{equation}
-
-\subsection{Two fourth powers}
-
-Use counting measure on \(\F_q^2\) for norms and convolution.
-For a function \(\mu\) on this group set
-\[
-       \widehat\mu(z)=\sum_w\mu(w)\psi(w\cdot z),
-       \qquad \widetilde\mu(w)=\mu(-w).
-\]
-Let \(\mu_A\) be the uniform probability on \(\gamma(A)\) and set
-\(\nu_A=\mu_A*\mu_A*\widetilde\mu_A*\widetilde\mu_A\).
-Then \(\mu_A^{*3}=r_A/K^3\) and
-\(\widehat{\nu_A}(z)=\abs{\widehat{\mu_A}(z)}^4\).
-Plancherel and \(\abs{\widehat{\mu_A}}\le1\) give
-\begin{equation}\label{eq:energy}
-\begin{aligned}
- \norm{\nu_A}_2^2
-   &=q^{-2}\sum_z\abs{\widehat{\mu_A}(z)}^8
-     \le q^{-2}\sum_z\abs{\widehat{\mu_A}(z)}^6\\
-   &=\norm{\mu_A^{*3}}_2^2
-     =K^{-6}\sum_{u,v}r_A(u,v)^2
-     \ll q^{-1-\eta},
-\end{aligned}
-\end{equation}
-using~\eqref{eq:squares} and \(K\ge\sqrt q/3\).
-
-\begin{proof}[Proof of Proposition~\ref{prop:local}]
-Enlarge the two supports to \(K\)-element sets \(A,B\) in the field
-by assigning zero weight to added elements. We allow complex weights
-\(\abs{a(x)},\abs{b(y)}\le1\). For independent uniform choices in the
-two sets, write
-\[
-          Z=\E_{x\in A,\,y\in B}
-                a(x)b(y)\psi(\gamma(x)\cdot\gamma(y)).
-\]
-The denominator of this average is always \(K^2\).
-Convexity gives
-\[
-      \abs Z^4\le
-        \E_{x\in A}\left|\E_{y\in B}
-               b(y)\psi(\gamma(x)\cdot\gamma(y))\right|^4 .
-\]
-Expand the fourth power using independent \(y_1,\ldots,y_4\in B\).
-For a fixed quadruple, put
-\[
-           z=\gamma(y_1)+\gamma(y_2)-\gamma(y_3)-\gamma(y_4).
-\]
-The weight \(b(y_1)b(y_2)\overline{b(y_3)b(y_4)}\) is independent
-of \(x\). Averaging each term over \(x\) before taking its absolute
-value leaves a factor \(\abs{\widehat{\mu_A}(z)}\). The weight
-has modulus at most one and \(z\) has distribution \(\nu_B\). Thus
-\[
-                  \abs Z^4\le
-                  \sum_z\nu_B(z)\abs{\widehat{\mu_A}(z)} .
-\]
-A second application of convexity, now with the probability \(\nu_B\),
-gives
-\begin{equation}\label{eq:phase}
-\begin{aligned}
-    \abs Z^{16}
-       &\le \sum_z\nu_B(z)\abs{\widehat{\mu_A}(z)}^4\\
-       &=\sum_{w,z}\nu_A(w)\nu_B(z)\psi(w\cdot z)
-         \le q\norm{\nu_A}_2\norm{\nu_B}_2
-         \ll q^{-\eta}.
-\end{aligned}
-\end{equation}
-Indeed, the double sum is real and nonnegative by the first line.
-The matrix \(Q_{wz}=\psi(w\cdot z)\) satisfies \(QQ^*=q^2 I\),
-since for \(w\ne w'\) the linear form \(z\mapsto(w-w')\cdot z\)
-is onto with equal fiber sizes. Its operator norm is \(q\). Applying~\eqref{eq:energy} to \(A\) and
-\(B\) bounds each of \(\norm{\nu_A}_2,\norm{\nu_B}_2\) by
-\(O(q^{-(1+\eta)/2})\).
-
-For the original real signs and the added zeros, the signed sum of
-\(F\) equals \(2K^2\operatorname{Re}Z\) by~\eqref{eq:witness}.
-Taking the sixteenth root of~\eqref{eq:phase} proves the proposition.
-\end{proof}
-
-\section{Incidences over odd-degree extensions}\label{sec:incidences}
-
-We prove Lemma~\ref{lem:incidences} by the grid and sum-product
-method of Bourgain, Katz and Tao~\cite{BKT}. See also
-Jones~\cite{Jones} for incidence estimates over general finite fields.
-The subfield issue is essential. In a square field, taking both
-point coordinates and both line parameters in the subfield of size
-\(\sqrt q\) gives \(q\) points, \(q\) lines and \(q^{3/2}\) incidences.
-We will recover a subfield of comparable size, up to small powers of
-\(q\), from any configuration violating the desired bound.
-
-Write \(s=\sqrt q\) and \(h=10^{-6}=2\eta\). Suppose that
-\[
-                    I=I(\mathcal P,\mathcal L)\ge s^{3-h}.
-\]
-We derive a contradiction for sufficiently large \(s\). All constants
-in the estimates below are absolute.
-
-\subsection{Three families of parallel lines}
-
-Two distinct vertices on either side of the incidence graph have at
-most one common neighbor. Counting ordered pairs of neighbors shows
-that on each side the sum of the squares of the degrees is at most
-\(I+q^2\le2s^4\). Delete vertices on both sides of original degree
-greater than \(16s^4/I\). Their total degree on each side is at most
-\(I/8\). Next, repeatedly delete vertices of current degree below
-\(I/(8s^2)\). This costs at most another \(I/4\) edges since there are
-at most \(2s^2\) vertices. At least \(I/2\) incidences remain and each
-remaining degree lies between \(s^{1-h}/8\) and \(16s^{1+h}\).
-
-Fix a surviving line \(\ell\). For a surviving point \(p\) on \(\ell\),
-let \(E_p\) consist of the surviving points off \(\ell\) joined to \(p\)
-by a surviving line. The other lines through \(p\) have disjoint sets
-of points off \(\ell\). There are \(\gg s^{1-h}\) such lines, each
-with \(\gg s^{1-h}\) points off \(\ell\). As \(\ell\) itself has
-\(\gg s^{1-h}\) points, we have
-\[
-                         \sum_{p\in\ell}\abs{E_p}\gg s^{3-3h}.
-\]
-For each off-line point \(z\), let \(b_z\) count the sets \(E_p\)
-containing it. Discarding the \(b_z<3\) costs at most \(2s^2\) in their
-sum. For the rest \(b_z(b_z-1)(b_z-2)\gg b_z^3\), so H\"older's
-inequality on at most \(s^2\) points yields
-\[
- \sum_{\substack{p_1,p_2,p_3\in\ell\\\text{pairwise distinct}}}
-    \abs{E_{p_1}\cap E_{p_2}\cap E_{p_3}}
- =\sum_z b_z(b_z-1)(b_z-2)
- \gg \frac{(s^{3-3h})^3}{s^4}=s^{5-9h}.
-\]
-All triples are ordered. Averaging over the \(O(s^{2+2h})\) choices
-of the first two points fixes \(p_1,p_2\) for which the sum over
-the third point is \(\gg s^{3-11h}\).
-
-Pass to projective coordinates sending \(\ell\) to the line at infinity
-and \(p_1,p_2\) to the vertical and horizontal directions. To do this,
-extend representatives of \(p_1,p_2\) to a basis of \(\F_q^3\) and
-map that basis to the corresponding coordinate vectors. All counted
-off-line points remain affine. Put \(R=\lceil16s^{1+h}\rceil\).
-The intersection \(E_{p_1}\cap E_{p_2}\) now lies in a grid
-\(X\times Y\) with \(\abs X,\abs Y\le R\), since each of the first two
-families supplies at most \(R\) parallel lines.
-
-Each remaining direction on \(\ell\) gives a different
-\(\lambda\in\F_q^\times\) and lines \(x+\lambda y=z\) with
-\(z\in Z_\lambda\), \(\abs{Z_\lambda}\le R\). There are at most
-\(R\) choices of the third point. Discard triple intersections smaller
-than \(c_0s^{2-12h}\), with \(c_0>0\) small enough to retain at least
-half the sum. Each intersection contains at most \(s^2\) points,
-the original point bound. Hence there is a set \(\Lambda\) of
-\(\gg s^{1-11h}\) distinct slopes such that, for every
-\(\lambda\in\Lambda\),
-\begin{equation}\label{eq:restricted}
- \bigl|\{(x,y)\in X\times Y:x+\lambda y\in Z_\lambda\}\bigr|
-       \ge \delta R^2,\qquad \delta=c_1s^{-14h},
-\end{equation}
-where \(0<c_1\le1\) is an absolute constant.
-
-\subsection{From restricted sums to full sumsets}
-
-For finite sets write \(A+B=\{a+b:a\in A,b\in B\}\), and use
-\(tA=\{ta:a\in A\}\) for a scalar dilate. We need sets on which
-\emph{every} pair contributes to a small sumset. The next argument
-uses walks of length three to obtain them from~\eqref{eq:restricted}.
-
-\begin{lemma}\label{lem:walks}
-For each \(\lambda\in\Lambda\) there are \(A_\lambda\subseteq X\),
-\(B_\lambda\subseteq Y\) such that
-\[
-   \abs{A_\lambda},\abs{B_\lambda}\gg \delta^2R,\qquad
-   \abs{A_\lambda+\lambda B_\lambda}\ll R\delta^{-8}.
-\]
-\end{lemma}
-
 \begin{proof}
-Form a bipartite graph with the pairs in~\eqref{eq:restricted} as
-edges. Pad both sides to size \(R\) with isolated vertices.
-Keep only left vertices of degree at least \(\delta R/2\), retaining
-at least \(\delta R^2/2\) edges. Let \(\theta=\delta^6/10000\).
-Call an ordered pair of retained left vertices poor if it has fewer
-than \(\theta R\) common neighbors.
-
-The neighborhood of a uniformly chosen right vertex has expected size
-at least \(\delta R/2\). Its size is at most \(R\), so it has size
-at least \(\delta R/4\) with probability at least \(\delta/4\).
-Each poor pair lies in this neighborhood with probability at most
-\(\theta\), giving at most \(\theta R^2\) poor pairs in expectation.
-By conditional averaging, some neighborhood \(X'\) has size at least
-\(\delta R/4\) and at most \(4\theta R^2/\delta\) poor pairs.
-
-Let \(B_\lambda\) be the right vertices with at least \(\delta^2 R/16\)
-neighbors in \(X'\). Since at least \(\delta^2 R^2/8\) edges leave
-\(X'\), we have \(\abs{B_\lambda}\ge\delta^2 R/16\).
-Remove from \(X'\) each vertex poor with more than \(\delta^2R/32\)
-vertices of \(X'\). At most \(128\theta R/\delta^3<\delta R/8\)
-vertices are removed. The remaining set \(A_\lambda\) has size at
-least \(\delta R/8\). No padding vertex belongs to either set.
-
-Fix \(a\in A_\lambda\), \(b\in B_\lambda\). At least \(\delta^2R/32\)
-neighbors \(x\in X'\) of \(b\) form a nonpoor pair with \(a\).
-For each such \(x\) there are at least \(\theta R\) common neighbors
-\(y\) of \(a,x\). Each walk \(a,y,x,b\) determines the following triple
-of edge sums
+On any \(h\times t\) submatrix take independent uniform column signs
+and optimize the row signs. A signed sum \(Z\) on a row satisfies
+\(\E Z^4\le3(\E Z^2)^2\) by expansion. Interpolation gives
+\(\E|Z|\ge\sqrt{\E Z^2/3}\ge\sqrt{t/3}\).
+Transposing for the other orientation yields
+\begin{equation}\label{eq:signed}
+             D_F(h,t)\ge\frac{\max(h\sqrt t,t\sqrt h)}{\sqrt3}.
+\end{equation}
+Also \(B\ge\sqrt N\) by a column test. Thus the right side
+of~\eqref{eq:single} is at least a constant times
 \[
-                   (a+\lambda y,\ x+\lambda y,\ x+\lambda b)
-                     \in Z_\lambda^3 .
+    NB(B+K)^2/\sqrt K\gg NB^{5/2}\ge N^{9/4}.
 \]
-Repetition of vertices is allowed. Given the endpoints, the first
-and last entries recover \(y,x\), since \(\lambda\ne0\). The
-alternating sum of the three entries is \(a+\lambda b\).
-Choose one endpoint pair for each distinct sum. Their encodings are
-disjoint across sums, and therefore
+The varying factor is minimized over positive real \(K\) at \(B/3\).
+The exponent certified by this inequality is at most
+\((4-9/4)/3=7/12\).
+
+For the recurrence put
+\(\phi(b)=\min_\ell(g_\ell+e_\ell b)/(1-d_\ell)\).
+All slopes are in \([0,1]\), so \(\phi\) is nondecreasing and
+\(1\)-Lipschitz. If \(c\ge0\) and \(\phi(c)\le3c\), then
+\(\phi(b)\le b+2c\) for \(b\ge c\) and \(\phi(b)\le3c\) for \(b\le c\).
+By induction
 \[
-        \abs{A_\lambda+\lambda B_\lambda}
-             \frac{\delta^2\theta R^2}{32}\le \abs{Z_\lambda}^3
-             \le R^3 .
+                \phi^{\circ(k-1)}(c)\le(2k-1)c
+                      \qquad (k\ge2).
 \]
-Substituting the value of \(\theta\) proves the claim.
+Consequently, at the level of exponents, every candidate admitted by
+the fourth moment is also admitted by each higher fixed moment.
+
+Test~\eqref{eq:envelope} at \(h=\lfloor N^{4/5}\rfloor\) and
+\(t=\lfloor N^{3/5}\rfloor\), and divide by \(ht\).
+By~\eqref{eq:signed} the result must be \(\gg N^{-3/10}\).
+The term indexed by \(\ell\) has exponent
+\(-g_\ell-(3d_\ell+e_\ell)/10\). At least one term must therefore
+satisfy \(g_\ell\le(3-3d_\ell-e_\ell)/10\). Formula~\eqref{eq:gain}
+can certify at most \(1/2+1/10=3/5\).
+
+To see sharpness, take a matrix \(F\) of independent uniform signs.
+With probability tending to one,
+\begin{equation}\label{eq:random}
+ B\ll\sqrt N,\qquad
+ D_F(h,t)\ll\sqrt{\log(2N)}(h\sqrt t+t\sqrt h)
+                         \qquad (1\le h,t\le N).
+\end{equation}
+Indeed there are at most \((2N)^{h+t}\) signed rectangle choices
+for fixed \(h,t\), each with tail at most \(2\exp(-u^2/(2ht))\).
+Use \(u=C\sqrt{ht(h+t)\log(2N)}\) and sum over both sizes.
+For the norm, take \(1/4\)-nets of the real unit spheres with at most
+\(9^N\) points each by volume packing. Each pair has tail at most
+\(2\exp(-u^2/2)\) for its bilinear form. Take \(u=C\sqrt N\).
+Approximation by the nets loses at most a factor two, and a large
+absolute \(C\) makes both failure probabilities tend to zero.
+
+At \(K\asymp\sqrt N\), the single-scale estimate gives exponent
+\(7/12\). In~\eqref{eq:gain} the triple \((d,e,\lambda)=(0,1/2,0)\)
+gives gain \(1/10\) and \((1/2,0,0)\) gives \(1/6\). Taking the
+minimum proves sharpness for the recurrence.
 \end{proof}
 
-\subsection{A common pair of sets for many slopes}
+\subsection{Losses specific to the energy estimate}
 
-Substituting \(R\asymp s^{1+h}\) and \(\delta=c_1s^{-14h}\)
-in Lemma~\ref{lem:walks} gives
-\begin{equation}\label{eq:sets}
-   \abs{A_\lambda},\abs{B_\lambda}\gg s^{1-27h},\qquad
-   \abs{A_\lambda+\lambda B_\lambda}\ll s^{1+113h}.
+Diagonal coincidences alone give \(E(A)\ge |A|^2\). Even replacing
+both energies in~\eqref{eq:local} by this floor leaves
+\(q^{3/8}(ht)^{3/4}\). At \(N\asymp q^2\) this term would give a
+gain of just \((1/4-3/16)/(3-4/4)=1/32\) in~\eqref{eq:gain}.
+More generally, test any finite sum of powers majorizing the right
+side of~\eqref{eq:local} at \(h=N^{1/2+3/32}\), \(t=N^{1/2+1/32}\),
+up to rounding. After division by \(ht\), the majorant must be
+\(\gg N^{-3/32}\). The preceding argument caps the gain at \(1/32\)
+for this use of the two energies. Cancellation within the differenced
+Fourier sum could change this conclusion.
+
+For an energy term \(n^{5/2-\eta}\) with no field factor, pairing it
+with itself gives the gain \(\eta/(18-4\eta)\) in~\eqref{eq:powers}.
+The leading terms in~\eqref{eq:energy} use \(\eta=1/348\) and
+\(\eta=1/10\). To obtain a gain of \(1/100\) this way would require
+\(\eta\ge9/52\). The stronger prime-field calculation uses
+\(uL\ll p^2\), where \(p\) is the characteristic. For \(q=3^m\)
+with \(m\) growing, replacing \(p\) by \(q\) in that hypothesis
+would invalidate the incidence estimate.
+
+\subsection{An isotropic obstruction in three dimensions}
+
+Consider instead the lift \(\gamma(x)=(x,x\cdot x)\) on
+\(\F_p^3\) for odd \(p\), with the usual dot product. The estimate
+\begin{equation}\label{eq:conjecture}
+                E(A)\ll |A|^3/p+|A|^{5/2}+p^2|A|
 \end{equation}
-To compare the sets for different slopes we use Ruzsa's triangle
-inequality
-\begin{equation}\label{eq:triangle}
-         \abs{U-W}\le\frac{\abs{U-V}\,\abs{V-W}}{\abs V}
-         \qquad (V\ne\varnothing).
+would give a saving at \(|A|\asymp p^{3/2}\). We give an explicit
+counterexample for unrestricted subsets. The issue is the presence
+of whole isotropic lines, a possibility excluded in
+Proposition~\ref{prop:energy}.
+
+The sets \(\{a^2:a\in\F_p\}\) and \(\{-1-b^2:b\in\F_p\}\)
+both have \((p+1)/2\) elements and must intersect. Thus we can take
+\(e=(a,b,1)\) with \(e\cdot e=0\). Choose \(v\in e^\perp\) independent
+of \(e\). We have \(v\cdot v\ne0\), since a totally isotropic plane
+would lie in its one-dimensional orthogonal complement. For
+\(T\subset\F_p\) of size \(t=\lfloor\sqrt p\rfloor\), take
+\[
+               A=\{s e+u v:s\in\F_p,\ u\in T\}.
+\]
+The lift has last coordinate \((v\cdot v)u^2\). The equation on
+the four \(s\)'s has \(p^3\) solutions independently. Equal sums and
+equal sums of squares determine the unordered pair of \(u\)'s. Hence
+\[
+                      E(A)=p^3(2t^2-t)\asymp p^4 ,
+\]
+whereas the right side of~\eqref{eq:conjecture} is \(O(p^{15/4})\).
+This calculation addresses only the displayed energy inequality.
+
+\subsection{Structural restrictions}
+
+\paragraph{Subspaces and balance.}
+A rank-one sign submatrix with both sides comparable to \(\sqrt N\)
+forces a signed sum of at least a constant times \(N\) for every
+witness. This precludes a power saving at the square-root scale.
+For the Sylvester matrix \((-1)^{x\cdot y}\) on \(\F_2^k\), use a
+subspace of dimension \(\lfloor k/2\rfloor\) and its annihilator.
+In the other direction, an exactly balanced matrix kills \(\one\),
+so the balanced matrices constructed here cannot be Hadamard.
+
+\paragraph{Row systems of bounded VC dimension.}
+View each row as the set of its positive columns. Suppose this family
+has fixed VC dimension at most \(d\) and \(B\less\sqrt N\).
+A maximal collection separated by normalized Hamming distance
+\(>\epsilon\) has size at most \((1+m)^{O(d)}\), where
+\(m=\lceil4\log(2N)/\epsilon\rceil\). Indeed, sampling \(m\) columns
+independently distinguishes all separated pairs with positive
+probability by a union bound. Apply the Sauer--Shelah lemma
+\cite{Sauer,Shelah} on those positions. For \(d=0\) the rows coincide.
+
+Use a largest radius-\(\epsilon\) ball in this cover, with row
+indices \(I\), and take its center as the column signs. The total
+absolute weight of disagreements is at most
+\[
+ \sqrt{\epsilon |I|N}\,\|F_{I,*}\|_F
+       \le \sqrt\epsilon\,|I|\sqrt N B .
+\]
+Choose \(\epsilon\) inverse polylogarithmic so the last expression
+is at most \(|I|N/4\). The signed sum over \(I\) and all columns is at
+least \(|I|N/2\), since \(|F_{ij}|\ge1\). This forces
+\(B\ge\sqrt{|I|N}/2\), contradicting \(B\less\sqrt N\) for large
+\(N\) because \(|I|\more N\). Thus bounded VC dimension obstructs
+the norm hypothesis of this method. The argument gives no general
+upper bound on sign-rank for such families.
+
+\appendix
+\numberwithin{equation}{section}
+\section{The one-dimensional quadratic phase}\label{sec:parabola}
+
+The incidence estimate in Section~\ref{sec:grid} also applies to a
+simpler phase on \(\F_q^\times\). Here the order is comparable to \(q\).
+A triple sum on a parabola replaces a difference on the norm graph.
+
+\begin{proposition}\label{prop:parabola}
+Take \(q=3^m\) for the least positive odd \(m\) with \(q\ge N+1\).
+Use a fixed polynomial basis \(1,\tau,\ldots,\tau^{m-1}\) of
+\(\F_q\). On both sides send \(i=\sum_{a=0}^{m-1}i_a3^a\), \(1\le i\le N\),
+to \(\sum_a i_a\tau^a\), where \(i_a\in\{0,1,2\}\). For the trace character \(\psi\) of
+Section~\ref{sec:local} let
+\[
+ F(x,y)=2\operatorname{Re}\psi((xy)^2+xy),\qquad S_N=\sgn F .
+\]
+Then \(\sr(S_N)\more N^{1/2+1/21978}\). In particular
+\(\sr(S_N)\ge N^{1/2+1/22000}\) for all sufficiently large \(N\).
+\end{proposition}
+
+As in Section~\ref{sec:global}, multiplicative characters reduce the norm estimate
+to twisted sums. Fu's theorem~\cite{Fu} on the one-dimensional torus
+gives \(\|F\|_{\op}\le 4\sqrt q\).
+The Newton interval \([0,2]\) has only
+the vertex \(2\) away from zero and \(2z\) does not vanish there on the
+torus. The compactly supported degree-one space has dimension two
+and weights at most one. This applies also with the negative phase.
+
+\subsection{Triple energy on a parabola}
+
+Put \(s=\lceil\sqrt N\rceil\), \(\gamma(x)=(x,x^2)\),
+\(\sigma=1/58\), \(\eta=\sigma/(14+2\sigma)=1/814\). For any \(s\)-set
+let \(r(w)\) count ordered triples of lifted points adding to \(w\).
+The total is \(s^3\), and \(r(w)\le2s\) since after selecting one
+term the other two are determined up to order. We show
+\begin{equation}\label{eq:tripleenergy}
+                           \sum_w r(w)^2\less q^{2-\eta}.
 \end{equation}
-Indeed, choose one representation \(u-w\) of each difference.
-Mapping \((u-w,v)\) to \((u-v,v-w)\) is injective, since adding the
-two differences recovers \(u-w\) and its fixed representation then
-determines \(v\). Inserting \(-\lambda B_\lambda\) between two copies
-of \(A_\lambda\), and exchanging the roles of the sets, gives
-\begin{equation}\label{eq:diff}
-       \abs{A_\lambda-A_\lambda},\abs{B_\lambda-B_\lambda}
-       \ll s^{1+253h}.
-\end{equation}
-Here \(253=2\cdot113+27\).
-
-Write \(\mathcal R_\lambda=A_\lambda\times B_\lambda\) and
-\(L=\abs\Lambda\). Cauchy--Schwarz applied to the sum of their
-indicators on \(X\times Y\) yields
+For a dyadic class of \(M\) targets let \(J\) be its sum of counts.
+It suffices to bound \(J^2/M\) by \(O_*(q^{2-\eta})\). Assume this
+quantity is at least \(q^{2-\eta}\). From the two trivial estimates,
 \[
- \sum_{\lambda,\mu\in\Lambda}
-     \abs{\mathcal R_\lambda\cap\mathcal R_\mu}
-   \ge \frac{\bigl(\sum_\lambda\abs{\mathcal R_\lambda}\bigr)^2}{R^2}
-   \gg L^2s^{2-110h}.
+ q^{1-\eta}\ll M\ll q^{1+\eta},\qquad J\gg q^{3/2-\eta}.
 \]
-Thus some base rectangle \(A\times B=\mathcal R_{\lambda_0}\) satisfies
-\(\sum_{\lambda}\abs{\mathcal R_{\lambda_0}\cap\mathcal R_\lambda}
-\ge c_2 Ls^{2-110h}\) for an absolute \(c_2>0\).
-Discard intersections of size below \(c_2s^{2-110h}/2\). Each remaining intersection has size at most \(R^2\), so
-there are \(\gg Ls^{-112h}\gg s^{1-123h}\) retained slopes.
-For each such slope the sets \(A'=A\cap A_\lambda\) and
-\(B'=B\cap B_\lambda\) satisfy
+For each ordered pair with lifted sum \((a,b)\) a possible target
+\((u,v)\) lies, after the shear \((u,v)\mapsto(u,v-u^2)\), on
+\(v-u^2=-2au+a^2+b\). Each line has multiplicity at most two since
+it determines \(a,b\). Thus the \(M\) points and at most \(s^2\) lines
+have at least \(J/2\) distinct incidences. For a fixed target and
+ordered pair the third term is forced.
+
+Split the incidence edges into dyadic classes of the two original
+degrees and retain a class of size \(E\more J\). Let \(D,H\) be the
+lower endpoints of its degree bins on the point and line sides.
+Iterated deletion below \(D\) and \(H\) times one quarter of the
+retained edge fraction leaves at least \(E/2\) edges, as in Section~\ref{sec:energy}.
+If there are \(P\) surviving points and \(L\) surviving lines, their
+degrees lie between inverse-polylogarithmic multiples of \(D,H\)
+and \(2D,2H\). Thus \(PD\simlog E\simlog LH\). The pair counts for lines and
+points, respectively, imply \(ED\less q^2\) and
+\(EH\less M^2\). In particular
 \[
-              \abs{A'},\abs{B'}\gg s^{1-111h},
+ q^{1/2-2\eta}\less D\less q^{1/2+\eta},
+ \qquad H\more q^{1/2-\eta}.
 \]
-by dividing the intersection size by \(R\).
+The first range ensures that the first term of~\eqref{eq:incidence} inside parentheses
+dominates for grids of side \(2D\). Indeed
+\((1/4-\sigma)(1/2-2\eta)>1/12\) and
+\((1/54+\sigma)(1/2+\eta)<1/54\).
 
-Apply~\eqref{eq:triangle} twice, first inserting \(A'\) and then
-\(-\lambda B'\) between \(A\) and \(-\lambda B\). By
-\eqref{eq:sets} and~\eqref{eq:diff},
+At each surviving point select two different incident surviving
+lines and a surviving point other than the center on each. There are
+\(\more P D^2 H^2\) choices. The center and the ordered outer pair
+determine both lines. Thus some
+ordered pair of outer points has
+\(\more D^2H^2/P\) distinct centers. None lies on their joining
+line. Send that line to infinity by a projective transformation,
+making the two outer points the vertical and horizontal directions.
+The centers lie in a \(2D\) by \(2D\) grid, by the two pencils through
+the outer points. Every incidence at a center stays affine. The
+grid supplies \(\more D^3H^2/P\) incidences with at most
+\(L\) transformed lines. This quantity dominates \(L\), since
+\(D^3H^2/(PL)\more q^{1/2-9\eta}\) using the displayed ranges
+and \(P\le M\), \(L\ll q\). Thus~\eqref{eq:incidence} gives
 \[
-    \abs{A+\lambda B}
-     \le \frac{\abs{A-A'}\,\abs{A'+\lambda B'}\,\abs{B'-B}}
-                    {\abs{A'}\abs{B'}}
-     \ll s^{1+841h},
+ (D^3H^2/P)^3\less L^2D^{5-\sigma},\qquad
+ E^{10+\sigma}\less P^{7+\sigma}L^8 .
 \]
-where \(841=2\cdot253+113+2\cdot111\). For \(c=\lambda/\lambda_0\),
-insert \(-\lambda B\) between \(A\) and \(cA\). Scaling the second
-difference by \(-1/c\) gives
-\begin{equation}\label{eq:dilates}
-          \abs{A-cA}
-          \le \frac{\abs{A+\lambda B}\,\abs{A+\lambda_0 B}}{\abs B}
-          \ll s^{1+981h}.
-\end{equation}
-Let \(\Gamma\) be the set of these ratios. Then
-\(\abs\Gamma\gg s^{1-123h}\), and~\eqref{eq:dilates} holds for the
-same set \(A\) throughout \(\Gamma\).
-
-\subsection{How many scalars can have small growth?}
-
-Set \(a=\abs A\) and \(g(t)=\abs{A-tA}/a\) for \(t\in\F_q\).
-Since \(a\gg s^{1-27h}\), equations~\eqref{eq:diff}
-and~\eqref{eq:dilates} give the slightly relaxed bounds
-\begin{equation}\label{eq:gstart}
-                g(1)\ll s^{300h},\qquad
-                g(c)\ll s^{1020h}\quad(c\in\Gamma).
-\end{equation}
-We first show how these bounds behave under field operations.
-
-\begin{lemma}\label{lem:growth}
-For all \(t,u\in\F_q\),
-\begin{align}
-          g(t^{-1})&=g(t) \quad(t\ne0),&
-          g(tu)&\le g(t)g(u),\label{eq:prod}\\
-          g(t\pm u)&\le g(t)g(u)g(1)^5.&&\label{eq:add}
-\end{align}
-Moreover, for \(1\le G\le a/2\),
-\begin{equation}\label{eq:count}
-                \abs{\{t\in\F_q:g(t)\le G\}}\le2Ga .
-\end{equation}
-\end{lemma}
-
-\begin{proof}
-Scaling by \(-t\) gives the inversion formula. For \(t\ne0\), insert
-\(tA\) between \(A\) and \(tuA\) in~\eqref{eq:triangle} to get the
-product formula. The zero case follows from \(g(0)=1\).
-
-For addition, choose a maximal disjoint family of translates \(v-A\)
-with \(v\in tA\). All lie in \(tA-A\), so there are at most \(g(t)\)
-of them. By maximality, every element of \(tA\) lies in \(v+(A-A)\)
-for one of these centers. Cover \(uA\) in the same way.
-Since \(A-A\) is symmetric and \((t\pm u)A\subseteq tA\pm uA\),
-the set \(A-(t\pm u)A\) is covered by at most \(g(t)g(u)\) translates
-of \(A^{[3]}-A^{[2]}\), where \(A^{[j]}\) denotes the \(j\)-fold sumset.
-
-We include the short growth argument of Petridis~\cite{Petridis}.
-Choose a nonempty \(U\subseteq A\) minimizing
-\(k=\abs{U-A}/\abs U\), so \(k\le g(1)\). For any finite \(C\),
+Consequently
 \[
-                        \abs{U-A+C}\le k\abs{U+C}.
+ J^2/M\less M^{(4+\sigma)/(10+\sigma)}q^{16/(10+\sigma)}
+               \less q^{2-\eta}.
 \]
-Indeed, add the translates \(U+c\), \(c\in C\), in order.
-If \(V\subseteq U\) is the part for which \(V+c\) is already covered,
-then \(V+c-A\) is also covered in the union after subtraction of \(A\).
-Thus the increase in that union is at most
-\(\abs{U-A}-\abs{V-A}\le k(\abs U-\abs V)\), by minimality,
-also when \(V\) is empty. Summing the increments proves the inequality.
-Iterating gives \(\abs{U-A^{[j]}}\le k^j\abs U\).
-Now~\eqref{eq:triangle} yields
-\[
-       \abs{A^{[3]}-A^{[2]}}
-          \le \frac{\abs{A^{[3]}-U}\,\abs{U-A^{[2]}}}{\abs U}
-          \le k^5\abs U\le g(1)^5 a .
-\]
-This proves~\eqref{eq:add} for both choices of sign.
+Here we used \(P\le M\ll q^{1+\eta}\), \(L\ll q\) and
+\(((1+\eta)(4+\sigma)+16)/(10+\sigma)=2-\eta\).
+Summing over the dyadic classes proves~\eqref{eq:tripleenergy}.
 
-Finally, if \(g(t)\le G\), the \(a^2\) ordered pairs in \(A^2\)
-take at most \(aG\) values under \((x,y)\mapsto x-ty\).
-Cauchy--Schwarz gives at least \(a^3/G\) collisions
-\(x-ty=x'-ty'\). Exactly \(a^2\) are identical pairs. Since
-\(G\le a/2\), at least \(a^3/(2G)\) are off the diagonal.
-Each such collision has \(y\ne y'\) and determines \(t\) uniquely.
-There are at most \(a^4\) quadruples, proving~\eqref{eq:count}.
-\end{proof}
+\subsection{Two applications of the cube}
 
-\subsection{Forcing a subfield}
+Let \(A,B\) be two \(s\)-sets and \(\mu_A,\mu_B\) the uniform
+distributions on their lifts. For coefficients of modulus at most one,
+put
+\[
+ Z=\E_{x\in A,\,y\in B}a_x b_y\,\psi(\gamma(x)\cdot\gamma(y)).
+\]
+The character in this expression is \(\psi(xy+(xy)^2)\).
+Jensen gives
+\[
+ |Z|^3\le\mathbb E_x\left|\mathbb E_y b_y
+        \psi(\gamma(x)\cdot\gamma(y))\right|^3 .
+\]
+For each \(x\) multiply the ordinary cube of the inner average by
+a unit complex number \(u_x\) to make it nonnegative. Use \(u_x=1\)
+when the average is zero. Expand and
+take absolute values after averaging over \(x\), giving
+\[
+ |Z|^3\le\mathbb E_{z\sim\mu_B^{*3}}
+             |\mathbb E_x u_x\psi(\gamma(x)\cdot z)|.
+\]
+Cube again with Jensen and choose a unit depending on \(z\) in the
+same manner. The two resulting functions on the plane are bounded
+in modulus by \(\mu_A^{*3}\) and \(\mu_B^{*3}\), respectively.
+With counting measure, \eqref{eq:tripleenergy} gives
+\(\|\mu_A^{*3}\|_2^2=s^{-6}\sum_w r(w)^2\less q^{-1-\eta}\)
+and the same estimate for \(B\). Orthogonality on the plane now yields
+\[
+         |Z|^9\le q\|\mu_A^{*3}\|_2\|\mu_B^{*3}\|_2
+                       \less q^{-\eta}.
+\]
+Smaller supports can be padded with weights zero. The same bound
+applies to the conjugate character, so \(D_s(F)\less s^2q^{-\eta/9}\).
+Since \(q\asymp N\) and \(s\asymp\sqrt N\), Lemma~\ref{lem:single} gives
+\[
+       N^4/\sr(S_N)^3\less N^{5/2-\eta/9}.
+\]
+This proves Proposition~\ref{prop:parabola}, since
+\(\eta/27=1/21978\).\hfill\(\square\)
 
-Define the quotient set
-\[
-      D=\left\{\frac{c-c'}{d-d'}:
-            c,c',d,d'\in\Gamma,\ d\ne d'\right\}.
-\]
-For large \(s\) we have \(\abs\Gamma\ge2\). We show that \(D\) is
-closed under addition and multiplication. In the following table,
-the entry \(b\) means \(g(t)\ll s^{bh}\) for all \(t\) in the indicated
-set. Write \(DD=\{tu:t,u\in D\}\). The bounds follow successively
-from~\eqref{eq:gstart} and Lemma~\ref{lem:growth}.
-\[
-\begin{array}{lrl}
-\hline
- \text{Set of scalars} & b & \text{Calculation}\\
-\hline
- \Gamma-\Gamma          & 3540  & 2\cdot1020+5\cdot300\\
- D                       & 7080  & 2\cdot3540\\
- D+D                     & 15660 & 2\cdot7080+5\cdot300\\
- DD                      & 14160 & 2\cdot7080\\
- \Gamma+r\Gamma,\quad r\in(D+D)\cup DD
-                         & 19200 & 2\cdot1020+15660+5\cdot300\\
-\hline
-\end{array}
-\]
-Since \(19200h<1-27h\), a sufficiently large constant times
-\(s^{19200h}\) is eventually less than \(a/2\). Thus
-\eqref{eq:count} applies to the last row.
+\section*{Finite checks}
+\addcontentsline{toc}{section}{Finite checks}
 
-Fix \(r\in(D+D)\cup DD\). If \(r\notin D\), all sums \(c+rd\)
-with \(c,d\in\Gamma\) are distinct. Indeed, equality of two sums
-with \(d\ne d'\) gives \(r=(c'-c)/(d-d')\in D\).
-By the scalar count and \(a\le R\), this would imply
-\[
-                s^{2-246h}\ll \abs\Gamma^2
-                  =\abs{\Gamma+r\Gamma}
-                  \ll a s^{19200h}\ll s^{1+19201h},
-\]
-which is impossible for large \(s\) since \(2-246h>1+19201h\).
-Hence \((D+D)\cup DD\subseteq D\). The set \(D\) contains \(0,1\).
-Swapping numerator terms gives negation and interchanging numerator
-and denominator gives inversion of nonzero elements. Thus \(D\) is
-a subfield of \(\F_q\).
-
-Fixing a nonzero denominator and one term in the numerator embeds
-\(\Gamma\) into \(D\). Applying~\eqref{eq:count} to the bound on \(D\)
-in the table gives
-\[
-             s^{1-123h}\ll\abs D\ll a s^{7080h}\ll s^{1+7081h}.
-\]
-The upper bound excludes the full field of size \(s^2\).
-For any proper subfield \(D\), the degree \([\F_q:D]\) divides
-the odd integer \(m\), so it is at least three. Hence
-\(\abs D\le q^{1/3}=s^{2/3}\).
-The lower bound excludes this as well. We conclude that
-\(I<s^{3-h}=q^{3/2-\eta}\) for all sufficiently large \(q\).
-Enlarging the constant covers the finitely many smaller fields and
-proves Lemma~\ref{lem:incidences}.
-
-\section{Proof of the main theorem}\label{sec:conclusion}
-
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Use the entry algorithm in Section~\ref{sec:global} and put
-\(r=\sr(S_N)\). By Proposition~\ref{prop:global} and~\eqref{eq:sizes},
-\[
-           B=\norm F\le4\sqrt q\le12\sqrt N,\qquad
-           B+K\le14\sqrt N .
-\]
-Proposition~\ref{prop:local} gives
-\(D_K(F)/K^2\le C_1 N^{-\eta/16}\) for an absolute \(C_1\).
-These estimates hold on the chosen \(N\) rows and columns at the
-actual value \(K=\lceil\sqrt N\rceil\). In particular, the argument
-does not require a sign-rank lower bound to survive deletion of rows
-or columns. Applying Theorem~\ref{thm:moment} to \(F\) itself gives
-\[
-      \frac{N^4}{r^3}
-             \le 12\cdot14^2 C C_1\,N^{5/2-\eta/16},
-             \qquad C=\sinh(\pi/2).
-\]
-Thus for \(c_*=(2352 C C_1)^{-1/3}>0\),
-\[
-         r\ge c_* N^{1/2+\eta/48},
-         \qquad \frac{\eta}{48}=\frac{1}{96{,}000{,}000}.
-\]
-Since \(1/96{,}000{,}000-10^{-8}=1/2{,}400{,}000{,}000>0\),
-the excess in the exponent absorbs the constant \(c_*\) for all
-sufficiently large \(N\). This gives \(r\ge N^{1/2+10^{-8}}\).
-\end{proof}
+The accompanying \texttt{verify.py} computes the two matrices
+in~\eqref{eq:powers} using rational arithmetic. It compares the
+ratio count with direct collinearity tests on \(142\) grids over
+\(\F_3,\F_5,\F_7\), and checks the energy identity and the uniqueness
+of opposite points on \(531\) sets. It also checks exact Gram powers
+for the trace character at \(q=3,27\). For \(q=27\), two characters
+of order four attain \(2q\) for this phase. The script separates
+their contributions before estimating the remaining trace.
+These finite calculations are independent of the asymptotic proofs.
 
 \begingroup
 \hyphenpenalty=10000
-\paragraph{Author contributions and AI disclosure.}
-Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+\paragraph{Author contributions and disclosure.}
+Qian Peng and Peiwei Wu conceived the research program, formulated the theoretical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 \par
 \endgroup
 
 \clearpage
 \pdfbookmark[1]{References}{bibliography}
-\begin{thebibliography}{10}
+\begin{thebibliography}{99}
 
 \bibitem{AMY}
 Noga Alon, Shay Moran, and Amir Yehudayoff.
 \href{https://proceedings.mlr.press/v49/alon16.html}{Sign rank versus VC dimension}.
 In \emph{29th Annual Conference on Learning Theory},
-\emph{Proceedings of Machine Learning Research} 49, 47--80, 2016.
-
-\bibitem{Amano}
-Kazuyuki Amano.
-The sign-rank of Sylvester Hadamard matrices is \(\Theta(\sqrt N)\).
-\href{https://hexagonmath.org/2612.00218v1}{Hexagon 2612.00218v1}, 2026.
-
-\bibitem{Bergamo}
-William Bergamo.
-Higher moments and the sign-rank of pattern matrices.
-\href{https://hexagonmath.org/2612.09473v2}{Hexagon 2612.09473v2}, 2026.
-
-\bibitem{Bourgain}
-Jean Bourgain.
-\href{https://doi.org/10.1142/S1793042105000108}{More on the sum-product
-phenomenon in prime fields and its applications}.
-\emph{International Journal of Number Theory} 1(1), 1--32, 2005.
+Proceedings of Machine Learning Research \textbf{49} (2016), 47--80.
 
 \bibitem{BKT}
 Jean Bourgain, Nets Katz, and Terence Tao.
 \href{https://arxiv.org/abs/math/0301343}{A sum-product estimate in finite
 fields, and applications}.
-\emph{Geometric and Functional Analysis} 14, 27--57, 2004.
+\emph{Geometric and Functional Analysis} \textbf{14} (2004), 27--57.
+
+\bibitem{Deligne}
+Pierre Deligne.
+\href{https://doi.org/10.1007/BF02684780}{La conjecture de Weil. II}.
+\emph{Publications Math\'ematiques de l'IH\'ES} \textbf{52} (1980), 137--252.
 
 \bibitem{Forster}
 J\"urgen Forster.
 \href{https://doi.org/10.1016/S0022-0000(02)00019-3}{A linear lower
 bound on the unbounded error probabilistic communication complexity}.
-\emph{Journal of Computer and System Sciences} 65(4), 612--625, 2002.
+\emph{Journal of Computer and System Sciences} \textbf{65} (2002), 612--625.
+
+\bibitem{Fu}
+Lei Fu.
+\href{https://doi.org/10.1007/s00209-008-0386-6}{Weights of twisted exponential sums}.
+\emph{Mathematische Zeitschrift} \textbf{262} (2009), 449--472.
+Theorem~0.1(i),(ii) in the author's version,
+\href{https://arxiv.org/abs/math/0607164}{arXiv:math/0607164}.
+
+\bibitem{SGA}
+Alexander Grothendieck, with Luc Illusie (ed.).
+\emph{Cohomologie \(\ell\)-adique et fonctions \(L\) (SGA 5)}.
+Lecture Notes in Mathematics \textbf{589}. Springer, 1977.
+
+\bibitem{HAB}
+William Hesse, Eric Allender, and David A. Mix Barrington.
+\href{https://doi.org/10.1016/S0022-0000(02)00025-9}{Uniform constant-depth
+threshold circuits for division and iterated multiplication}.
+\emph{Journal of Computer and System Sciences} \textbf{65} (2002), 695--716.
 
 \bibitem{Jones}
 Timothy G. F. Jones.
 Explicit incidence bounds over general finite fields.
-Preprint, \href{https://arxiv.org/abs/1009.3899v3}{arXiv:1009.3899v3}, 2011.
+Preprint,
+\href{https://arxiv.org/abs/1009.3899v3}{arXiv:1009.3899v3}, 2011.
 
-\bibitem{LN}
-Rudolf Lidl and Harald Niederreiter.
-\href{https://www.cambridge.org/core/books/finite-fields/75BDAA74ABAE713196E718392B9E5E72}{\emph{Finite Fields}}.
-Second edition, Encyclopedia of Mathematics and its Applications 20.
-Cambridge University Press, 1997.
+\bibitem{Lewko}
+Mark Lewko.
+Counting rectangles and an improved restriction estimate for the
+paraboloid in \(\F_p^3\).
+\href{https://arxiv.org/abs/1901.10085}{arXiv:1901.10085}, 2019.
+
+\bibitem{LiRN}
+Liangpan Li and Oliver Roche-Newton.
+An improved sum-product estimate for general finite fields.
+\href{https://arxiv.org/abs/1101.5348}{arXiv:1101.5348}, 2011.
 
 \bibitem{Petridis}
 Giorgis Petridis.
 \href{https://arxiv.org/abs/1101.3507}{New proofs of Pl\"unnecke-type
 estimates for product sets in groups}.
-\emph{Combinatorica} 32(6), 721--733, 2012.
+\emph{Combinatorica} \textbf{32} (2012), 721--733.
+
+\bibitem{RS}
+Misha Rudnev and Ilya D. Shkredov.
+On the restriction problem for the paraboloid in \(\F_p^d\).
+\href{https://arxiv.org/abs/1803.11035}{arXiv:1803.11035}, 2018.
+
+\bibitem{Sauer}
+Norbert Sauer.
+On the density of families of sets.
+\emph{Journal of Combinatorial Theory, Series A} \textbf{13} (1972), 145--147.
+
+\bibitem{Shelah}
+Saharon Shelah.
+A combinatorial problem, stability and order for models and theories
+in infinitary languages.
+\emph{Pacific Journal of Mathematics} \textbf{41} (1972), 247--261.
 
 \bibitem{Shoup}
 Victor Shoup.
 \href{https://doi.org/10.1090/S0025-5718-1990-0993933-0}{New algorithms
 for finding irreducible polynomials over finite fields}.
-\emph{Mathematics of Computation} 54(189), 435--447, 1990.
+\emph{Mathematics of Computation} \textbf{54} (1990), 435--447.
 
-\bibitem{Song}
-Xidan Song.
-Beyond the square-root barrier for the sign-rank of explicit Paley
-Hadamard matrices.
-\href{https://hexagonmath.org/2612.08466v1}{Hexagon 2612.08466v1}, 2026.
+\bibitem{SdZ}
+Sophie Stevens and Frank de Zeeuw.
+\href{https://doi.org/10.1112/blms.12077}{An improved point-line
+incidence bound over arbitrary fields}.
+\emph{Bulletin of the London Mathematical Society} \textbf{49} (2017), 842--858.
 
 \end{thebibliography}
-
 \end{document}
