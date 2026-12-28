@@ -1,8 +1,8 @@
 {
-  "title": "Explicit Matrices with Sign-Rank Omega(N^{1/2+1/71}) via Elliptic Cones",
+  "title": "Hereditary Sign-Rank and Rigidity of Explicit Sign Matrices",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "publication_date": "2026-12-28",
   "creators": [
     {
@@ -17,14 +17,15 @@
       "affiliations": []
     }
   ],
-  "description": "A single deterministic algorithm without advice computes, for every integer N ≥ 1, the entries of an N × N sign matrix of real sign-rank at least c N^(1/2 + 1/71), for an absolute constant c > 0, in time polynomial in log(2N) per entry. Supplying a prime and a quadratic nonsquare, or allowing a uniform search in time polynomial in N, gives Ω(N^(1/2 + 1/61)) at every order. The respective exponents before logarithmic losses are 1/2 + 2/141 and 31/60. We bound the fourth moments of rectangular restrictions of a sign matrix on an elliptic cone. Point–plane incidences control differences off the cone, while character orthogonality and intersections of level sets control pairs on the same ray. A Walsh matrix combines blocks with different moduli so that evaluating an entry requires no prime search. On two n-bit inputs the uniform family belongs to P-uniform TC⁰. A real threshold of ordinary majorities of polynomial fan-in computing the same signs requires at least 2^((1/2 + 2/141 − o(1))n) bottom gates.",
+  "description": "For every sufficiently large N we construct in deterministic polynomial time an N × N sign matrix whose square restrictions of order s ≥ ηN all have real sign-rank Ω_η(N^0.5167). The exponent 0.5167 = 31/60 + 1/30000 follows from a sixth trace estimate and a factorization through the row space of a sign realization. Arbitrary signs can be assigned at (1 + o(1)) N^(5/3) prescribed positions. Up to s N^0.4827 / 4 additional sign flips in a restriction leave sign-rank at least (3s/4) N^(-0.4833). For every filling, reducing ordinary rank to r ≤ c_η s in the original restriction requires Ω_η(s²/(r+1)) arbitrary complex edits. The deterministic pure-sign problem of a fixed power gain over linear rigidity at a fixed positive rank fraction remains open. With the same signs and dyadic magnitudes, every square of order s has exact rigidity (s−r)² at every rank over the real and complex fields. The binary exponents have polynomial length, while expanded denominators can require exponentially many bits. A three-row encoding transfers rigidity from an arbitrary sign input. A separate advice-free algorithm with entry time polynomial in log(2N) achieves sign-rank Ω(N^(1/2 + 1/71)) for the whole matrix at every order.",
   "access_right": "open",
   "license": "cc-by-4.0",
   "keywords": [
     "real sign-rank",
+    "matrix rigidity",
     "elliptic cones",
     "finite fields",
-    "point-plane incidences",
+    "dyadic rationals",
     "threshold circuits",
     "communication complexity"
   ]

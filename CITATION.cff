@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite this release when using the entry algorithms or verification software."
 type: software
-title: "Explicit Matrices with Sign-Rank Omega(N^{1/2+1/71}) via Elliptic Cones"
+title: "Hereditary Sign-Rank and Rigidity of Explicit Sign Matrices"
 authors:
   - family-names: "Peng"
     given-names: "Qian"
@@ -10,12 +10,14 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "3.0.0"
+version: "3.1.0"
 date-released: "2026-12-28"
 repository-code: "https://github.com/zxcipo753/explicit-sign-matrices-polynomial-sign-rank-beyond-forster"
 license: "CC-BY-4.0"
 keywords:
   - sign-rank
+  - matrix rigidity
+  - dyadic rationals
   - elliptic cones
   - finite fields
   - threshold circuits

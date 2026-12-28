@@ -3,10 +3,10 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
 \usepackage[protrusion=true,expansion=false]{microtype}
 \usepackage[hidelinks,bookmarksnumbered]{hyperref}
-\hypersetup{pdftitle={Explicit Matrices with Sign-Rank Omega(N\string^\string{1/2+1/71\string}) via Elliptic Cones},
+\hypersetup{pdftitle={Hereditary Sign-Rank and Rigidity of Explicit Sign Matrices},
  pdfauthor={Qian Peng and Peiwei Wu},
- pdfsubject={Explicit sign matrices and thresholds of majorities},
- pdfkeywords={sign-rank, elliptic cone, finite fields, point-plane incidences, threshold circuits}}
+ pdfsubject={Elliptic cones, sign-rank and matrix rigidity},
+ pdfkeywords={sign-rank, matrix rigidity, finite fields, threshold circuits}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -36,59 +36,170 @@
 \raggedbottom
 \makeatletter
 \def\ps@paper{%
-  \def\@oddhead{\small\hfil\textsc{Sign-rank via elliptic cones}\hfil\llap{\thepage}}%
+  \def\@oddhead{\small\hfil\textsc{Hereditary sign-rank and rigidity}\hfil\llap{\thepage}}%
   \def\@evenhead{\small\rlap{\thepage}\hfil\textsc{Qian Peng and Peiwei Wu}\hfil}%
   \let\@oddfoot\@empty\let\@evenfoot\@empty}
 \makeatother
 \pagestyle{paper}
 
-\title{Explicit Matrices with Sign-Rank\\[3pt]
-  \(\Omega(N^{1/2+1/71})\) via Elliptic Cones}
-\author{Qian Peng\thanks{Corresponding author. Email: \texttt{qianpeng@student.unimelb.edu.au}}
+\title{Hereditary Sign-Rank and Rigidity\\[3pt]of Explicit Sign Matrices}
+\author{Qian Peng\thanks{Corresponding author.
+  \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}
   \and Peiwei Wu}
 \date{December 28, 2026}
 
 \begin{document}
 \maketitle
-\vspace{-1.55em}
+\vspace{-1.45em}
 \begin{abstract}
-A single deterministic algorithm without advice computes, for every
-integer \(N\ge1\), the entries of an \(N\times N\) sign matrix \(U_N\)
-of real sign-rank at least \(cN^{1/2+1/71}\), for an absolute constant
-\(c>0\), in time polynomial in \(\log(2N)\) per entry.
-Supplying a prime and a quadratic nonsquare, or allowing a uniform search
-in time polynomial in \(N\), gives \(\Omega(N^{1/2+1/61})\) at every order.
-The respective exponents before logarithmic losses are \(1/2+2/141\)
-and \(31/60\).
+For every sufficiently large \(N\) we construct in deterministic
+polynomial time an \(N\times N\) sign matrix for which every square
+of order \(s\ge\eta N\) has real sign-rank
+\(\Omega_\eta(N^{0.5167})\). The exponent is \(31/60+1/30000\).
+The bound survives arbitrary signs at a prescribed set of
+\((1+o(1))N^{5/3}\) positions and a further \(sN^{0.4827}/4\)
+sign flips in the square. We obtain the gain over \(31/60\) by
+bounding a sixth moment of a normalized realization and then
+factoring it through its row space.
 
-We bound the fourth moments of rectangular restrictions of a sign matrix
-on an elliptic cone. Point--plane incidences control differences off the
-cone. Differences on the cone require a separate estimate along its rays.
-A Walsh matrix combines blocks with different moduli so that an entry can
-be evaluated without locating any prime. On two \(n\)-bit inputs the
-uniform construction belongs to P-uniform \(\TC\), yet a threshold of
-ordinary majorities of polynomial fan-in requires at least
-\(2^{(1/2+2/141-o(1))n}\) bottom gates.
+For every filling of the prescribed positions, reducing rank
+to \(r\le c_\eta s\) on any such square requires
+\(\Omega_\eta(s^2/(r+1))\) arbitrary complex edits. With the same signs and dyadic magnitudes we obtain
+exact rigidity \((s-r)^2\) on every square at every rank. The
+dyadics have short binary descriptions of their exponents and can
+have exponentially long denominators.
 \end{abstract}
 
 \section{Introduction}\label{sec:introduction}
-For a sign matrix \(S\in\{-1,1\}^{N\times N}\), its \emph{real sign-rank} is
+How much rank do the signs alone force? How many entries must
+we alter to lower the rank of the matrix itself? For a sign matrix
+\(T\) and a matrix \(A\) over a field \(\mathbb K\), write
+\begin{align*}
+ \sr(T)&=\min\{\rank_{\R} M:T_{ij}M_{ij}>0\ \text{for all }i,j\},\\
+ R_A^{\mathbb K}(r)&=\min_{\rank_{\mathbb K} D\le r}
+              |\{(i,j):A_{ij}\ne D_{ij}\}|.
+\end{align*}
+Strict realizations allow arbitrary precision and margin.
+Valiant's rigidity measure~\cite{Valiant} permits arbitrary replacements.
+For real \(A\) without zeros put \(\sr(A)=\sr(\sgn A)\).
+A square restriction uses any equally large row and column sets.
+
+Forster's inequality~\cite{Forster} gives
+\(\sr(T)\ge N/\|T\|_{\op}\) at order \(N\). Since the squared
+singular values sum to \(N^2\), its right hand side is at most
+\(\sqrt N\). Alon, Moran and Yehudayoff~\cite{AMY} discuss the
+problem of exceeding this scale for explicit matrices. Our first
+result gives a power gain simultaneously on all large restrictions,
+even with some entries left unspecified.
+
+\subsection{The results}
+Throughout, \(\ell(x)=\log(2x)\), indices start at zero, and
+\(\lesssim,\gtrsim,\asymp\) allow constant factors only. Set
 \[
- \sr(S)=\min\{\rank M:M\in\R^{N\times N},\ S_{ij}M_{ij}>0
-                  \text{ for every }i,j\}.
+ \alpha=\frac{31}{60}+\frac1{30000}=\frac{5167}{10000},\qquad
+ \beta=1-\alpha=\frac{4833}{10000},\qquad
+ \gamma=\frac{4827}{10000}.
 \]
-The realizing matrix may have arbitrary precision and arbitrarily small
-positive margin. Forster's spectral bound~\cite{Forster} gives
-\(\sr(S)\ge N/\|S\|_{\op}\). Since the squared singular values of \(S\)
-sum to \(N^2\), the right side is at most \(\sqrt N\), with equality for
-Hadamard matrices. Alon, Moran and Yehudayoff~\cite{AMY} discuss the
-problem of proving larger sign-rank for explicit matrices. We seek a
-fixed power gain with a single algorithm that reads just the order and
-the two indices in binary.
+\begin{theorem}[Deterministic signs]\label{thm:signs}
+For every sufficiently large \(N\) one can construct in deterministic
+time polynomial in \(N\) a sign matrix \(S\) of order \(N\) and a set
+\(\Omega\) of \((1+o(1))N^{5/3}\) positions. Let \(T\) be \emph{any}
+sign matrix agreeing with \(S\) outside \(\Omega\). Every square
+restriction \(T'\) of order \(1\le s\le N\) satisfies
+\begin{equation}\label{eq:target}
+ \sr(T')\ge sN^{-\beta}.
+\end{equation}
+If \(T''\) differs from \(T'\) in at most \(sN^\gamma/4\) entries, then
+\begin{equation}\label{eq:flips}
+ \sr(T'')\ge (3s/4)N^{-\beta}.
+\end{equation}
+For each fixed \(0<\eta\le1\) there are \(c_\eta,C_\eta>0\) such that
+for \(N\) sufficiently large in terms of \(\eta\), all the same
+\(T'\) of order \(s\ge\eta N\) satisfy
+\begin{equation}\label{eq:rigid}
+ R_{T'}^{\mathbb C}(r)\ge C_\eta\,\frac{s^2}{r+1}
+       \qquad (0\le r\le c_\eta s).
+\end{equation}
+\end{theorem}
 
-Write \(\ell(x)=\log(2x)\). Comparisons \(\lesssim,\gtrsim,\asymp\)
-allow constant factors only. Matrix indices start at zero.
+In particular, each such \(T''\) has sign-rank at least
+\((3\eta/4)N^{0.5167}\). A rectangle with both sides at least
+\(\eta N\) contains such a square. For \(T'\) the complex bound
+also gives the real bound. At \(r\le N^{1-\delta}\) it costs
+\(\Omega_\eta(N^{1+\delta})\) changes for fixed \(0<\delta<1\).
+At \(r=\lfloor cN\rfloor\) in its range, \eqref{eq:rigid} gives
+only a linear bound. \emph{For pure sign matrices, an explicit
+construction requiring \(N^{1+\delta}\) edits at a fixed positive
+rank fraction remains open here.}
 
+The distinction is already visible for \(S\) itself. Its full
+field table is a column permutation of an abelian group circulant.
+The theorem of Dvir and Liu~\cite{DL} gives an approximation of
+rank \(o(N)\) with \(N^{1+o(1)}\) changes. We examine which parts of
+this argument survive changing the incidence signs in
+Section~\ref{sec:limits}.
+
+\begin{theorem}[Prescribed signs and dyadic entries]\label{thm:dyadic}
+Given any order-\(N\) sign matrix \(T\), one can construct a rational
+matrix \(A\) with signs \(T\) such that on every square restriction
+\(A'\) of order \(s\), simultaneously for every \(0\le r\le s\),
+\begin{equation}\label{eq:exact}
+ R_{A'}^{\mathbb C}(r)=R_{A'}^{\R}(r)=(s-r)^2 .
+\end{equation}
+The magnitudes can all be \(2^{-E}\), or all \(1+2^{-E}\le1+N^{-3}\),
+with positive integer exponents \(E\) written in binary. The
+descriptions take polynomial time in \(N\) to produce. Alternatively,
+for \(T\) as in Theorem~\ref{thm:signs}, changing magnitudes only
+on \(\Omega\) suffices for rigidity
+\(\Theta_{\eta,c}(N^{5/3})\) over either field at
+\(r=\lfloor cs\rfloor\) on every \(s\ge\eta N\), for fixed
+\(0<\eta\le1\) and \(0<c<1\).
+\end{theorem}
+
+These matrices inherit the sign-rank of every restriction of \(T\).
+Even the near-unit choice has denominator \(2^E\) in lowest terms.
+Polynomial time here refers to writing \(E\) itself. The expanded
+denominator needs \(E+1\) bits. Section~\ref{sec:dyadic} gives the
+length bounds and a shorter encoding with a quantified loss.
+
+\begin{theorem}[Transfer and completion]\label{thm:transfer}
+The following constructions are deterministic and polynomial time.
+\begin{enumerate}
+\item For any sign input \(A\) of order \(n\), one can construct a
+sign matrix \(T\) of order \(N=3n\) satisfying
+\[
+ R_T^{\mathbb K}(r)\ge 3R_A^{\mathbb K}(r)\qquad
+ (0\le r\le n,\ \mathbb K=\R,\mathbb C).
+\]
+For every fixed \(0<\eta\le1\), every restriction \(T'\) of order
+\(s\ge\eta N\) has \(\sr(T')\gtrsim_\eta N^\alpha\)
+and satisfies~\eqref{eq:rigid} for all sufficiently large \(n\).
+\item One can prescribe \(O(N^2/\ell(N))\) entries of an order-\(N\)
+sign matrix so that every completion has
+\(\sr(T')\gtrsim_\eta N^\alpha\) on all such restrictions.
+With independent fair signs elsewhere, for fixed \(0<c<1\), except
+with probability \(2^{-\Omega_{\eta,c}(N^2)}\), simultaneously
+\[
+ \min\{R_{T'}^{\mathbb C}(\lfloor cs\rfloor),
+ R_{(J-T')/2}^{\F_2}(\lfloor cs\rfloor)\}\gtrsim_{\eta,c} N^2 .
+\]
+Here \(J\) is the all-ones matrix and the second input is read as bits.
+\end{enumerate}
+\end{theorem}
+
+The transfer compares the same numerical rank in dimensions \(n\)
+and \(3n\). The dense completion result selects the free signs at
+random. Neither assertion supplies a deterministic sign matrix
+with a power gain in rigidity at a fixed linear rank.
+
+\subsection{Entry complexity}
+The prime-field construction of Theorem~\ref{thm:signs} uses
+\(O(\ell(N))\) working bits. For \(S\) and the membership test for
+\(\Omega\), a prime and a nonsquare totaling \(O(\ell(N))\) bits
+suffice for entry evaluation in time polynomial in \(\ell(N)\).
+Searching for these parameters takes time polynomial in \(N\).
+We include the following separate bound for the stronger uniformity
+requirement.
 \begin{theorem}[Uniform construction]\label{thm:main}
 A single deterministic algorithm without advice computes, for every
 integer \(N\ge1\), the entries of an \(N\times N\) sign matrix \(U_N\)
@@ -99,38 +210,6 @@ On binary inputs \(N,i,j\) with \(0\le i,j<N\) it uses
 \begin{equation}\label{eq:uniform}
  \sr(U_N)\gtrsim N^{1/2+2/141}/\ell(N)^C .
 \end{equation}
-\end{theorem}
-
-The building block is a symmetric table over an odd prime field.
-For an integer \(p\ge2\), let \([s]_p\) denote the least nonnegative
-residue and let \(G_p(s)\) be \(+1\) if \(2[s]_p<p\), and \(-1\)
-otherwise. For \(p\) prime and \(\nu\) a nonsquare in \(\F_p^\times\), put
-\[
- Q(u)=u_1^2-\nu u_2^2,\qquad
- u\cdot v=u_1v_1-\nu u_2v_2,\qquad u,v\in\F_p^2.
-\]
-Our table, indexed on each side by \(\F_p^\times\times\F_p^2\), is
-\begin{equation}\label{eq:field}
- S_{p,\nu}[(a,u),(b,v)]=G_p\big(abQ(u-v)\big).
-\end{equation}
-The residue convention also makes sense for composite moduli. This
-allows the uniform algorithm to use the same rule on every block.
-
-\begin{theorem}[Single prime]\label{thm:prime}
-Let \(p\) be an odd prime and \(\nu\) a nonsquare modulo \(p\).
-The matrix \(S_{p,\nu}\) has order \((p-1)p^2\) and every row and
-column sums to \(p-1\). For each fixed \(\eta>0\), every square
-restriction \(S'\) of order \(N\ge\eta p^3\) satisfies
-\begin{equation}\label{eq:single}
- \sr(S')\gtrsim_{\eta} N^{31/60}/\ell(N)^{3/2}.
-\end{equation}
-For every \(N\ge1\) one can choose such a restriction with an absolute
-\(\eta>0\), giving \(\sr(S')\ge c' N^{1/2+1/61}\) for an absolute
-\(c'>0\). An entry takes time polynomial in \(\ell(N)\) given
-\(O(\ell(N))\) bits of advice specifying \(p,\nu\), or time polynomial
-in \(N\) by uniform search. Both procedures use \(O(\ell(N))\) work bits.
-At the full orders with \(p\equiv3\pmod4\), the choice \(\nu=-1\)
-requires no advice and takes time polynomial in \(\ell(N)\).
 \end{theorem}
 
 \begin{corollary}[Thresholds of majorities]\label{cor:circuit}
@@ -145,219 +224,108 @@ In particular, polynomial fan-in at the bottom forces
 \(s\ge 2^{(1/2+2/141-o(1))n}\).
 \end{corollary}
 
-\subsection*{Where the power gain comes from}
-An operator norm bound alone treats the whole matrix at once. After
-Forster's normalization, a rank-\(r\) realization has squared column
-length \(N/r\). Its fourth moment is large when \(r\) is small.
-Section~\ref{sec:conversion} bounds that moment from above by using
-the Schatten fourth norm on rectangles of unequal sides. At a proposed
-gain \(c\) above \(1/2\), two informative side lengths are
-\(N^{1/2+3c}\) and \(N^{1/2+c}\). Uniform control over the other
-sizes is obtained by dyadic summation.
+\subsection{Why use two moments?}
+Forster's normalization gives a rank-\(r\) realization \(M\)
+of an order-\(s\) square with unit vector factors and squared
+column lengths \(L=s/r\). Put \(X=|M|\) entrywise and \(Y=XX^\T\).
+The rank forces \(\tr(Y^2)\ge sL^3\). Our cone estimates on
+rectangles, applied once to this trace, give the exponent \(31/60\)
+up to logarithms. Their leading term leaves a small positive power
+of \(N\) at the desired \(\alpha\).
 
-The phase of~\eqref{eq:field} is a bilinear pairing of cone points.
-On a single ray it vanishes identically, so a set on that ray has
-very large additive energy. Sections~\ref{sec:geometry}
-and~\ref{sec:local} separate these pairs before estimating the
-remaining energy by incidences. The leading local bound on an
-\(h\times t\) rectangle, after division by \(\sqrt{ht}\), contributes
-\(p^{1/2}(ht)^{-3/16}\) up to a logarithm. At \(h=t\asymp p^{3/2}\)
-this already saves a factor \(p^{1/16}\). The global estimate in
-Section~\ref{sec:global} uses an exact cancellation at frequency zero.
+The entries \(Y_{kl}\) measure how much the absolute values of two
+rows overlap. A second factorization of \(M\) turns the cost of the
+leading term into a weighted sum of \emph{squared} overlaps. We
+control the small overlaps by \(\tr(Y^3)\) and the large ones by
+applying the fourth-moment estimate to selected coordinates.
+The projection onto the row space of \(M\) makes this argument
+work with a tight frame on just one side. The proof in
+Sections~\ref{sec:geometry}--\ref{sec:sixth} keeps the ambient order
+\(N\) separate from \(s\). This also allows us to find the sign-rank
+bound inside a single prescribed block of a mostly free array.
 
-For arbitrary \(N\) we can afford to try many candidate moduli if
-the row index itself specifies the candidate. The difficulty is to
-retain the local saving when the row blocks use different matrices.
-Section~\ref{sec:walsh} proves a weighted estimate for this purpose.
-Section~\ref{sec:uniform} locates a large submatrix built from genuine
-prime fields, without requiring the entry algorithm to recognize it.
-Section~\ref{sec:circuits} proves Corollary~\ref{cor:circuit}.
-Section~\ref{sec:limits} distinguishes the limitations of the estimates
-from upper bounds on the sign-ranks.
+Ordinary rigidity requires a different argument. In the Hadamard
+case the untouched-rectangle method gives a bound of order \(N^2/r\)
+as in de Wolf~\cite{Wolf}. For our signs, the raw spectral estimate
+loses logarithms and the free entries can raise the norm further.
+Section~\ref{sec:hamming} instead tests a rectangle against a
+corrected sine with only two nonconstant frequencies. For dyadic
+magnitudes we use elimination. Kumar, Lokam, Patankar and
+Sarma~\cite{KLPS} obtained maximal rigidity from roots of unity
+of large orders. We bound the integer coefficients of a relation
+forced by a low-rank completion. One dyadic substitution then rules
+out every such relation, including on smaller squares.
 
-\section{From rectangular fourth norms to sign-rank}\label{sec:conversion}
-For a complex matrix \(D\) write \(D^*\) for its conjugate transpose and
+\section{The field table and its free entries}\label{sec:chart}
+Take the least odd prime \(p\) with \(n=(p-1)p^2\ge N\). The prime
+number theorem gives \(n/N\to1\), since for every fixed
+\(\epsilon>0\) there is a prime between \(x\) and \((1+\epsilon)x\)
+for all large \(x\). Choose the least positive quadratic nonsquare
+\(\nu\) modulo \(p\). Use the first \(N\) labels of
+\(\F_p^\times\times\F_p^2\), in the order
 \[
- \Qf(D)=\big(\tr((DD^*)^2)\big)^{1/4}=\|DD^*\|_{\fro}^{1/2}.
+ (a,u)\longleftrightarrow (a-1)p^2+u_1+p u_2,
 \]
-Here \(\|\cdot\|_{\fro}\) denotes the Frobenius norm. We will use
-\begin{equation}\label{eq:product}
- \|DE^*\|_{\fro}^2=\tr(D^*D E^*E)
- \le \Qf(D)^2\Qf(E)^2
-\end{equation}
-by Cauchy--Schwarz. Expanding \((D+E)(D+E)^*\), taking Frobenius
-norms and using~\eqref{eq:product} also proves the triangle inequality
-for \(\Qf\).
-
-For \(s\in[0,1/2]\) define
-\[
- K_n(s)=
+using least nonnegative residues, denoted by \([\,\cdot\,]_p\).
+On the plane put \(Q(u)=u_1^2-\nu u_2^2\) and
+\(u\cdot v=u_1v_1-\nu u_2v_2\). Define
+\begin{equation}\label{eq:field}
+ S_{p,\nu}[(a,u),(b,v)]=G_p(abQ(u-v)),\quad
+ G_p(z)=
  \begin{cases}
-  1+\lfloor\log_2 n\rfloor,&s\in\{0,1/2\},\\
-  (1-2^{-s})^{-1}+(1-2^{s-1/2})^{-1},&0<s<1/2 .
+  1&2[z+j_0]_p<p,\\
+ -1&\text{otherwise}.
  \end{cases}
-\]
-These factors keep track of the endpoints in the following estimate.
-
-\begin{lemma}[Fourth moment]\label{lem:rank}
-Let \(F\) be real of order \(n\), with \(|F_{ij}|\ge1\),
-\(S=\sgn F\) and \(\|F\|_{\op}\le B\). Suppose every nonempty restriction
-to \(h\) rows \(H\) and \(t\) columns \(T\) satisfies
-\begin{equation}\label{eq:local}
- \frac{\Qf(F[H,T])}{\sqrt{ht}}\le \sum A h^{-d}t^{-e},
 \end{equation}
-where the sum runs over a fixed finite list with \(A>0\) and
-\(0\le d,e\le1/2\). In each summand put
-\begin{equation}\label{eq:parameters}
- \theta=\min\{1/4,1/2-d\},\quad a=d+\theta,\quad
- w=3-4a-2e,\quad D=3-3a-e-\theta .
+Here \(j_0=\lfloor p/8\rfloor\). All the field estimates also
+hold for \(j_0=0\), used for the uniform algorithm. In either
+case \(G_p(0)=1\) and \(\sum_{z\ne0}G_p(z)=0\).
+Write \(S\) for the specified restriction of \(S_{p,\nu}\).
+
+Trial division and Euler's criterion
+\(\nu^{(p-1)/2}\equiv-1\pmod p\) find the parameters in polynomial
+time in \(N\) and logarithmic space by repeated squaring.
+Given \(p,\nu\), decoding and modular arithmetic take time
+polynomial in \(\ell(N)\). At full orders one can recover \(p\)
+by binary search, and if \(p\equiv3\bmod4\) one may use \(-1\)
+as the nonsquare without advice.
+
+\subsection{An incidence mask}
+For \(\epsilon\in\{0,1\}\) write \(w=(v_1,v_2+\epsilon v_1^2)\).
+Let \(P^\epsilon\) be the zero-one indicator of
+\begin{equation}\label{eq:mask}
+ 1+ab\big(u_2-w_2+(u_1-w_1)^2/2\big)=0\quad\text{in }\F_p.
 \end{equation}
-Then \(w\ge0\), \(D>0\), and \(L=n/\sr(S)\) satisfies
-\begin{equation}\label{eq:rank}
- 1\le\sum K_n(a)K_n(e)\,A B^w L^{-D}.
-\end{equation}
-\end{lemma}
-
-\begin{proof}
-\emph{Balancing the row factors.}
-Write \(r=\sr(S)\) and factor a strict realization into inner
-products in \(\R^r\). We may perturb the row factors \(w_i\) so that
-every \(r\) of them are linearly independent. Indeed, the signs are
-open conditions, and the product of the determinants of all \(r\)-row
-subsets is a nonzero polynomial. No column factor is zero.
-
-Following Forster~\cite{Forster}, we choose an invertible map \(T_0\)
-such that \(u_i=T_0w_i/\|T_0w_i\|_2\) satisfy
-\begin{equation}\label{eq:frame}
- \sum_i u_i u_i^\T=L I_r.
-\end{equation}
-If \(n=r\), send the row basis to the standard basis. For \(n>r\)
-minimize \(\prod_i\|T_0w_i\|_2\) subject to \(|\det T_0|=1\).
-To see that the minimum exists, there is a common \(b>0\) such
-that for \(0\le j<r\) at most \(j\) vectors lie at distance less than
-\(b\) from any \(j\)-dimensional subspace. Otherwise, compactness
-of the orthogonal projections and passage to a fixed set of \(j+1\)
-indices would put that many vectors in one \(j\)-space.
-
-Let \(s_1\ge\cdots\ge s_r\) be the singular values of \(T_0\).
-Using the span of the last \(j\) right singular vectors shows that
-the \((j+1)\)-st smallest length is at least \(b s_{r-j}\).
-The remaining \(n-r\) lengths are at least \(bs_1\). Thus the
-product is at least \(b^n s_1^{n-r}\), and the sublevel sets are
-compact by the determinant constraint. At a minimum, differentiate
-the logarithm of the product along \(\exp(tH)T_0\) for every
-traceless symmetric \(H\). This gives \(\sum_i u_i^\T H u_i=0\).
-The frame operator is scalar and has trace \(n\), proving~\eqref{eq:frame}.
-
-Transform the column factors by \(T_0^{-\T}\) and normalize them
-to unit vectors \(v_j\). Set \(M_{ij}=u_i^\T v_j\) and \(X_{ij}=|M_{ij}|\).
-Each column of \(X\) has squared norm \(L\). Entrywise,
-\(0\le X\le F\circ M\). The latter matrix equals \(U_0^\T(F\otimes I_r)V_0\),
-where the two isometries send the standard basis vectors to
-\(e_i\otimes u_i\) and \(e_j\otimes v_j\), respectively.
-Taking absolute values of the test vectors in the bilinear
-form for \(X\) gives
-\begin{equation}\label{eq:Xop}
- \|X\|_{\op}\le \|F\circ M\|_{\op}\le B .
-\end{equation}
-
-\smallskip
-\noindent\emph{A rectangle of the realization.}
-Write \(R=M[H,T]=U V^\T=P\diag(\sigma_j) W^\T\), first in
-unit-row factors and then in a thin singular value decomposition.
-The sum of the singular values is the Frobenius inner product of
-\(P^\T U\) and \(W^\T V\), hence at most \(\sqrt{ht}\).
-Also \(\sum_j\sigma_j^2\le\min(ht,tL)\).
-Let \(F_0=F[H,T]\) and \(z_j=(P^\T F_0 W)_{jj}\). Then
+Take \(P=P^1\) for definiteness and let \(\Omega\) be its support.
+The estimates work for either choice. The left side is the pairing
+of a projective point and a plane covector
 \[
- \sum_j |z_j|^4\le
- \sum_j\big((P^\T F_0 F_0^\T P)_{jj}\big)^2
- \le\|F_0 F_0^\T\|_{\fro}^2 .
+ (1,a,au_1,a(u_2+u_1^2/2)),\qquad
+ (1,b(-w_2+w_1^2/2),-bw_1,b).
 \]
-The first inequality projects the vector \(F_0^\T P e_j\) onto
-the unit vector \(We_j\). The second uses contraction under
-orthogonal compression. H\"older's inequality now gives
-\begin{align*}
- \sum_{H\times T}X_{ij}
- &\le \tr(F_0^\T R)\le\sum_j \sigma_j |z_j|\\
- &\le \Big(\sum_j \sigma_j\Big)^{1/2}
-       \Big(\sum_j \sigma_j^2\Big)^{1/4}\Qf(F_0)\\
- &\le\sqrt{ht}\,\min\{1,(L/h)^{1/4}\}\,\Qf(F_0).
-\end{align*}
-Bound the minimum by \((L/h)^\theta\) separately in each term
-of~\eqref{eq:local}. This yields
-\begin{equation}\label{eq:mass}
- \sum_{H\times T}X_{ij}\le\sum A L^\theta h^{1-a}t^{1-e}.
+Both label maps are injective. On the full chart each row or
+column has \(d_p=p(p-1)\) incidences by solving for the other
+second coordinate. The complete point--plane incidence matrix
+\(D\) of projective three-space has order \(p^3+p^2+p+1\).
+There are \(p^2+p+1\) planes through one point and \(p+1\)
+through two distinct points, by counting nonzero covectors up
+to scale. Thus \(DD^\T=p^2I+(p+1)J\). Removing the constant
+mode and restricting gives, for \(\rho=(p^2+p+1)/(p^3+p^2+p+1)\),
+\begin{equation}\label{eq:mix}
+ \|P-\rho J\|_{\op}\le p,\qquad
+ \big||\Omega\cap(U\times V)|-\rho |U||V|\big|
+       \le p\sqrt{|U||V|}.
 \end{equation}
+In particular \(|\Omega|=(1+o(1))N^{5/3}\).
 
-\noindent\emph{Passing to weights.}
-For a nonzero nonnegative vector \(x\) of length \(n\) let
-\(x^\downarrow_k\) be its \(k\)-th largest component, with ranks
-starting at one. For \(m=\|x\|_1\), \(v=\|x\|_2^2\) we have
-\begin{equation}\label{eq:dyadic}
- \sum_{\substack{k=2^j\le n\\ j\ge0}} k^{1-s}x^\downarrow_k
- \le K_n(s)m^{1-2s}v^s .
-\end{equation}
-Indeed \(x^\downarrow_k\le\min\{m/k,\sqrt{v/k}\}\).
-Up to \(m^2/v\) sum \(\sqrt v\,k^{1/2-s}\), and above it sum
-\(mk^{-s}\). Both expressions agree at the split, with value
-\(m^{1-2s}v^s\). The two geometric sums give the displayed constant
-in the interior. At an endpoint bound each summand by this value.
-
-For nonnegative \(y,z\), sort the row and column weights separately
-and group ranks into intervals \([k,2k)\) for dyadic \(k\), truncating
-the last interval. Bound the entries of each group by its maximum.
-Applying~\eqref{eq:mass} and~\eqref{eq:dyadic} twice gives
-\begin{equation}\label{eq:weighted}
- y^\T Xz\le\sum K_n(a)K_n(e) A L^\theta
- \|y\|_1^{1-2a}\|y\|_2^{2a}
- \|z\|_1^{1-2e}\|z\|_2^{2e}.
-\end{equation}
-A zero vector gives a trivial inequality.
-
-\smallskip
-\noindent\emph{Closing the fourth moment.}
-Put \(Y=XX^\T\) and \(V_*=\|Y\|_{\fro}^2/n\).
-Cauchy--Schwarz on the squared singular values of \(M\), followed
-by the triangle inequality on each row inner product, gives
-\[
- nL^3=\frac{(nL)^2}{r}\le\|MM^\T\|_{\fro}^2\le nV_* .
-\]
-For each row index \(k\), use \(y=Ye_k\) and
-\(z=X^\T e_k\) in~\eqref{eq:weighted}. Then \(Xz=y\), so the
-average left side is \(V_*\). The root mean squares of \(\|y\|_1\)
-and \(\|z\|_1\) are bounded by \(B^2\) and \(B\), since they equal
-\(\|Y\one\|_2/\sqrt n\) and \(\|X\one\|_2/\sqrt n\)
-by nonnegativity and~\eqref{eq:Xop}. The means of \(\|y\|_2^2\)
-and \(\|z\|_2^2\) are \(V_*\) and \(L\). H\"older with weights
-\(1/2-a,a,1/2-e,e\), omitting zeros, yields
-\[
- V_*\le\sum K_n(a)K_n(e) A B^w L^{\theta+e}V_*^a .
-\]
-Divide by \(V_*\) and use \(V_*\ge L^3\) and \(a\le1/2\).
-This gives~\eqref{eq:rank}. The ranges of \(a,e,\theta\) give
-\(w\ge0\) and \(D\ge3/4\).
-\end{proof}
-
-\subsection*{Reading off the exponents}
-We will apply the lemma to a square of order \(n\le N\) inside a
-larger matrix. Suppose \(B\lesssim N^{1/2}\ell(N)^b\) and
-\(A\lesssim N^\lambda\ell(N)^f\) in a given term. Define
-\begin{equation}\label{eq:gain}
- c=\frac{(d+e)/2-\lambda}{D},\qquad
- q=\frac{f+bw+\epsilon(a)+\epsilon(e)}{D},\qquad
- \epsilon(s)=\one_{\{0,1/2\}}(s).
-\end{equation}
-Since \(D-w=d+e\) and \(K_n(s)\le K_N(s)\), at least one term of
-\eqref{eq:rank} is at least the reciprocal of the list length and
-therefore
-\begin{equation}\label{eq:minor}
- L\lesssim\max_{\text{terms}}N^{1/2-c}\ell(N)^q,\qquad
- \sr(S)\gtrsim \frac nN\min_{\text{terms}}
-                      \frac{N^{1/2+c}}{\ell(N)^q}.
-\end{equation}
-A strictly larger gain absorbs any fixed excess logarithmic power.
-In particular, the fraction \(n/N\) is paid just once.
+For a specific filling \(T^\epsilon\), in each of the first
+\(\lfloor N/2\rfloor\) rows put the sign of the nonincident row
+sum on every incidence, taking \(+1\) at a tie. Keep all other
+entries of \(S\). This rule needs only a running sum for each row.
+The column shear for \(\epsilon=1\) breaks a common difference
+formula. For example, take \(a=b=1\), \(u-v=(0,-1)\) and
+\(v_2=0\). Changing \(v_1\) from zero to one leaves the argument
+of \(G_p\) fixed but changes the mask value from one to zero.
 
 \section{Differences on an elliptic cone}\label{sec:geometry}
 Fix an odd prime \(p\) and a nonsquare \(\nu\). The quadratic form
@@ -525,6 +493,25 @@ adding the deleted and exceptional tuples proves~\eqref{eq:energy}.
 \end{proof}
 
 \section{Local fourth norms and the contribution of the rays}\label{sec:local}
+We first estimate a single additive character on any rectangle.
+The part off the cone is controlled by Proposition~\ref{prop:energy}.
+For pairs on a common ray we give a sharper estimate here for
+the Walsh construction. The projection argument in
+Section~\ref{sec:weights} will only require a count of these pairs.
+
+For a complex matrix \(D\) write \(D^*\) for its conjugate transpose and
+\[
+ \Qf(D)=\big(\tr((DD^*)^2)\big)^{1/4}=\|DD^*\|_{\fro}^{1/2}.
+\]
+Here \(\|\cdot\|_{\fro}\) denotes the Frobenius norm. We will use
+\begin{equation}\label{eq:product}
+ \|DE^*\|_{\fro}^2=\tr(D^*D E^*E)
+ \le \Qf(D)^2\Qf(E)^2
+\end{equation}
+by Cauchy--Schwarz. Expanding \((D+E)(D+E)^*\), taking Frobenius
+norms and using~\eqref{eq:product} also proves the triangle inequality
+for \(\Qf\).
+
 Let \(\psi\) be a nontrivial additive character of \(\F_p\) and write
 \(H_\psi(X,Y)=\psi([X,Y])\). For nonempty \(A,C\subseteq\mathcal X\)
 of sizes \(h,t\), expand the row Gram matrix to obtain
@@ -624,7 +611,7 @@ Take \(\psi(s)=\exp(2\pi i s/p)\) and expand
 As the positive interval has length \((p+1)/2\), \(g_0=1/p\) and
 for \(1\le j<p\),
 \begin{equation}\label{eq:fourier}
- g_j=\frac{2}{p}\frac{1-\psi(-j(p+1)/2)}{1-\psi(-j)},\qquad
+ g_j=\frac{2\psi(jj_0)}{p}\frac{1-\psi(-j(p+1)/2)}{1-\psi(-j)},\qquad
  |g_j|\lesssim\frac{1}{\min(j,p-j)}.
 \end{equation}
 Thus \(\sum_j|g_j|\lesssim\ell(p)\). The constant matrix contributes
@@ -635,7 +622,7 @@ Thus \(\sum_j|g_j|\lesssim\ell(p)\). The constant matrix contributes
  \lesssim\ell(p)\sum_{(\mu,d,e)\in\cT}p^\mu h^{-d}t^{-e}.
 \end{equation}
 
-\section{The global norm and the single-prime bound}\label{sec:global}
+\subsection{The global operator norm}\label{sec:global}
 For fixed \(a,b\), the block in~\eqref{eq:field} is convolution on
 \(\F_p^2\). The unitary Fourier transform in the plane coordinate
 on both sides decomposes \(S_{p,\nu}\) into blocks indexed by
@@ -669,45 +656,1040 @@ For each \(j\ne0\), put \(c=jab\) in~\eqref{eq:gauss}. Since
 \(\psi(-Q(\xi)/(4jab))\) is obtained from the order-\(p\) additive
 Fourier matrix by deleting row and column zero and permuting the
 remaining indices via \(a\mapsto-Q(\xi)/(4ja)\), \(b\mapsto b^{-1}\).
-Its norm is at most \(\sqrt p\). Summing with weights \(|g_j|\) gives
+Its norm is at most \(\sqrt p\). Summing with weights \(p|g_j|\) gives
 \begin{equation}\label{eq:global}
  \|S_{p,\nu}\|_{\op}\lesssim p^{3/2}\ell(p).
 \end{equation}
 Restriction by coordinate projections preserves this upper bound.
 
-\begin{proof}[Proof of Theorem~\ref{thm:prime}]
-Apply Lemma~\ref{lem:rank} to the square restriction itself, so
-\(n=N\asymp_\eta p^3\). Equations~\eqref{eq:signlocal}
-and~\eqref{eq:global} give \(\lambda=\mu/3\), \(b=f=1\)
-in~\eqref{eq:gain}. The gains, in the order of Table~\ref{tab:local}, are
+\section{Two factorizations of a realization}\label{sec:weights}
+Fix a square of order \(s\) in a filling \(T\), and allow
+additional sign flips with indicator \(E\) having at most
+\(N^\gamma\) ones in each row and column. Thus \(\|E\|_{\op}\le N^\gamma\) by the row
+and column sum bounds. The total budget in~\eqref{eq:flips} will
+be handled by trimming. From here through Section~\ref{sec:sixth},
+\(\lesssim_*\) permits a fixed power of \(\ell(N)\) as well as
+an absolute constant. The bounds are uniform in \(s\) and in the
+signs on the exceptional positions.
+
+\subsection{One tight frame}
+Let \(M=UV^\T\) realize the resulting signs at the minimum
+rank \(r\). We can choose its factors to have unit rows
+\(u_i,v_j\in\R^r\) and \(U^\T U=L I_r\), where \(L=s/r\).
+Here and below vectors in inner products are written as columns.
+
+We may perturb the row factors \(w_i\) so that
+every \(r\) of them are linearly independent. Indeed, the signs are
+open conditions, and the product of the determinants of all \(r\)-row
+subsets is a nonzero polynomial. No column factor is zero.
+
+Following Forster~\cite{Forster}, we choose an invertible map \(T_0\)
+such that \(u_i=T_0w_i/\|T_0w_i\|_2\) satisfy
+\begin{equation}\label{eq:frame}
+ \sum_i u_i u_i^\T=L I_r.
+\end{equation}
+If \(s=r\), send the row basis to the standard basis. For \(s>r\)
+minimize \(\prod_i\|T_0w_i\|_2\) subject to \(|\det T_0|=1\).
+To see that the minimum exists, there is a common \(b>0\) such
+that for \(0\le j<r\) at most \(j\) vectors lie at distance less than
+\(b\) from any \(j\)-dimensional subspace. Otherwise, compactness
+of the orthogonal projections and passage to a fixed set of \(j+1\)
+indices would put that many vectors in one \(j\)-space.
+
+Let \(\sigma_1\ge\cdots\ge \sigma_r\) be the singular values of \(T_0\).
+Using the span of the last \(j\) right singular vectors shows that
+the \((j+1)\)-st smallest length is at least \(b \sigma_{r-j}\).
+The remaining \(s-r\) lengths are at least \(b \sigma_1\). Thus the
+product is at least \(b^s \sigma_1^{s-r}\), and the sublevel sets are
+compact by the determinant constraint. At a minimum, differentiate
+the logarithm of the product along \(\exp(tH)T_0\) for every
+traceless symmetric \(H\). This gives \(\sum_i u_i^\T H u_i=0\).
+The frame operator is scalar and has trace \(s\), proving~\eqref{eq:frame}.
+
+Transform the column factors by \(T_0^{-\T}\) and normalize them
+to unit vectors \(v_j\).
+
+Put \(X=|M|\) entrywise, \(Y=XX^\T\) and \(Z=X^\T X\). Each
+column of \(X\) has squared length \(L\). Define
 \[
- \frac1{60},\quad\frac1{42},\quad\frac1{46},\quad\frac1{36},\quad
- \frac1{18},\quad\frac1{18},\quad\frac1{18},\quad\frac1{22}.
+ V_i=\|Ye_i\|_2^2,\qquad
+ v=\frac{\tr(Y^2)}{sL^3}.
 \]
-For the first term \(\theta=1/4\), \(a=7/16\), \(w=7/8\) and
-\(D=5/4\). Neither \(a\) nor \(e\) is an endpoint. The logarithmic
-power is \((1+7/8)/(5/4)=3/2\). Every other term has strictly
-larger gain, proving~\eqref{eq:single} by~\eqref{eq:minor}.
+Cauchy--Schwarz on the squared singular values of \(M\) gives
+\begin{equation}\label{eq:lower}
+ sL^3=\frac{(sL)^2}{r}\le\|MM^\T\|_{\fro}^2
+       \le\tr(Y^2)=\tr(Z^2),\qquad v\ge1 .
+\end{equation}
 
-For index \(x\) take \(a=1+\lfloor x/p^2\rfloor\),
-\(u_1=x\bmod p\), \(u_2=\lfloor x/p\rfloor\bmod p\), and decode
-the column in the same order. At full order one can recover \(p\)
-by binary search in \((p-1)p^2\). For \(p\equiv3\pmod4\), \(-1\)
-is a nonsquare.
+\subsection{An operator bound despite the free signs}
+Write \(S,P\) also for their restrictions. For any real matrix \(A\)
+of this size, the entrywise product \(A\circ M\) is a compression of
+\(A\otimes I_r\) by the isometries sending basis vectors to
+\(e_i\otimes u_i\) and \(e_j\otimes v_j\). Thus
+\(\|A\circ M\|_{\op}\le\|A\|_{\op}\). The same holds with
+\(M^{\circ2}\), the entrywise square, by tensoring the unit vectors
+with themselves.
 
-At an arbitrary order \(N\), let \(m\) be the least integer at least
-two with \(m^3\ge N\). Bertrand's postulate gives \(m<p<2m\)
-prime, so \((p-1)p^2\ge N\) and \(p^3\lesssim N\). Use the first
-\(N\) labels on each side. The advised algorithm receives \(p,\nu\)
-and uses arithmetic on \(O(\ell(N))\) bits. The search algorithm
-takes the first such prime by trial division and tests successive
-positive candidates \(\nu<p\) until
-\(\nu^{(p-1)/2}\equiv-1\pmod p\). Euler's criterion and repeated
-squaring give the desired nonsquare in polynomial time in \(N\)
-and logarithmic space. The difference \(1/60-1/61=1/3660\)
-absorbs \(\ell(N)^{3/2}\), with adjustment of the absolute constant
-at the finitely many small orders.
+We cannot simply use the norm of the filled sign matrix. For
+nonnegative unit vectors \(y,z\), put \(b=y^\T Xz\). The entries
+where \(S\circ M\) differs from \(X\) are covered by \(P+E\).
+Using Cauchy--Schwarz with weights \(y_iP_{ij}z_j\) gives
+\begin{align*}
+ b&\le\|S\|_{\op}+2N^\gamma+
+ 2\sqrt{(y^\T Pz)\big(y^\T(P\circ M^{\circ2})z\big)}\\
+ &\le\|S\|_{\op}+2N^\gamma+2\sqrt{d_p(\rho b+p)} .
+\end{align*}
+Indeed \(M^{\circ2}\le X\) entrywise, and the compression applied to
+\(P-\rho J\) costs at most \(p\) by~\eqref{eq:mix}. Absorb
+\(2\sqrt{d_p\rho b}\le b/2+2d_p\rho\). Since \(d_p\le p^2\)
+and nonnegative probes suffice for \(X\), \eqref{eq:global} gives
+\begin{equation}\label{eq:B}
+ \|X\|_{\op}\le B=C_0 N^{1/2}\ell(N)
+\end{equation}
+for an absolute \(C_0\).
+
+\subsection{Weighted inequalities}
+For a nonnegative vector \(y\) write \(D_y=\diag(\sqrt{y_i})\)
+and \(F_a(y)=\|y\|_1^{1-2a}\|y\|_2^{2a}\) for \(0\le a\le1/2\).
+Factors with exponent zero are one. Let \(\mathcal L\) consist of the first six rows
+of Table~\ref{tab:six}. Each row has coefficient \(A=N^\lambda\).
+A factor \(p^\mu\) contributes \(\lambda=\mu/3\) since \(p^3\sim N\). We use \(a=d+\theta\) throughout this table.
+
+\begin{table}[htbp]
+\centering
+\caption{Terms for the two weighted estimates. The last column is
+the exponent in~\eqref{eq:coefficient}. The last row can be
+omitted when there are no extra errors.}\label{tab:six}
+\smallskip
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Source & \(\lambda\) & \(d\) & \(e\) & \(\theta\) & \(C\)\\
+\midrule
+Energies \(5/2,5/2\) & \(1/6\) & \(3/16\) & \(3/16\) & \(1/4\)& \(5/4\)\\
+Energies \(5/2,3\)   & \(1/8\) & \(3/16\) & \(1/8\) & \(1/4\)& \(-4479/16\)\\
+Energies \(3,5/2\)   & \(1/8\) & \(1/8\) & \(3/16\) & \(1/4\)& \(-3477/16\)\\
+Energies \(3,3\)     & \(1/12\)& \(1/8\) & \(1/8\) & \(1/4\)& \(-997/2\)\\
+Row rays             & \(1/12\)& \(1/4\) & \(0\) & \(1/4\)& \(-2495/4\)\\
+Column rays          & \(1/12\)& \(0\) & \(1/4\) & \(1/4\)& \(-1493/4\)\\
+\midrule
+Constant mode and density & \(-1/3\)& \(0\) & \(0\) & \(0\)& \(-8497\)\\
+Mask discrepancy & \(1/3\)& \(1/2\) & \(1/2\) & \(0\)& \(-4499\)\\
+Extra flips & \(\gamma\)& \(1/2\) & \(1/2\) & \(0\)& \(-18\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Let \(S_0=S-p^{-1}J\). For any rectangle on row set \(H\) and column
+set \(T\) of sizes \(h,t\), \eqref{eq:off} and~\eqref{eq:energy} give the
+first four terms as before. For the isotropic part we now use
+the bound \(ph t^2+pt h^2\) in~\eqref{eq:trace}, by
+counting pairs on a common ray on either side. This gives two
+terms with both \(d,e\le1/4\), needed for interpolation. Summing
+the nonconstant modes of~\eqref{eq:fourier} gives
+\[
+ \Qf(S_0[H,T])\lesssim_*\sum_{\mathcal L} A h^{1/2-d}t^{1/2-e}.
+\]
+Sort each vector in decreasing order and group its ranks into
+intervals \([k,2k)\) for dyadic \(k\), truncating the last.
+The maximum \(y_k^\downarrow\) on such a group satisfies
+\[
+ k^{1/2-d}\sqrt{y_k^\downarrow}
+ \le \|y\|_1^{1/2-2d}\|y\|_2^{2d},
+\]
+by interpolating \(\|y\|_1/k\) and \(\|y\|_2/\sqrt k\) as upper
+bounds on \(y_k^\downarrow\). Multiplication by a diagonal factor
+costs at most its maximum in any Schatten norm. Summing the
+\(O(\ell(N)^2)\) blocks by the triangle inequality therefore gives
+\begin{equation}\label{eq:schatten}
+ \Qf(D_y S_0 D_z)\lesssim_*\sum_{\mathcal L} A
+ \|y\|_1^{1/2-2d}\|y\|_2^{2d}\|z\|_1^{1/2-2e}\|z\|_2^{2e}.
+\end{equation}
+
+\begin{lemma}\label{lem:two}
+For all nonnegative \(y,z\), with the sum over Table~\ref{tab:six},
+\begin{equation}\label{eq:first}
+ y^\T Xz\lesssim_*\sum A L^\theta F_a(y)F_e(z).
+\end{equation}
+Let \(\Pi\) be the orthogonal projection onto the row space of \(M\),
+and set
+\[
+ J_*=\{j:L\Pi_{jj}\le4\},\qquad q(y)=\sum_{k,l}y_ky_lY_{kl}^2.
+\]
+Then \(|J_*|\ge3s/4\). For \(z\) supported on \(J_*\), one may
+replace the first six terms in~\eqref{eq:first} by
+\begin{equation}\label{eq:second}
+ \sum_{\mathcal L} A L^{-1/2}q(y)^{1/4}
+ \|y\|_1^{1/2-2d}\|y\|_2^{2d}F_e(z).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The constant mode and exceptional cells cost at most
+\[
+ (p^{-1}+2\rho)\|y\|_1\|z\|_1+
+       2(p+N^\gamma)\|y\|_2\|z\|_2
+\]
+by~\eqref{eq:mix} and \(|M_{ij}|\le1\), giving the last three
+terms in either estimate. For any factorization \(M=A_1B_1^\T\)
+the remaining trace pairing has absolute value at most
+\[
+ \Qf(D_y S_0D_z)\,\Qf(D_y A_1)\,\|D_z B_1\|_{\fro}.
+\]
+Indeed apply Frobenius Cauchy--Schwarz to \(D_z B_1\) and
+\((D_y S_0D_z)^\T D_y A\), then~\eqref{eq:product}.
+
+First use \(U,V\). We have \(\|D_z V\|_{\fro}^2=\|z\|_1\) and
+\[
+ \Qf(D_y U)^4=\sum_{k,l}y_k y_l\langle u_k,u_l\rangle^2
+ \le L\|y\|_2^2
+\]
+since the matrix of squared inner products has line sums \(L\).
+Together with~\eqref{eq:schatten} this proves~\eqref{eq:first}.
+
+Next use \(M=(M/\sqrt L)(\sqrt L\,\Pi)^\T\).
+We have \(L\tr\Pi=Lr=s\), so at most \(s/4\) columns are lost.
+For the remaining columns,
+\[
+ \|D_z\sqrt L\,\Pi\|_{\fro}^2=L\sum_j z_j\Pi_{jj}\le4\|z\|_1,
+ \qquad \Qf(D_y M/\sqrt L)^4\le q(y)/L^2 .
+\]
+The second inequality uses \(|(MM^\T)_{kl}|\le Y_{kl}\).
+Substitution proves~\eqref{eq:second}.
 \end{proof}
+
+\section{Using the sixth trace to control overlaps}\label{sec:sixth}
+Suppose toward a contradiction that \(L\ge N^\beta\). Use
+\(x=N^{1/30000}\), so \(N^{1/2-\beta}=x^{501}\).
+In each row of Table~\ref{tab:six} put
+\[
+ w=3-4a-2e,\quad D=3-3a-e-\theta,\quad
+ C=30000(\lambda+w/2-\beta D).
+\]
+Since \(D>0\) and \(D-2e\ge0\), we have
+\begin{equation}\label{eq:coefficient}
+ A B^w L^{-D}\lesssim_* x^C,\qquad
+ A B^{w-2e}L^{-D+2e}\lesssim_* x^{C-1002e}.
+\end{equation}
+The second estimate substitutes the lower bound for \(L\) in the
+combined power. For the first row \(a=7/16\), \(w=7/8\), \(D=5/4\)
+and \(C=5/4\). Replacing \(\beta\) by \(29/60\) would give \(C=0\).
+We must therefore save a power in this row.
+
+\subsection{A fourth moment on selected coordinates}
+For each \(i\) retain any subset of the coordinates of \(Ye_i\),
+setting the rest to zero, to form \(l_i\). Define
+\[
+ v_l=\frac{\sum_i\|l_i\|_2^2}{s L^3},\qquad
+ t_l=\frac{(\sum_i\|l_i\|_1^2/s)^{1/2}}{B^2}.
+\]
+Apply~\eqref{eq:first} to \(l_i,X^\T e_i\). Its left side is
+\(l_i^\T Ye_i=\|l_i\|_2^2\). The root mean squares over \(i\)
+of the two \(1\)-norms are \(B^2t_l\) and at most \(B\), since
+\(\|X\one\|_2\le B\sqrt s\). Those of the two \(2\)-norms are
+\(L^{3/2}\sqrt{v_l}\) and \(\sqrt L\). H\"older's inequality with
+weights \(1/2-a,a,1/2-e,e\), omitting zeros, gives
+\begin{equation}\label{eq:cut}
+ v_l\lesssim_*\sum A B^w L^{-D} t_l^{1-2a}v_l^a
+       \lesssim_*\sum x^C t_l^{1-2a}v_l^a .
+\end{equation}
+If \(t_l\lesssim_*x^b\), the largest summand gives
+\[
+ v_l\lesssim_* x^{m(b)},\qquad
+ m(b)=\max_{\text{rows}}\frac{C+(1-2a)b}{1-a}.
+\]
+This includes \(v_l=0\). Without any deletions \(t_l\le1\)
+by \(\|Y\one\|_2\le B^2\sqrt s\), so
+\begin{equation}\label{eq:u}
+ 1\le v\lesssim_* x^u,\qquad u=m(0)=20/9 .
+\end{equation}
+The first row still allows growth, which is why a fourth moment
+alone has not closed the argument.
+
+\subsection{Testing both Gram matrices}
+Apply~\eqref{eq:first} to \(Ye_i,Ze_j\), multiply by \(X_{ij}\)
+and sum. The left side is \(\langle X,YXZ\rangle_{\fro}=\tr(Y^3)\).
+For one term the right side contains a bilinear form in \(X\),
+whose norm is at most \(B\). Its first vector has length
+\[
+ \left(\sum_i F_a(Ye_i)^2\right)^{1/2}
+ \le\sqrt{s}\,(B^2)^{1-2a}(L^{3/2}\sqrt v)^{2a}
+\]
+by H\"older. The second vector satisfies the same bound with \(e\)
+in place of \(a\), since \(\tr(Z^2)=\tr(Y^2)\) and
+\(\|Z\|_{\op}\le B^2\). Thus
+\begin{align}
+ \frac{\tr(Y^3)}{s B^2 L^3}
+ &\lesssim_*\sum A B^{w-2e} L^{-D+2e} v^{a+e}\notag\\
+ &\lesssim_*\sum x^{C-1002e+u(a+e)}
+ \lesssim_* x^{-185} .\label{eq:six}
+\end{align}
+The largest exponent is
+\(5/4-1002(3/16)+(20/9)(10/16)=-13337/72\).
+In comparison, \(\tr(Y^3)\le B^2\tr(Y^2)\) would only give an
+upper bound \(v\) after normalization.
+
+\subsection{Two deletions}
+To use~\eqref{eq:second} we need a saving in the average of \(q\).
+The small overlaps will cost at most a multiple of~\eqref{eq:six}.
+For the others we first bound the total mass on rows of high energy.
+
+Let \(\mathcal G=\{k:V_k\le x^{24}L^3\}\) and
+\(\mathcal B=[s]\setminus\mathcal G\), where \([s]=\{0,\ldots,s-1\}\).
+By~\eqref{eq:u}, \(|\mathcal B|/s\lesssim_*x^{u-24}\).
+Keep only coordinates in \(\mathcal B\) in each \(Ye_i\).
+Then \(B^2\sqrt s\,t_l=\|Y\one_{\mathcal B}\|_2
+\le B^2\sqrt{|\mathcal B|}\). Equation~\eqref{eq:cut} gives
+\begin{equation}\label{eq:bad}
+ \frac1{sL^3}\sum_{k\in\mathcal B}V_k
+ \lesssim_* x^{m((u-24)/2)}=x^{-16/81}=o(1).
+\end{equation}
+
+Set \(\tau=x^{177}L^3/B^2\). Now retain a coordinate \(k\)
+exactly when \(i,k\in\mathcal G\) and \(Y_{ki}>\tau\).
+Then \(\|l_i\|_1\le V_i/\tau\) on \(\mathcal G\) and vanishes
+elsewhere. Since \(\sum_{i\in\mathcal G} V_i^2\le s x^{24}v L^6\),
+we have \(t_l\lesssim_*x^{(24+u)/2-177}\). Consequently
+\begin{equation}\label{eq:tail}
+ \frac1{sL^3}\sum_{\substack{k,l\in\mathcal G\\Y_{kl}>\tau}}
+ Y_{kl}^2\lesssim_* x^{-2770/81}\lesssim_* x^{-34}.
+\end{equation}
+Both maxima in these deletions occur in the first row, whose
+affine function is \((5/4+b/8)/(9/16)\). In particular the
+extra flip row gives \(-36\) independently of \(b\), below
+both maxima.
+
+Finally take \(y_i=\one_{\mathcal G}\circ Ye_i\) for \emph{all}
+\(i\). Multiplying out the definition of \(q\) gives
+\begin{align}
+ \sum_i q(y_i)
+ &=\sum_{k,l\in\mathcal G}Y_{kl}^2(Y^2)_{kl}\notag\\
+ &\le \tau\tr(Y^3)+x^{24}L^3
+       \sum_{\substack{k,l\in\mathcal G\\Y_{kl}>\tau}}Y_{kl}^2
+ \lesssim_* s L^6 x^{-8}.\label{eq:q}
+\end{align}
+Indeed, below the threshold replace one \(Y_{kl}\) by \(\tau\)
+and extend the nonnegative sum to all pairs. Above it use
+\((Y^2)_{kl}\le\sqrt{V_k V_l}\). The powers from
+\eqref{eq:six} and~\eqref{eq:tail} are \(177-185=-8\)
+and \(24-34=-10\), respectively.
+
+\subsection{The projection step}
+Take \(z_i=\one_{J_*}\circ X^\T e_i\) and
+\(Y_*=X[:,J_*]X[:,J_*]^\T\). Since \(Xz_i=Y_*e_i\)
+and \(0\le Y_*\le Y\) entrywise,
+\begin{equation}\label{eq:closing}
+ \sum_i y_i^\T Xz_i\ge\|Y_*\|_{\fro}^2-\sum_{k\in\mathcal B}V_k
+ \ge(9/16-o(1))sL^3 .
+\end{equation}
+For the last step use~\eqref{eq:bad} and apply~\eqref{eq:lower}
+to the retained columns of \(M\), whose rank is at most \(r\)
+and squared Frobenius norm is \(|J_*|L\). This gives
+\(\|Y_*\|_{\fro}^2\ge(|J_*|L)^2/r\). The overlaps used
+in~\eqref{eq:q} still involve the original set of columns.
+
+For the upper bound apply~\eqref{eq:second} and average over \(i\).
+The H\"older weights for \(q\) and the four norms are
+\(1/4,1/4-d,d,1/2-e,e\). The root mean squares of the norms
+only decrease upon restriction. By~\eqref{eq:q}, after dividing
+the mean by \(L^3\) each of the first six terms costs at most,
+up to logarithms,
+\begin{align*}
+ &A L^{-1/2}(L^6 x^{-8})^{1/4}
+    B^{1-4d}(L^3v)^d B^{1-2e} L^e/L^3\\
+ &\hspace{2em}=A B^w L^{-D}v^d x^{-2}
+ \lesssim_* x^{C-2+ud}.
+\end{align*}
+The maximum is \(5/4-2+(20/9)(3/16)=-1/3\).
+The last three terms of~\eqref{eq:first} give exponents \(C+ua\)
+as in~\eqref{eq:cut}, at most \(-18+10/9\).
+These strictly negative powers absorb the logarithms and contradict
+\eqref{eq:closing}.
+
+\begin{proof}[Proof of \eqref{eq:target} and \eqref{eq:flips}]
+The contradiction proves~\eqref{eq:target} even with at most
+\(N^\gamma\) extra errors on each line. For the total budget
+\(sN^\gamma/4\), delete every row and every column with more
+than \(N^\gamma\) errors. Each side loses at most \(s/4\) indices.
+Trim to equal sizes and apply the argument to a fresh realization
+of this smaller square. Restriction cannot increase sign-rank,
+which proves~\eqref{eq:flips}.
+\end{proof}
+
+We will also use the following slack. For any fixed \(A_1>0\),
+starting with \(L\ge N^\beta/\ell(N)^{A_1}\) only introduces
+fixed powers of \(\ell(N)\) in~\eqref{eq:coefficient}. Every
+subsequent operation on the upper bounds uses finite sums,
+products and fixed positive powers. The negative powers
+in~\eqref{eq:bad} and the contradiction to~\eqref{eq:closing}
+persist. Thus, for sufficiently large \(N\) depending on \(A_1\),
+\begin{equation}\label{eq:slack}
+ \sr(T')\ge s N^{-\beta}\ell(N)^{A_1}.
+\end{equation}
+
+\section{Ordinary rigidity of the signs}\label{sec:hamming}
+We need a bounded matrix that correlates with the signs on large
+rectangles and has norm \(O(\sqrt N)\). A translation in the sine
+changes the constant plane frequency, so we correct it explicitly.
+
+\begin{proof}[Proof of \eqref{eq:rigid}]
+With \(z=abQ(u-v)\), let
+\[
+ W_{au,bv}=\sin\!\left(2\pi(z+j_0)/p\right)
+            +p^{-1}\sin(2\pi j_0/p).
+\]
+By~\eqref{eq:gauss}, for fixed \(a,b\) the sum over \(u\) of
+the first term is \(-p\sin(2\pi j_0/p)\). The correction cancels
+this block. At nonzero plane frequencies the two modes have
+coefficients of modulus \(1/2\), giving \(\|W\|_{\op}\le p^{3/2}\)
+by the proof of~\eqref{eq:global}. Also \(|W_{ij}|\le2\).
+
+Where the sine is nonzero its sign is \(G_p(z)\). In each full
+row there are \(p-1\) occurrences of \(z=0\) and \(p^2-1\)
+of each \(z\ne0\), by the norm counts in~\eqref{eq:gauss}.
+For \(0<\delta<1/2\), at most \(O(\delta p+1)\) residues have
+sine of magnitude below \(\delta\), by the linear lower bound
+for sine between zero and \(\pi/2\) and reflection. Choosing
+\(\delta=\delta_\eta>0\) sufficiently small ensures that at
+least \(s/2\) of any \(s\ge\eta N\) selected columns in each row
+have magnitude at least \(\delta_\eta\). The correction and the
+free signs cost at most \(s/p+2d_p=o_\eta(s)\) in correlation.
+Thus each row of \(T'\) has inner product at least \(b_\eta s\)
+with the corresponding test row for a constant \(b_\eta>0\).
+
+Suppose \(E_0\) changes give a complex matrix of rank at most \(r\).
+Take the \(h\) rows with fewest changes and delete all columns
+meeting a change in those rows. At most \(hE_0/s\) columns
+are lost. If \(E_0\le b_\eta s^2/(4h)\), the surviving rectangle
+\(D\) of \(T'\) has correlation at least \(b_\eta hs/2\).
+It agrees exactly with the replacement there. By operator and
+nuclear norm duality, with \(W_D\) the restricted test,
+\[
+ b_\eta hs/2\le |\langle W_D,D\rangle_{\fro}|
+ \le p^{3/2}\sqrt r\,\|D\|_{\fro}\le p^{3/2}\sqrt{rhs}.
+\]
+Indeed, expand \(D\) in singular vectors and bound the sum of at
+most \(r\) singular values by Cauchy--Schwarz. It follows that
+\(r\ge b_\eta^2 hs/(4p^3)\ge b'_\eta h\) for some \(0<b'_\eta<1\).
+Choose \(h=\lceil2(r+1)/b'_\eta\rceil\), which is at most \(s\)
+for \(r\le c_\eta s\) with \(c_\eta\) sufficiently small and \(N\)
+large. This is impossible, so \(E_0>b_\eta s^2/(4h)\), as required.
+\end{proof}
+
+\section{Maximal rigidity with prescribed signs}\label{sec:dyadic}
+A rank-\(k\) matrix is determined by the rows and columns through
+an invertible \(k\)-square pivot. For instance, at rank one a
+single pivot predicts every other entry as a product divided by
+the pivot. Editing a pivot row can change many predictions, but
+each edit adds only one free variable. We turn this observation
+into an integer relation involving the unedited entries. Bounding
+its coefficients will let us specialize all entries at once.
+
+Let \(T\) be any order-\(N\) sign matrix. Number a chosen set of
+\(m\ge1\) cells by \(e=0,\ldots,m-1\) in row-major order. Leave
+the other entries unchanged. For an integer \(H\ge2\) put
+\begin{equation}\label{eq:base}
+ \begin{aligned}
+ R&=((m+2)H)^m,& A_0&=8(N+1)^2mH,\\
+ K&=2+R(A_0+R),& y_e&=2^{-K H^e}.
+ \end{aligned}
+\end{equation}
+At each chosen cell set \(A_e=T_e(c_0+y_e)\), where \(c_0=0\)
+throughout or \(c_0=1\) throughout.
+
+\begin{proposition}\label{prop:height}
+In any square restriction \(A'\) of order \(s\), let \(b_r\) be
+the minimum number of chosen positions remaining after deleting
+\(r\) rows and \(r\) columns. For \(0\le r\le s\) and any integer
+\(g\ge1\) with \(H^g>(m+2)^m\),
+\begin{equation}\label{eq:height}
+ R_{A'}^{\mathbb C}(r)\ge b_r-g+1 .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Suppose \(b_r-g\) edits suffice. Take a nonsingular pivot of
+order \(k\le r\) equal to the actual rank of the replacement,
+allowing the empty pivot. After reordering write the matrix as
+\[
+ \begin{pmatrix}U&V\\W&D\end{pmatrix},\qquad
+ UY=V,\qquad D=WY .
+\]
+Call the union of the pivot rows and columns the cross. Write
+\(d,d'\) for the numbers of edits on and off it, and \(f,l\)
+for the numbers of unedited chosen positions on and off it.
+Since the cross can be extended to \(r\) rows and columns,
+\[
+ l\ge b_r-d',\qquad l-d\ge g,\qquad f+l\le m .
+\]
+
+Treat the \(d\) edited cross values and \(f\) unedited cross
+parameters as independent variables. All cross entries are
+integral affine functions in these variables, each variable
+occurring in just one entry. Each of the \(l\) remaining parameters
+must equal a rational function \(P_i/D_0\), with \(D_0=\det U\).
+For the entry in row \(a\) and column \(b\) of the complementary
+block the numerator before extracting its parameter is
+\[
+ -\det\begin{pmatrix}U&V[:,b]\\ W[a,:]&0\end{pmatrix}.
+\]
+Multiply by its sign and subtract \(c_0D_0\) to get \(P_i\).
+For \(k=0\) the predicted entries are zero and \(D_0=1\).
+All these polynomials have degree at most one in each variable
+and sum of absolute coefficients at most \(2^{N+2}(N+1)!\)
+by expansion.
+
+Consider all \(H^{f+l}\) distinct formal monomials of separate
+degrees less than \(H\) in the unedited chosen parameters.
+Substitute the \(l\) predictions and clear the common denominator
+\(D_0^{(H-1)l}\). In the resulting polynomials in \(f+d\) variables
+each separate degree is at most \((H-1)(l+1)\). The coefficient
+sum in absolute value is at most
+\((2^{N+2}(N+1)!)^{(H-1)l}\le2^{A_0}\) by submultiplicativity.
+Their coefficient vectors live in dimension at most
+\[
+ ((m+2)H)^{f+d}\le R,\qquad
+ ((m+2)H)^{f+d}<H^{f+l},
+\]
+since \(f+d\le m\) and \(H^{l-d}>(m+2)^m\).
+
+Take a maximal independent set of \(j\le R\) such vectors and
+one further vector. A nonsingular \(j\)-row minor and Cramer's
+rule, clearing its determinant, give an integer dependence with
+coefficients bounded by
+\(j!\,2^{A_0j}<2^K\). For \(j=0\) use a unit coefficient.
+This dependence gives a nonzero polynomial in the original
+formal parameters. It must vanish at their actual values since
+\(D_0\ne0\) at the pivot, even if the edited values are
+transcendental.
+
+Under~\eqref{eq:base}, the monomial with digits \(a_e<H\)
+becomes \((2^{-K})^{\sum_e a_e H^e}\), with zero digits at
+missing parameters. The exponents are distinct by uniqueness
+in base \(H\). Clear denominators using the largest exponent
+with nonzero coefficient and reduce modulo \(2^K\).
+That coefficient must be divisible by \(2^K\), contradicting
+its strict height bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dyadic}]
+Take \(H=(m+2)^{m+1}\), \(g=1\). When all cells vary,
+\(b_r=(s-r)^2\). Conversely, if the original rank exceeds \(r\),
+choose any invertible \(r\)-pivot and overwrite only its
+complementary block with the pivot prediction. This achieves
+rank \(r\) over \(\R\) with at most \((s-r)^2\) changes.
+For \(r=0\) overwrite with zeros, and if the rank is already
+at most \(r\) do nothing. This proves~\eqref{eq:exact} at all
+orders and ranks simultaneously.
+
+On choosing only \(\Omega\), equation~\eqref{eq:mix} gives
+\(b_r\ge\rho(s-r)^2-p(s-r)\). At \(r=\lfloor cs\rfloor\),
+\(s\ge\eta N\), the lower bound is therefore
+\[
+ \big((1-c)^2(s/N)^2-o(1)\big)N^{5/3}.
+\]
+For the upper bound restore the at most \(|\Omega|\) modified
+positions to \(S\) and use the circulant approximation proved
+in Section~\ref{sec:limits}. Restriction preserves the rank
+\(o(N)\) and costs at most \(N^{1+o(1)}\) additional edits.
+
+The binary length of \(KH^e\) is
+\(O(m\log((m+2)H)+\ell(N))\), hence
+\(O(m^2\ell(m)+\ell(N))\) for this choice. Computing \(K,H\)
+and multiplying by \(H\) successively uses polynomial time
+without forming \(2^K\). Since \(K\ge3\log_2 N\), the near-unit
+increment is at most \(N^{-3}\).
+\end{proof}
+
+For shorter descriptions take \(b=\lceil\log_2(m+2)\rceil\),
+\(H=(m+2)^b\) and \(g=1+\lfloor m/b\rfloor\). Then \(bg>m\),
+the length is \(O(m\ell(m)^2+\ell(N))\) bits and the additive
+loss in~\eqref{eq:height} is at most \(m/b\). In particular
+the leading lower bound on the incidence support is unchanged.
+
+\section{Sparse prescriptions and three-row decoding}\label{sec:transfer}
+Here we prove the deterministic assertions of
+Theorem~\ref{thm:transfer}. The goal is to reserve a square of
+known signs inside every large restriction, while leaving enough
+freedom to encode another matrix. The following pattern lets
+three layers make disjoint prescriptions.
+
+Take a prime \(q\asymp\ell(N)\), \(q>3\), for instance the first
+prime at least \(\max(5,1+\lfloor\log_2(2N)\rfloor)\).
+Group row and column indices as evenly as possible by their
+residues modulo \(q^2\), with labels \((a,b),(x,y)\in\F_q^2\)
+given by the two base-\(q\) digits, high digit first. For offset
+\(t\) mark the blocks with
+\begin{equation}\label{eq:affine}
+ y=ax+b+t .
+\end{equation}
+The patterns for different offsets are disjoint. The label
+incidence matrix \(D_t\) has line sums \(q\). Two distinct rows
+of equal slope have no common neighbor and rows of different
+slopes have one. Thus
+\[
+ D_tD_t^\T=qI+J-I_q\otimes J_q,\qquad
+ \|D_t-q^{-1}J\|_{\op}\le\sqrt q .
+\]
+Two sets of labels of size at least \(\delta q^2\) each have
+an edge between them when \(q>\delta^{-2}\), by comparing the
+main term and the discrepancy.
+
+Using just \(t=0\), prescribe the corresponding entries of \(S\).
+This requires at most \(q^3\lceil N/q^2\rceil^2=O(N^2/q)\)
+signs. In any selection of \(s\ge\eta N\) rows, groups containing
+fewer than \(\eta N/(2q^2)\) selected rows cover at most
+\(\eta N/2\) of them. Since a group has size at most \(2N/q^2\)
+for large \(N\), at least \(\eta q^2/4\) groups reach the threshold.
+The same holds for columns. A marked block between such groups
+contains a square of order \(\gtrsim_\eta N/q^2\).
+By~\eqref{eq:slack} with \(A_1=2\) this square has sign-rank
+\(\gtrsim_\eta N^\alpha\) in every completion.
+
+\subsection{Transferring an arbitrary input}
+Let \(N=3n\). Repeat an order-\(n\) sign input \(A\) three times
+horizontally. Above each cell \((i,j)\) of this \(n\times3n\)
+array put three signs in rows \(i+tn\), \(t=0,1,2\).
+Use the common base labels of \(i,j\) in~\eqref{eq:affine}.
+If that equation holds for one of the three offsets \(t\), prescribe
+the order-\(N\) cone sign \(S[i+tn,j]\) in that layer. There is
+at most one prescription in the triple. When none is made,
+choose one by the phase rule below.
+
+For a requested sign \(\sigma=A[i,j\bmod n]\) and prescribed
+sign \(a_0\) in layer \(t\), put \(\sigma,-a_0\) in layers
+\(t+1,t+2\) modulo three. Their sum with \(a_0\) is \(\sigma\).
+Consequently left multiplication by \([I\ I\ I]\) and restriction
+to \emph{each} consecutive group of \(n\) columns recover \(A\).
+Rank cannot increase and one edit affects at most one decoded
+cell in one group. Hence
+\[
+ R_T^{\mathbb K}(r)\ge3R_A^{\mathbb K}(r),\qquad
+ \mathbb K=\R,\mathbb C .
+\]
+At least one layer contains \(s/3\) or more selected rows.
+Within it the preceding group count, now with \(n\) base rows
+and \(3n\) columns, finds a prescribed square of order
+\(\gtrsim_\eta n/q^2\). The signs in it come from the actual rows
+of \(S\) in that layer. This proves the sign-rank assertion for
+arbitrary selections, including those crossing column groups.
+
+\subsection{A correlation test in each layer}
+To retain~\eqref{eq:rigid} even for a constant input we must
+control the signs away from the marked blocks. At an unmarked
+base cell use the argument \(z=abQ(u-v)\) for row \(i\) in the
+\emph{first} layer and column \(j\). Choose \(t\in\{0,1,2\}\)
+minimizing the circular distance between \([z]_p/p\) and \(t/3\),
+breaking ties by index. Prescribe the sign of
+\(\sin(2\pi(z/p-t/3))\) in that layer, using \(+1\) at zero.
+These decisions use only residue comparisons.
+
+For layer \(t\) use the trigonometric polynomial
+\[
+ f_t(\xi)=\sin\theta\,\big((1+\cos\theta)/2\big)^{32},
+ \qquad\theta=2\pi(\xi-t/3).
+\]
+It has mean zero, degree \(33\) and magnitude at most one.
+If the layer was not chosen then the distance is at least \(1/6\)
+and \(|f_t|\le(3/4)^{32}\). Write \(b_j=\binom{2j}{j}/4^j\).
+The mean of \(f_t^2\) is
+\[
+ c_*=4(b_{65}-b_{66})>2(3/4)^{32}.
+\]
+Indeed with \(w=(1+\cos\theta)/2\) the square is
+\(4(w^{65}-w^{66})\), and the mean of \(w^j\) is its constant
+Fourier coefficient \(b_j\) by binomial expansion. The inequality
+follows by clearing denominators. The means on the \(p\)-grid
+agree for \(p>66\).
+
+For any fixed trigonometric polynomial \(f\) of degree less than
+\(p\) and mean \(\bar f\), the matrix with entries
+\[
+ f(z/p)-\bar f+(f(0)-\bar f)/p
+\]
+has norm \(O_f(\sqrt N)\) by~\eqref{eq:gauss}. The correction
+cancels the zero plane frequency, and each other mode costs at
+most \(p^{3/2}\) times its coefficient magnitude. Applying this
+to \(f_t^2\) and testing on indicator vectors gives mean
+\(c_*+o(1)\) on every rectangle with both sides of order \(n\).
+Outside the marked cells the sign in layer \(t\) times \(f_t\)
+is at least \(f_t^2-2(3/4)^{32}\), whether that layer was chosen
+or not. Only \(O(n^2/q)\) cells have a block prescription. Thus
+on each such rectangle the average correlation with
+\(f_t(z/p)+f_t(0)/p\) is bounded below by some \(b>0\) for
+large \(n\).
+
+Use the most populous selected layer and all \(s\) selected
+columns. For \(E_0\) edits choose \(h\) rows uniformly without
+replacement in that layer. The expected initial correlation is
+at least \(bhs\). At most \(3hE_0/s\) columns in expectation
+contain a sampled edit. Deleting them costs at most \(6h^2E_0/s\)
+in expected correlation since the test has magnitude at most two.
+If \(E_0\le bs^2/(12h)\) some clean rectangle has correlation
+at least \(bhs/2\). As in Section~\ref{sec:hamming}, this forces
+\(r\gtrsim_\eta h\). Taking \(h\) a sufficiently large constant
+multiple of \(r+1\), rounded up, proves~\eqref{eq:rigid} for
+\(r\le c_\eta s\) with \(c_\eta\) small enough that \(h\le s/3\).
+
+\subsection{Finite alphabets and digits}
+If \(A=\sum_{i=1}^k a_i B_i\) with sign matrices \(B_i\), stack the
+\(B_i\) vertically and repeat horizontally to order \(kn\). A
+single left multiplication by \([a_1 I\ \cdots\ a_k I]\) and
+column restriction recover \(A\), again without increasing rank
+or the number of errors. A fixed alphabet of \(b\) symbols needs
+at most \(b+1\) sign matrices by writing each symbol indicator
+as half the sum of \(J\) and a sign matrix. Applying the transfer
+to the stack costs only a constant factor in the dimension.
+
+For \(k\)-bit nonnegative integer entries let \(h=\lceil\sqrt k\rceil\)
+and put \(2\,\mathrm{bit}_{hu+v}(A)-J\) in block \((u,v)\)
+of an \(hn\)-square sign matrix, padding bits by zero.
+Left block weights \(2^{hu}I\) and right block weights \(2^v I\)
+recover \(2A-(2^{h^2}-1)J\). Correcting the constant costs at most
+one rank. Each edit still affects only one base cell, giving
+\(R_T^{\mathbb K}(r)\ge3 R_A^{\mathbb K}(r+1)\) after transfer
+to order \(3hn\). The expanded bit lengths in
+Theorem~\ref{thm:dyadic} make this direct encoding expensive.
+
+\section{Quadratic rigidity of random completions}\label{sec:random}
+When the target rank is close to the order, a count of signs via
+high-degree determinant equations can be too costly. We condition
+on the pivot cross and keep its inverse action as a separate
+unknown. This yields a system linear in the unknowns even as
+its coefficients vary.
+
+\begin{lemma}\label{lem:count}
+Consider \(M\) linear equations in \(M\) unknowns \(y\), with
+coefficients and right sides affine in \(d\) complex parameters
+\(x\). Suppose the determinant is nonzero somewhere. On the
+invertible locus, the number of strings of signs attained
+\emph{exactly} on any fixed list of solution coordinates is at most
+\begin{equation}\label{eq:count}
+ 2^d t^d(1+1/t)^M\qquad(t=1,2,\ldots).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For \(d=0\) there is only one solution. Otherwise the Zariski
+closure of the graph over the invertible locus is irreducible of
+dimension \(d\). Let its degree be \(\Delta\). By the generic
+linear section characterization of degree over \(\mathbb C\),
+\(d\) generic affine hyperplanes cut it in \(\Delta\) simple
+points, all on the invertible locus since its complement has
+smaller dimension. Translate the \(y\) coordinates so none of
+them vanish at any of these finitely many points. Substitute
+\(y_j=z_j^t\) in the translated coordinates. Each point has
+\(t^M\) distinct isolated lifts, as the original equations define
+the graph locally there. The system equations have degree at
+most \(t+1\), and the slice equations have degree at most \(t\).
+B\'ezout's inequality for isolated affine solutions gives
+\(\Delta t^M\le(t+1)^M t^d\), even in the presence of other
+components away from the graph.
+
+On an irreducible variety of dimension \(d\) and degree \(\Delta\)
+at most \(2^d\Delta\) binary strings can occur in the designated
+coordinates. If they are all constant there is at most one.
+Otherwise intersect with each of the two hyperplanes fixing
+a nonconstant coordinate to a prescribed sign. Each section
+has dimension at most \(d-1\) and sum of component degrees at
+most \(\Delta\) by the hyperplane case of B\'ezout's inequality.
+Induction over the components proves the claim. Apply it to the
+original graph closure and use the degree estimate.
+\end{proof}
+
+\begin{proof}[Proof of the probability assertion in Theorem~\ref{thm:transfer}]
+Fix a square of order \(s\ge\eta N\), a support of at most
+\(a=\lfloor\delta s^2\rfloor\) edits and a pivot of order
+\(k\le\lfloor cs\rfloor\) equal to the replacement rank.
+Condition on the original signs on the pivot cross. The \(d\le a\)
+edited cross entries are the parameters. As in the proof of
+Proposition~\ref{prop:height}, the remaining block \(D\) is
+determined by
+\[
+ U(x)Y=V(x),\qquad D=W(x)Y .
+\]
+These are \(M=k(s-k)+(s-k)^2=s(s-k)\) linear equations
+in the same number of unknowns \(Y,D\), with affine coefficients.
+Discard identically singular pivots, and for \(k=0\) use \(D=0\).
+
+At least \((s-k)^2-O(N^2/q)-a\) unedited cells off the cross
+are still independent fair signs. With \(t=\lceil1/\delta\rceil\),
+Lemma~\ref{lem:count} bounds the base-two logarithm of the
+number of possible strings on them by
+\(s^2(\delta(1+\log_2 t)+\log_2(1+\delta))\).
+For \(0<\delta<1/2\) there are at most \(2^{s^2 H_2(\delta)}\)
+supports by the binomial theorem, where \(H_2\) is binary entropy,
+and at most \((s+1)4^s\) pivots. Thus the base-two logarithm of the
+failure probability for the square, divided by \(s^2\), is at most
+\[
+ -(1-c)^2+\delta+H_2(\delta)+\delta(1+\log_2 t)
+                 +\log_2(1+\delta)+o_\eta(1).
+\]
+Choose \(\delta\) small enough depending on \(c\). The bound is then at most
+a negative constant for large \(N\). For bits over \(\F_2\) there
+are only \(2^d\) possible edited cross assignments, each predicting
+at most one string. The same bound therefore suffices. Sum over
+both fields and at most \((N+1)4^N\) squares, using \(s\ge\eta N\).
+\end{proof}
+
+\section{Limits of the rigidity arguments}\label{sec:limits}
+The free entries of Theorem~\ref{thm:signs} can move the output
+far from every individual circulant while leaving it close to
+a sum of matrices of low rank. This distinction can be seen
+directly in the two masks of Section~\ref{sec:chart}.
+
+\subsection{Aligned and sheared incidences}
+Let \(U\) be the first \(\lfloor N/2\rfloor\) rows, \(V\) the
+remaining rows, \(D_U\) the corresponding diagonal selector and
+\(D_\epsilon\) the diagonal of assigned row signs, zero on \(V\).
+Then
+\begin{equation}\label{eq:split}
+ T^\epsilon=S-D_U(S\circ P^\epsilon)+D_\epsilon P^\epsilon .
+\end{equation}
+At full orders, inverting the multiplicative column label makes
+\(S,P^0,S\circ P^0\) group circulants on
+\(\F_p^\times\times\F_p^2\), since they depend only on
+\((ab,u-v)\). Theorem~6.2 of Dvir and Liu~\cite{DL} gives, for
+each fixed sufficiently small \(\epsilon_0>0\), a decomposition
+of any such order-\(n\) circulant over \(\mathbb C\) into a matrix
+of rank \(o(n)\) and a matrix supported on at most \(n^{38\epsilon_0}\)
+entries per row and column. Taking successively smaller fixed
+\(\epsilon_0\) on sufficiently large ranges gives total support
+\(n^{1+o(1)}\) and rank \(o(n)\). Taking real parts costs at most
+a factor of two in rank. Restricting from \(n\sim N\), permuting,
+scaling rows or columns and taking a fixed number of sums preserve
+these estimates. This proves the approximation used in
+Theorem~\ref{thm:dyadic} and gives
+\(R_{T^0}^{\R}(\lfloor cN\rfloor)\le N^{1+o(1)}\)
+for every fixed \(0<c<1\).
+
+Since \(P^1\) is a column permutation of the full aligned mask
+before restriction, the same reasoning applies to it. Write
+\(B_1=D_U(S\circ P^1)\). By~\eqref{eq:split}, \(T^1+B_1\)
+has a decomposition with rank \(u=o(N)\) and support
+\(v=N^{1+o(1)}\). Subtracting either approximation gives
+\[
+ R_{B_1}(r+u)\le R_{T^1}(r)+v,\qquad
+ R_{T^1}(r+u)\le R_{B_1}(r)+v
+\]
+over either field, with rigidity zero at ranks at least \(N\).
+The example following~\eqref{eq:mix} only shows that the common
+difference formula fails. It gives no power lower bound for
+\(B_1\) at a fixed rank fraction.
+
+\subsection{Distance from a single circulant}
+Let \(C\) be an order-\(N\) abelian group circulant with entries
+of modulus at most one, allowing independent permutations and
+unit-modulus scalings of rows and columns. Write \(h\) for the
+number of positions where it differs from \(T^\epsilon\).
+The chosen row signs give, by~\eqref{eq:mix},
+\[
+ (1/2+o(1))N^{5/3}=|\Omega\cap(U\times[N])|
+ \le\|C\one\|_1+2h\le N\|C\|_{\op}+2h .
+\]
+Characters diagonalize an abelian convolution. A maximizing
+character, with the input permutation and scalings undone,
+gives a vector \(z\) with unit-modulus entries and
+\(|(Cz)_i|=\|C\|_{\op}\) everywhere. On \(V\) the output
+\(T^\epsilon\) equals \(S\), so
+\[
+ |V|\|C\|_{\op}\le\sqrt{|V|N}\|S\|_{\op}+2h .
+\]
+By~\eqref{eq:global}, \(h\gtrsim N^{5/3}\). At full orders the
+choice of \(S\) as the comparison matrix gives the matching
+upper bound. Thus this distance lower bound holds even for
+the aligned example with its inexpensive low-rank approximation.
+
+\subsection{The cost of separating all monomials}
+Suppose the \(m\) parameters are rationals with absolute numerators
+and positive denominators bounded by \(2^L\). Clear the denominators
+of all \(D=H^m\) monomials of separate degrees below \(H\) using
+the product of the denominators raised to \(H-1\).
+Each resulting integer has magnitude at most \(2^{Lm(H-1)}\).
+If no nonzero relation even with coefficients \(0,\pm1\) is
+allowed, the \(2^D\) subset sums must be distinct. Hence
+\[
+ 2^D\le1+2D\,2^{Lm(H-1)},\qquad
+ L\ge\frac{D-\log_2(3D)}{m(H-1)} .
+\]
+This obstruction already grows exponentially for \(H=2\).
+It concerns separation of the entire monomial set. Excluding
+only the relations forced by pivot completions could require less.
+
+There is also a cost for decoding the single-power construction
+using the same \(k\) scalar weights at every position. For \(m\)
+chosen entries the sign vectors lie in \(\{\pm1\}^k\). If
+\(2^m>(2m+1)^k\), two subset sums of the vectors coincide,
+giving a forbidden signed linear relation among the entries.
+Thus \(k\ge m/\log_2(2m+1)\) for this type of decoder.
+Iterating the three-row transfer alone also leaves the guaranteed
+edit count divided by the order unchanged, while the guaranteed
+rank fraction decreases with every iteration.
+
+\appendix
+\section{Fourth moments and the uniform construction}\label{sec:conversion}
+We now prove Theorem~\ref{thm:main} and Corollary~\ref{cor:circuit}.
+The entry algorithm in Section~\ref{sec:entry} lets the row index
+supply a candidate modulus and a candidate nonsquare. A Walsh
+matrix combines the candidate tables. The good rows occupy just
+a fraction of the output, so here the conclusion concerns the
+whole matrix. We use \(j_0=0\) in~\eqref{eq:field} throughout
+the appendices. The short-interval exponent in the block
+construction is denoted by \(\vartheta\).
+
+\subsection{A fourth-moment bound with explicit logarithmic losses}
+For \(s\in[0,1/2]\) define
+\[
+ K_n(s)=
+ \begin{cases}
+  1+\lfloor\log_2 n\rfloor,&s\in\{0,1/2\},\\
+  (1-2^{-s})^{-1}+(1-2^{s-1/2})^{-1},&0<s<1/2 .
+ \end{cases}
+\]
+These factors keep track of the endpoints in the following estimate.
+
+\begin{lemma}[Fourth moment]\label{lem:rank}
+Let \(F\) be real of order \(n\), with \(|F_{ij}|\ge1\),
+\(S=\sgn F\) and \(\|F\|_{\op}\le B\). Suppose every nonempty restriction
+to \(h\) rows \(H\) and \(t\) columns \(T\) satisfies
+\begin{equation}\label{eq:local}
+ \frac{\Qf(F[H,T])}{\sqrt{ht}}\le \sum A h^{-d}t^{-e},
+\end{equation}
+where the sum runs over a fixed finite list with \(A>0\) and
+\(0\le d,e\le1/2\). In each summand put
+\begin{equation}\label{eq:parameters}
+ \theta=\min\{1/4,1/2-d\},\quad a=d+\theta,\quad
+ w=3-4a-2e,\quad D=3-3a-e-\theta .
+\end{equation}
+Then \(w\ge0\), \(D>0\), and \(L=n/\sr(S)\) satisfies
+\begin{equation}\label{eq:rank}
+ 1\le\sum K_n(a)K_n(e)\,A B^w L^{-D}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write \(r=\sr(S)\), \(L=n/r\). Choose \(M\) with unit row
+and column factors as in Section~\ref{sec:weights}, satisfying
+\eqref{eq:frame}, and let \(X=|M|\) entrywise.
+Each column of \(X\) has squared norm \(L\). Entrywise,
+\(0\le X\le F\circ M\). The latter matrix equals \(U_0^\T(F\otimes I_r)V_0\),
+where the two isometries send the standard basis vectors to
+\(e_i\otimes u_i\) and \(e_j\otimes v_j\), respectively.
+Taking absolute values of the test vectors in the bilinear
+form for \(X\) gives
+\begin{equation}\label{eq:Xop}
+ \|X\|_{\op}\le \|F\circ M\|_{\op}\le B .
+\end{equation}
+
+\smallskip
+\noindent\emph{A rectangle of the realization.}
+Write \(R=M[H,T]=U V^\T=P\diag(\sigma_j) W^\T\), first in
+unit-row factors and then in a thin singular value decomposition.
+The sum of the singular values is the Frobenius inner product of
+\(P^\T U\) and \(W^\T V\), hence at most \(\sqrt{ht}\).
+Also \(\sum_j\sigma_j^2\le\min(ht,tL)\).
+Let \(F_0=F[H,T]\) and \(z_j=(P^\T F_0 W)_{jj}\). Then
+\[
+ \sum_j |z_j|^4\le
+ \sum_j\big((P^\T F_0 F_0^\T P)_{jj}\big)^2
+ \le\|F_0 F_0^\T\|_{\fro}^2 .
+\]
+The first inequality projects the vector \(F_0^\T P e_j\) onto
+the unit vector \(We_j\). The second uses contraction under
+orthogonal compression. H\"older's inequality now gives
+\begin{align*}
+ \sum_{H\times T}X_{ij}
+ &\le \tr(F_0^\T R)\le\sum_j \sigma_j |z_j|\\
+ &\le \Big(\sum_j \sigma_j\Big)^{1/2}
+       \Big(\sum_j \sigma_j^2\Big)^{1/4}\Qf(F_0)\\
+ &\le\sqrt{ht}\,\min\{1,(L/h)^{1/4}\}\,\Qf(F_0).
+\end{align*}
+Bound the minimum by \((L/h)^\theta\) separately in each term
+of~\eqref{eq:local}. This yields
+\begin{equation}\label{eq:mass}
+ \sum_{H\times T}X_{ij}\le\sum A L^\theta h^{1-a}t^{1-e}.
+\end{equation}
+
+\noindent\emph{Passing to weights.}
+For a nonzero nonnegative vector \(x\) of length \(n\) let
+\(x^\downarrow_k\) be its \(k\)-th largest component, with ranks
+starting at one. For \(m=\|x\|_1\), \(v=\|x\|_2^2\) we have
+\begin{equation}\label{eq:dyadic}
+ \sum_{\substack{k=2^j\le n\\ j\ge0}} k^{1-s}x^\downarrow_k
+ \le K_n(s)m^{1-2s}v^s .
+\end{equation}
+Indeed \(x^\downarrow_k\le\min\{m/k,\sqrt{v/k}\}\).
+Up to \(m^2/v\) sum \(\sqrt v\,k^{1/2-s}\), and above it sum
+\(mk^{-s}\). Both expressions agree at the split, with value
+\(m^{1-2s}v^s\). The two geometric sums give the displayed constant
+in the interior. At an endpoint bound each summand by this value.
+
+For nonnegative \(y,z\), sort the row and column weights separately
+and group ranks into intervals \([k,2k)\) for dyadic \(k\), truncating
+the last interval. Bound the entries of each group by its maximum.
+Applying~\eqref{eq:mass} and~\eqref{eq:dyadic} twice gives
+\begin{equation}\label{eq:weighted}
+ y^\T Xz\le\sum K_n(a)K_n(e) A L^\theta
+ \|y\|_1^{1-2a}\|y\|_2^{2a}
+ \|z\|_1^{1-2e}\|z\|_2^{2e}.
+\end{equation}
+A zero vector gives a trivial inequality.
+
+\smallskip
+\noindent\emph{Closing the fourth moment.}
+Put \(Y=XX^\T\) and \(V_*=\|Y\|_{\fro}^2/n\).
+Cauchy--Schwarz on the squared singular values of \(M\), followed
+by the triangle inequality on each row inner product, gives
+\[
+ nL^3=\frac{(nL)^2}{r}\le\|MM^\T\|_{\fro}^2\le nV_* .
+\]
+For each row index \(k\), use \(y=Ye_k\) and
+\(z=X^\T e_k\) in~\eqref{eq:weighted}. Then \(Xz=y\), so the
+average left side is \(V_*\). The root mean squares of \(\|y\|_1\)
+and \(\|z\|_1\) are bounded by \(B^2\) and \(B\), since they equal
+\(\|Y\one\|_2/\sqrt n\) and \(\|X\one\|_2/\sqrt n\)
+by nonnegativity and~\eqref{eq:Xop}. The means of \(\|y\|_2^2\)
+and \(\|z\|_2^2\) are \(V_*\) and \(L\). H\"older with weights
+\(1/2-a,a,1/2-e,e\), omitting zeros, yields
+\[
+ V_*\le\sum K_n(a)K_n(e) A B^w L^{\theta+e}V_*^a .
+\]
+Divide by \(V_*\) and use \(V_*\ge L^3\) and \(a\le1/2\).
+This gives~\eqref{eq:rank}. The ranges of \(a,e,\theta\) give
+\(w\ge0\) and \(D\ge3/4\).
+\end{proof}
+
+\subsection*{Reading off the exponents}
+We will apply the lemma to a square of order \(n\le N\) inside a
+larger matrix. Suppose \(B\lesssim N^{1/2}\ell(N)^b\) and
+\(A\lesssim N^\lambda\ell(N)^f\) in a given term. Define
+\begin{equation}\label{eq:gain}
+ c=\frac{(d+e)/2-\lambda}{D},\qquad
+ q=\frac{f+bw+\epsilon(a)+\epsilon(e)}{D},\qquad
+ \epsilon(s)=\one_{\{0,1/2\}}(s).
+\end{equation}
+Since \(D-w=d+e\) and \(K_n(s)\le K_N(s)\), at least one term of
+\eqref{eq:rank} is at least the reciprocal of the list length and
+therefore
+\begin{equation}\label{eq:minor}
+ L\lesssim\max_{\text{terms}}N^{1/2-c}\ell(N)^q,\qquad
+ \sr(S)\gtrsim \frac nN\min_{\text{terms}}
+                      \frac{N^{1/2+c}}{\ell(N)^q}.
+\end{equation}
+A strictly larger gain absorbs any fixed excess logarithmic power.
+In particular, the fraction \(n/N\) is paid just once.
+
+For comparison, take a square restriction of the single-prime
+table with \(n=N\asymp_\eta p^3\). By~\eqref{eq:signlocal}
+and~\eqref{eq:global} we have \(\lambda=\mu/3\), \(b=f=1\).
+The gains in Table~\ref{tab:local} order are
+\[
+ 1/60,\quad1/42,\quad1/46,\quad1/36,\quad1/18,\quad
+ 1/18,\quad1/18,\quad1/22 .
+\]
+The first term has \(w=7/8\), \(D=5/4\), and \(q=3/2\).
+Thus the fourth moment alone yields
+\(\sr(S)\gtrsim_\eta N^{31/60}/\ell(N)^{3/2}\).
+Section~\ref{sec:sixth} improves this conclusion for a single
+field by using the row-space projection.
 
 \section{Walsh blocks with different inner matrices}\label{sec:walsh}
 The uniform construction uses a separate modulus in each row block.
@@ -827,11 +1809,11 @@ Taking fourth roots in~\eqref{eq:agm} proves~\eqref{eq:walshlocal}.
 \end{proof}
 
 \section{A uniform entry algorithm}\label{sec:uniform}
-We use \(\beta=21/40\) for Theorem~\ref{thm:main}. The construction
-also works with \(\beta=3/5\) using an older prime number theorem.
+We use \(\vartheta=21/40\) for Theorem~\ref{thm:main}. The construction
+also works with \(\vartheta=3/5\) using a classical short-interval estimate.
 For either choice, and each \(k\ge5\), put
 \begin{equation}\label{eq:sizes}
- P=2^k,\qquad K=2^{\lceil\beta k\rceil},\qquad m=(P/2)^3,\qquad
+ P=2^k,\qquad K=2^{\lceil\vartheta k\rceil},\qquad m=(P/2)^3,\qquad
  d_0=(1+\lfloor\log_2 k\rfloor)^2.
 \end{equation}
 The outer row index will supply a candidate prime. The inner row
@@ -847,14 +1829,14 @@ least \(Km\). In the remaining square write
  r=im+x,\qquad s=jm+y,\qquad 0\le x,y<m,
  \qquad p=P-1-i,\qquad \nu=1+(x\bmod d_0).
 \]
-Decode \(x,y\) in base \(p\) as in the proof of Theorem~\ref{thm:prime}.
+Decode \(x,y\) in base \(p\) as in Section~\ref{sec:chart}.
 Return
 \begin{equation}\label{eq:entry}
  (-1)^{\langle i,j\rangle_2}
  G_p\big(ab((u_1-v_1)^2-\nu(u_2-v_2)^2)\big).
 \end{equation}
 The least-residue rule applies even when \(p\) is even or composite.
-Indeed \(\lceil\beta k\rceil\le k-2\) for \(k\ge5\), so \(K\le P/4\),
+Indeed \(\lceil\vartheta k\rceil\le k-2\) for \(k\ge5\), so \(K\le P/4\),
 \(p\ge3P/4\) and \((p-1)p^2\ge m\). All labels fit.
 For example, at \(N=32768\) we have \(P=32\), \(K=8\), \(m=4096\)
 and \(d_0=9\). The first two row blocks use \(31\) and \(30\).
@@ -862,7 +1844,7 @@ The rule makes sense on both, and the rows \(x\equiv2\pmod9\) of
 the first block use the nonsquare \(3\bmod31\).
 
 Consecutive values of \(Km\) differ by factors of \(8\) or \(16\),
-so \(N\asymp Km\asymp P^{3+\beta}\) whenever a block fits.
+so \(N\asymp Km\asymp P^{3+\vartheta}\) whenever a block fits.
 Trying \(O(\ell(N))\) possible \(k\)'s and performing the arithmetic
 in~\eqref{eq:entry} uses polynomial time in \(\ell(N)\) and
 \(O(\ell(N))\) work bits. In particular, the algorithm tests neither
@@ -872,14 +1854,14 @@ primality nor quadratic residuosity.
 We require the following quantitative form of the short-interval
 prime estimate. For some fixed \(C_0\ge1\) and all large \(P\),
 \begin{equation}\label{eq:short}
- \#\{p\text{ prime}:P-P^\beta\le p\le P\}
- \gtrsim P^\beta/\ell(P)^{C_0}.
+ \#\{p\text{ prime}:P-P^\vartheta\le p\le P\}
+ \gtrsim P^\vartheta/\ell(P)^{C_0}.
 \end{equation}
-For \(\beta=21/40=0.525\) this is the short-interval range
+For \(\vartheta=21/40=0.525\) this is the short-interval range
 of Baker, Harman and Pintz~\cite{BHP}. To make explicit why a
 prime count is available, one can use the quantitative bounded-gap
 result of Alweiss and Luo~\cite{AL}. At this fixed exponent their
-result gives \(\gg P^\beta/(\log P)^l\) pairs of consecutive primes
+result gives \(\gg P^\vartheta/(\log P)^l\) pairs of consecutive primes
 in the interval with bounded gap, for a fixed integer \(l\).
 Distinct pairs have distinct first primes, giving~\eqref{eq:short}.
 Equivalently, in the tuple formulation take \(l\) sufficiently large
@@ -888,7 +1870,7 @@ of the primes at most \(l\). The tuple misses a residue class at
 every prime, by divisibility for primes at most \(l\) and by size
 otherwise. A given prime occurs in at most \(l\) translates, and
 bounded shifts at the endpoints cost only \(O(1)\) primes.
-For \(\beta=3/5>7/12\) the classical short-interval prime number
+For \(\vartheta=3/5>7/12\) the classical short-interval prime number
 theorem of Huxley~\cite{Huxley} gives~\eqref{eq:short} with \(C_0=1\).
 
 Call a row block \emph{good} if \(p=P-1-i\) is an odd prime
@@ -898,7 +1880,7 @@ blocks. We claim that
  K/\ell(P)^{C_0}\lesssim g\le K
  \qquad\text{for all sufficiently large } k .
 \end{equation}
-Since \(P\) is composite and \(P^\beta\le K<2P^\beta\), all primes
+Since \(P\) is composite and \(P^\vartheta\le K<2P^\vartheta\), all primes
 counted by~\eqref{eq:short} occur among the candidates.
 
 To exclude primes without a small nonsquare, take
@@ -941,22 +1923,22 @@ with bounds
  B&\lesssim \sqrt K P^{3/2}\ell(P)\lesssim \sqrt N\ell(N),\\
  A&\lesssim \ell(P) J(e)P^\mu K^{\max(d,e)}
        \lesssim \ell(N)J(e)N^\lambda,\qquad
- \lambda=\frac{\mu+\beta\max(d,e)}{3+\beta}.
+ \lambda=\frac{\mu+\vartheta\max(d,e)}{3+\vartheta}.
 \end{align*}
 This uses \(p\asymp P\) in every active block. In~\eqref{eq:gain}
 take \(b=1\), and \(f=1\) when \(0<e<1/4\), \(f=3/2\) otherwise.
-The gains are listed in Table~\ref{tab:gains}, with \(\beta=0\)
+The gains are listed in Table~\ref{tab:gains}, with \(\vartheta=0\)
 denoting the single-prime calculation.
 
 \begin{table}[htbp]
  \centering
  \caption{Gains \(c\) in~\eqref{eq:gain} for the eight terms of
- Table~\ref{tab:local}. Each column is minimized in the first row.}
+ Table~\ref{tab:local}. Each gain column is minimized in row one.}
  \label{tab:gains}
  \smallskip
  \begin{tabular}{@{}cccccc@{}}
  \toprule
- & \((d,e)\) & \(D\) & Single prime & \(\beta=21/40\)& \(\beta=3/5\)\\
+ & \((d,e)\) & \(D\) & Single prime & \(\vartheta=21/40\)& \(\vartheta=3/5\)\\
  \midrule
  1 & \((3/16,3/16)\)&\(5/4\)&\(1/60\)&\(2/141\)&\(1/72\)\\
  2 & \((3/16,1/8)\)&\(21/16\)&\(1/42\)&\(11/658\)&\(1/63\)\\
@@ -970,16 +1952,16 @@ denoting the single-prime calculation.
  \end{tabular}
 \end{table}
 
-In the first row \(d=e=3/16\), so the \(\beta\) terms cancel in
-\((3+\beta)(d+e)/2-\mu-\beta\max(d,e)=1/16\).
-Division by \((3+\beta)D\) gives \(1/(20(3+\beta))\).
+In the first row \(d=e=3/16\), so the \(\vartheta\) terms cancel in
+\((3+\vartheta)(d+e)/2-\mu-\vartheta\max(d,e)=1/16\).
+Division by \((3+\vartheta)D\) gives \(1/(20(3+\vartheta))\).
 The logarithmic power \(q\) is still \(3/2\), since \(J(3/16)=1\).
 All other gains are strictly larger. By~\eqref{eq:good},
 \[
  n\gtrsim N/(\ell(N)^{C_0}d_0),\qquad
  d_0\lesssim(1+\log\ell(2N))^2.
 \]
-For \(\beta=21/40\), substituting into~\eqref{eq:minor} yields
+For \(\vartheta=21/40\), substituting into~\eqref{eq:minor} yields
 \begin{equation}\label{eq:endpoint}
  \sr(U_N)\ge\sr(S_*)\gtrsim
  \frac{N^{1/2+2/141}}{\ell(N)^{C_0+3/2}(1+\log\ell(2N))^2}.
@@ -991,7 +1973,7 @@ the absolute constant over the finitely many smaller orders gives
 the claimed bound for every \(N\).
 \end{proof}
 
-With \(\beta=3/5\), the same proof and the last column of
+With \(\vartheta=3/5\), the same proof and the last column of
 Table~\ref{tab:gains} give numerator \(N^{1/2+1/72}\)
 in~\eqref{eq:endpoint} with \(C_0=1\). In particular a gain of
 \(1/73\) is available without advice or logarithmic loss.
@@ -1013,7 +1995,7 @@ contains \(R\) as a restriction. Thus orders \(2m\) and \(4m\)
 respectively suffice, preserving the powers and the entry
 complexity. This argument uses only monotonicity under restriction.
 
-\section{Threshold circuits}\label{sec:circuits}
+\subsection{Threshold circuits}\label{sec:circuits}
 \begin{proof}[Proof of Corollary~\ref{cor:circuit}]
 For \(N=2^n\) the layout in~\eqref{eq:sizes} depends only on \(n\)
 and can be generated in polynomial time in \(n\).
@@ -1050,8 +2032,8 @@ The lower bound for \(\TM\) uses the small number of possible
 left counts. With arbitrary real weights at the bottom, even a
 single gate can have exponentially many different left sums.
 
-\section{Limits of the estimates}\label{sec:limits}
-We now isolate two restrictions on the proof of the lower bounds.
+\section{Limits of the fourth-moment estimates}\label{sec:momentlimits}
+We isolate two restrictions on the fourth-moment calculation.
 They concern the inequalities used to certify a power. Neither
 is an upper bound on the sign-rank of the constructed matrices.
 
@@ -1149,38 +2131,37 @@ compatible witness block \(D_0\) of magnitudes at least one,
 \(u^\T D_0v\ge m^2\), so \(\Qf(D_0)\ge\|D_0\|_{\op}\ge m\).
 Thus the direct tensor square also fails the local saving test.
 
-\newpage
 \subsection{Endpoint logarithms}
-For odd \(1\le j\le p/2\) the numerator inside the fraction
-in~\eqref{eq:fourier} has magnitude \(2|\cos(\pi j/(2p))|\),
-bounded away from zero. The denominator has order \(j/p\).
-Together with the upper bound this proves
-\(\sum_j |g_j|\asymp\log p\). The termwise Fourier estimates
-therefore cost a logarithm both locally and globally. The leading term combines the two
-losses into the power \(3/2\) in~\eqref{eq:single}.
-It remains open whether either construction attains its endpoint
-without logarithmic loss. The smaller gains \(1/61\) and \(1/71\) have
-absolute prefactors at every order. Both also imply a lower bound
-of \(N^{49/96}\) with coefficient one for sufficiently large \(N\).
+For odd \(1\le j\le p/2\), the numerator of the geometric sum
+in~\eqref{eq:fourier} has magnitude \(2|\cos(\pi j/(2p))|\)
+and its denominator has order \(j/p\). This proves
+\(\sum_j|g_j|\asymp\log p\) together with the upper estimate.
+Termwise Fourier bounds thus lose logarithms both locally and
+globally. The projection argument absorbs those losses in the
+single-field case. The uniform Walsh bound~\eqref{eq:endpoint}
+still has a logarithmic loss.
 
 \section*{Finite verification}
-The Python verifier recomputes Table~\ref{tab:gains} and the
-obstruction exponents with rational arithmetic. It tests every
-nonempty rectangle of a rational frame and all affine planes of
-\(\F_3^4\) in Lemma~\ref{lem:plane}. Further examples check the
-incidence map, ray and trace identities, residue histograms
-for~\eqref{eq:gauss}, weighted Walsh estimates and entry rules.
-The asymptotic bounds follow from the proofs above.
+The companion Python program recomputes Tables~\ref{tab:six}
+and~\ref{tab:gains} and the extrema in Section~\ref{sec:sixth}
+using rational arithmetic. It checks the trace and projection
+identities on a frame for which a column is discarded, all affine
+planes over \(\F_3\) in Lemma~\ref{lem:plane}, and finite examples
+of the masks, character sums, Walsh blocks, decoders and pivot
+equations. For each dyadic convention it certifies the rigidity
+sequence \((9,4,1,0)\) of a three-by-three example by determinants
+and untouched cycles. These finite tests illustrate the arguments.
+The uniform inequalities, probability bounds and general rigidity
+theorems rest on the proofs in the text.
 
 \section*{Author contributions and use of AI}
 Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{AMY}
 Noga Alon, Shay Moran, and Amir Yehudayoff.
-\href{https://proceedings.mlr.press/v49/alon16.html}{Sign rank versus VC dimension}.
-In \emph{Proceedings of the 29th Annual Conference on Learning Theory},
-Proceedings of Machine Learning Research \textbf{49} (2016), 47--80.
+\href{https://doi.org/10.1070/SM8780}{Sign rank versus Vapnik--Chervonenkis dimension}.
+\emph{Sbornik: Mathematics} \textbf{208} (2017), no.~12, 1724--1757.
 
 \bibitem{AL}
 Ryan Alweiss and Sammy Luo.
@@ -1192,6 +2173,11 @@ R. C. Baker, G. Harman, and J. Pintz.
 \href{https://doi.org/10.1112/plms/83.3.532}{The difference between consecutive primes, II}.
 \emph{Proceedings of the London Mathematical Society} (3)
 \textbf{83} (2001), no.~3, 532--562.
+
+\bibitem{DL}
+Zeev Dvir and Allen Liu.
+\href{https://doi.org/10.4086/toc.2020.v016a020}{Fourier and circulant matrices are not rigid}.
+\emph{Theory of Computing} \textbf{16} (2020), article~20, 1--48.
 
 \bibitem{Forster}
 J\"urgen Forster.
@@ -1210,9 +2196,26 @@ M. N. Huxley.
 \href{https://doi.org/10.1007/BF01418933}{On the difference between consecutive primes}.
 \emph{Inventiones Mathematicae} \textbf{15} (1972), no.~2, 164--170.
 
+\bibitem{KLPS}
+Abhinav Kumar, Satyanarayana V. Lokam, Vijay M. Patankar, and M. N. Jayalal Sarma.
+\href{https://doi.org/10.1007/s00037-013-0061-0}{Using elimination theory to construct rigid matrices}.
+\emph{Computational Complexity} \textbf{23} (2014), no.~4, 531--563.
+
 \bibitem{Rudnev}
 Misha Rudnev.
 \href{https://doi.org/10.1007/s00493-016-3329-6}{On the number of incidences between points and planes in three dimensions}.
 \emph{Combinatorica} \textbf{38} (2018), no.~1, 219--254.
+
+\bibitem{Valiant}
+Leslie G. Valiant.
+\href{https://doi.org/10.1007/3-540-08353-7_135}{Graph-theoretic arguments in low-level complexity}.
+In \emph{Mathematical Foundations of Computer Science 1977},
+Lecture Notes in Computer Science \textbf{53}, Springer, 1977, 162--176.
+
+\bibitem{Wolf}
+Ronald de Wolf.
+\href{https://doi.org/10.1007/11786986_7}{Lower bounds on matrix rigidity via a quantum argument}.
+In \emph{Automata, Languages and Programming}, Part I,
+Lecture Notes in Computer Science \textbf{4051}, Springer, 2006, 62--71.
 \end{thebibliography}
 \end{document}
