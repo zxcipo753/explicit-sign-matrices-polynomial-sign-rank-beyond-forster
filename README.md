@@ -1,62 +1,64 @@
-# Explicit Sign-Rank via Rectangles and Opposite Corners
+# Explicit Matrices with Sign-Rank $\Omega(N^{1/2+1/71})$ via Elliptic Cones
 
-**Qian Peng and Peiwei Wu**  
-Version 2.0.0 · December 28, 2026  
-Corresponding author — Qian Peng, [qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)
+Qian Peng and Peiwei Wu · December 28, 2026 · v3.0.0  
+Corresponding author — [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-[Read the preprint](main.pdf) · [LaTeX source](main.tex) · [Verification code](verify.py)
+[Paper](main.pdf) · [LaTeX source](main.tex) · [Entry algorithms and finite checks](verify.py)
 
-The paper constructs symmetric regular sign matrices with real sign-rank above the square root of their order by a fixed power. A realization must have the prescribed strict signs at every entry. Its magnitudes and precision are unrestricted.
+## Theorem 1
 
-## Results
+A single deterministic algorithm without advice computes, for every integer $N\ge1$, the entries of an $N\times N$ sign matrix $U_N$ of real sign-rank at least $cN^{1/2+1/71}$, for an absolute constant $c>0$, in time polynomial in $\log(2N)$ per entry. On binary inputs $N,i,j$ with $0\le i,j<N$ it uses $O(\log(2N))$ work bits. For some absolute $C>0$,
 
-The table gives the gain $c$ in the exponent $1/2+c$. The middle column allows constant factors and a fixed power of $\log(2N)$ in the denominator. The last column gives selected gains for the inequality $\mathrm{sr}(S_N)\ge N^{1/2+c}$ at all sufficiently large admissible orders.
+$$
+\operatorname{sr}(U_N)\gtrsim \frac{N^{1/2+2/141}}{(\log(2N))^C}.
+$$
 
-| Family and entry computation | Gain up to logarithms | Gain without losses |
-| --- | ---: | ---: |
-| All orders, deterministic | $1/6260$ | $1/6300$ |
-| $N=p^2-1$ for primes $p\equiv3\pmod4$, deterministic | $1/176$ | $1/180$ |
-| All orders with $O(\log N)$ bits of advice | $1/176$ | $1/180$ |
-| Earlier one-dimensional quadratic phase, Appendix A | $1/21978$ | $1/22000$ |
+Real sign-rank minimizes rank over all real matrices with the prescribed strict signs. The entries of a realization have no precision or margin constraint.
 
-In the first three rows an entry takes time polynomial in $\log(2N)$ with the indicated information. The unweighted operator norm is $O(\sqrt N\log(2N))$. All row and column sums are zero for even $N$ and equal to a common sign for odd $N$. The larger gain at arbitrary orders uses a supplied prime and nonsquare.
+| Entry model at every order | Bound with logarithmic loss | Log-free lower bound |
+| --- | --- | --- |
+| Deterministic, no advice, polynomial time in $\log(2N)$ | $\Omega(N^{1/2+2/141}/(\log(2N))^C)$ | $\Omega(N^{1/2+1/71})$ |
+| Prime and nonsquare supplied, polynomial time in $\log(2N)$ | $\Omega(N^{31/60}/(\log(2N))^{3/2})$ | $\Omega(N^{1/2+1/61})$ |
+| Uniform search in polynomial time in $N$ | $\Omega(N^{31/60}/(\log(2N))^{3/2})$ | $\Omega(N^{1/2+1/61})$ |
 
-- **Sections 2–4** derive the moment inequality and count rectangles by covering the grid at each end of a diagonal.
-- **Sections 5–7** prove the character bounds, evaluate every ordered pair of energy terms and give the entry and bordering algorithms.
-- **Section 8** gives a P-uniform polynomial-size MOD₃ of ANDs of literals with sign-rank at least $2^{(1/2+1/6260-o(1))n}$ for $n$ bits per party. Exact balance uses additional constant depth. The threshold-of-majority gate bound assumes ordinary majorities of polynomial fan-in.
-- **Section 9** proves that the single-scale and multiscale estimates can certify exponents up to $7/12$ and $3/5$, respectively. The actual sign-ranks can be larger.
+Theorem 2 uses the sign of a half-interval test on $abQ(u-v)$ for $Q(u)=u_1^2-\nu u_2^2$ over an odd prime field. The uniform algorithm uses a Walsh matrix to combine candidate moduli. Row indices specify both the modulus and the coefficient. The proof selects a large square of valid field rows, while entry evaluation requires only integer arithmetic and parity.
 
-## Verify the release
+For $N=2^n$ the uniform function on two $n$-bit inputs lies in P-uniform $\mathrm{TC}^0$. Corollary 3 gives a lower bound of $2^{(1/2+2/141-o(1))n}$ bottom gates for $\mathrm{THR}\circ\mathrm{MAJ}$ with ordinary majorities of polynomial fan-in. Arbitrary real weights are allowed at the top.
 
-Run these commands from the release directory. The verifier uses only the Python standard library and was tested with Python 3.9.6. It reads no input files and requires no network access.
+## How v3.0.0 supersedes the earlier bounds
+
+The elliptic-cone family improves the sign-rank exponents of v1.0.0 and v2.0.0. The v1.0.0 uniform exponent was $1/2+10^{-8}$. The v2.0.0 exponent $91/180=1/2+1/180$ applied at the specified prime orders or with advice at arbitrary orders. Its uniform all-order exponent was $1/2+1/6300$. The new uniform exponent $1/2+1/71$ exceeds even $91/180$ and holds with an absolute prefactor for every order. These bounds concern new matrices. The uniform rule can be made symmetric and balanced by a fourfold enlargement.
+
+## Reproduction
+
+Use Python 3.9 or later with the standard library. From the release directory, run
 
 ~~~sh
-python3 -I -B verify.py
-python3 -I -B -O verify.py
+OMP_NUM_THREADS=1 python3 -I -B verify.py
 shasum -a 256 -c SHA256SUMS.txt
 ~~~
 
-Both Python runs should exit with status 0 and produce identical output ending in
+The verifier recomputes all three columns of gains using exact fractions. It checks a rational frame, affine planes over the field of order three, finite incidence and character identities, strips, weighted Walsh blocks and entry algorithms. The asymptotic sign-rank bounds are analytic. A successful run exits with status zero and ends with
 
 ~~~text
-PASS: finite controls and exact loss arithmetic only.
+All finite checks passed. Asymptotic theorems are not tested by enumeration.
 ~~~
 
-The verifier checks the rational exponents, all 511 nonempty three-by-three bipartite graphs, 531 energy and opposite-point examples, 64 regular extensions and the binary encoding lengths through 199 bits. It also checks exact Gram powers 2 and 32 for the trace character at field orders 3 and 27, respectively.
+The following zero-based examples return $-1$, $1$ and $1$, respectively.
 
-**Grid coverage (P2-01).** The direct comparison now includes five-element sets. For each grid the verifier compares the count from the ratio histogram with a determinant test on every unordered triple of distinct grid points, weighted by six. It counts a case only after the comparison passes and requires exactly 142 comparisons. The field orders 3, 5 and 7 contribute 4, 26 and 112 cases respectively, including all 22 five-element sets.
+~~~sh
+python3 -I -B verify.py --entry 32768 4096 4096
+python3 -I -B verify.py --search 32768 2 4101
+python3 -I -B verify.py --field 31 3 2 5
+~~~
 
-The finite examples test identities and calculations. The proofs of the asymptotic statements are in the paper. The checksum manifest covers the citation file, this guide, the PDF, the LaTeX source and the verifier.
+The first command uses Theorem 1. The second finds the single-prime parameters for the requested order. The third takes an odd prime, a nonsquare and two indices below $(p-1)p^2$. It assumes the supplied field parameters are valid.
 
-## Rebuild the paper
-
-The bibliography and diagram are embedded in the source. To reproduce the offline build with Tectonic 0.17.0 and a populated TeX cache, write to a separate directory so that the release PDF remains available for comparison.
+To rebuild the self-contained paper separately from the checksummed PDF, run
 
 ~~~sh
 mkdir -p ../build
-SOURCE_DATE_EPOCH=1798459200 tectonic --only-cached --outdir ../build main.tex
+tectonic --outdir ../build main.tex
 ~~~
 
-## Citation and license
-
-[CITATION.cff](CITATION.cff) describes the software release. [Zenodo metadata](.zenodo.json) describes the accompanying preprint. This release uses the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/).
+[Citation metadata](CITATION.cff) · [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
