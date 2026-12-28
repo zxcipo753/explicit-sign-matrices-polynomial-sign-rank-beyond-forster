@@ -1,7 +1,9 @@
 cff-version: 1.2.0
-message: "Please cite this release when using the entry algorithms or verification software."
-type: software
+message: "Please cite the preprint when using these matrices, entry algorithms or finite checks."
+type: dataset
 title: "Hereditary Sign-Rank and Rigidity of Explicit Sign Matrices"
+version: "3.2.0"
+date-released: "2026-12-28"
 authors:
   - family-names: "Peng"
     given-names: "Qian"
@@ -10,14 +12,37 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "3.1.0"
-date-released: "2026-12-28"
+contact:
+  - family-names: "Peng"
+    given-names: "Qian"
+    email: "qianpeng@student.unimelb.edu.au"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+doi: "10.5281/zenodo.25706751"
 repository-code: "https://github.com/zxcipo753/explicit-sign-matrices-polynomial-sign-rank-beyond-forster"
 license: "CC-BY-4.0"
 keywords:
   - sign-rank
   - matrix rigidity
-  - dyadic rationals
   - elliptic cones
   - finite fields
+  - Walsh matrices
+  - communication complexity
   - threshold circuits
+  - dyadic rationals
+preferred-citation:
+  type: article
+  title: "Hereditary Sign-Rank and Rigidity of Explicit Sign Matrices"
+  authors:
+    - family-names: "Peng"
+      given-names: "Qian"
+      email: "qianpeng@student.unimelb.edu.au"
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+    - family-names: "Wu"
+      given-names: "Peiwei"
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+  year: 2026
+  version: "3.2.0"
+  doi: "10.5281/zenodo.25706751"
+  publisher:
+    name: "Zenodo"
+  notes: "Preprint. The DOI identifies the work across versions."
