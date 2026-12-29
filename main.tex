@@ -52,21 +52,25 @@
 \vspace{-1.45em}
 \begin{abstract}
 For every sufficiently large \(N\) we construct in deterministic
-polynomial time a sign matrix of order \(N\) whose square restrictions
-of order \(s\ge\eta N\) all have real sign-rank
-\(\Omega_\eta(N^{0.520495})\). One may assign arbitrary signs at
-\((1+o(1))N^{5/3}\) prescribed incidences and then flip up to
-\(sN^{0.456}/4\) further signs in the square. A second estimate
-allows \(sN^{0.4827}/4\) flips at exponent \(0.5167\).
-We balance three entry moments and both sets of leverage scores
-of a strict realization. Two rectangle estimates, one from a Gram
-row and one from a tensor square, then force the rank bound.
-A separate Walsh construction has sign-rank \(\Omega(N^{0.516843})\)
-and admits deterministic entry queries in time polynomial in
-\(\log(2N)\) without advice.
+polynomial time a sign matrix of order \(N\). Every square
+restriction of side \(s\) has strict real sign-rank at least
+\(sN^{-0.479070}\). In particular the full matrix has sign-rank
+\(\Omega(N^{0.520930})\). The bound permits arbitrary signs at
+\((1+o(1))N^{5/3}\) prescribed incidences and \(sN^{0.456}/4\)
+further flips in the square. A separate Walsh construction has
+sign-rank \(\Omega(N^{0.517813})\) and admits deterministic entry
+queries in time polynomial in \(\log(2N)\) without advice.
+Neither exponent incurs a logarithmic loss.
 
-Before the additional flips, reducing ordinary rank to
-\(r\le c_\eta s\) requires \(\Omega_\eta(s^2/(r+1))\) complex edits.
+We balance three entry moments and the leverage scores of a strict
+realization. Counting shared columns relates the mean square on a
+family of rectangles to the mean magnitude on transposed rectangles.
+For the Walsh array we also remove concentrated levels on rays of
+a finite-field cone.
+
+Before the extra flips, reducing ordinary rank to \(r\le c_\eta s\)
+on a square of side \(s\ge\eta N\) costs
+\(\Omega_\eta(s^2/(r+1))\) complex edits.
 With prescribed signs and dyadic magnitudes we obtain rigidity
 \((s-r)^2\) on every square at every rank. The exponents have short
 binary descriptions, although the denominators can be exponentially long.
@@ -91,21 +95,24 @@ Forster's inequality~\cite{Forster} gives
 singular values sum to \(N^2\), its right hand side is at most
 \(\sqrt N\). Alon, Moran and Yehudayoff~\cite{AMY} discuss the
 problem of exceeding this scale for explicit matrices.
-The obstacle persists even if the global operator norm is optimal.
-Our elliptic-cone table has a second useful property. On certain
-rectangles near the square-root scale its fourth Schatten norm is
-small compared with its Frobenius norm. We show how a low-rank
-realization would single out a rectangle violating this estimate.
-The same argument tolerates free signs at prescribed positions.
+For the two families of Paley Hadamard matrices over prime fields,
+Song~\cite{Song} obtains a lower bound of order
+\(\sqrt N(\log N)^{1/3}\) by excluding certain monochromatic
+rectangles. To gain a fixed power of \(N\), we construct a
+different table using an elliptic cone. Its normalized fourth
+Schatten norm is small on rectangles near the square-root scale.
+The challenge is to exploit this even when a strict realization
+puts most of its squared mass on a sparse set of entries.
+We address it by counting the columns shared by different rows
+of the realization.
 
 \subsection{The results}
 Write \(\ell(x)=\log(2x)\). Indices start at zero.
 The symbols \(\lesssim,\gtrsim,\asymp\) allow constant factors only.
 A star on these symbols also allows a fixed power of \(\ell(N)\).
-Our two sign-rank exponents before logarithmic losses are
+To leave room for logarithmic factors we work with the powers
 \begin{equation}\label{eq:exponents}
- \alpha=\frac{1055-\sqrt{817}}{1972}=0.5204953286\ldots,\qquad
- \alpha_{\rm W}=\frac12+\frac{19}{1128}=0.5168439716\ldots .
+ \alpha=0.5209301,\qquad \alpha_{\rm W}=0.51781305 .
 \end{equation}
 
 \begin{theorem}[Deterministic signs]\label{thm:signs}
@@ -114,13 +121,11 @@ time polynomial in \(N\) a sign matrix \(S\) of order \(N\) and a set
 \(\Omega\) of \((1+o(1))N^{5/3}\) positions. Let \(T\) be \emph{any}
 sign matrix agreeing with \(S\) outside \(\Omega\). Let \(T'\) be
 any square restriction of \(T\) of order \(1\le s\le N\), and
-obtain \(T''\) from \(T'\) by flipping \(f\) entries. For some
-absolute \(C>0\),
+obtain \(T''\) from \(T'\) by flipping \(f\) entries. Then
 \begin{equation}\label{eq:strong}
  f\le sN^{0.456}/4
  \quad\Longrightarrow\quad
- \sr(T'')\gtrsim \frac{sN^{\alpha-1}}{\ell(N)^C}
-          \gtrsim sN^{-0.479505}.
+ \sr(T'')\ge (3s/4) N^{\alpha-1}\ge sN^{-0.479070}.
 \end{equation}
 For the larger error budget one has
 \begin{equation}\label{eq:flips}
@@ -129,7 +134,7 @@ For the larger error budget one has
  \sr(T'')\ge (3s/4)N^{-0.4833}.
 \end{equation}
 In particular, for \(s\ge\eta N\) these bounds give, respectively,
-\(\Omega_\eta(N^{0.520495})\) and \(\Omega_\eta(N^{0.5167})\)
+\(\Omega_\eta(N^{0.520930})\) and \(\Omega_\eta(N^{0.5167})\)
 without logarithmic losses.
 
 For each fixed \(0<\eta\le1\) there are \(c_\eta,C_\eta>0\) such that
@@ -178,8 +183,8 @@ on \(\Omega\) suffices for rigidity
 
 These matrices inherit the sign-rank of every restriction of \(T\).
 Even the near-unit choice has denominator \(2^E\) in lowest terms.
-Polynomial time here refers to writing \(E\) itself. The expanded
-denominator needs \(E+1\) bits. Section~\ref{sec:dyadic} gives the
+Polynomial time here refers to writing \(E\) itself. Writing the
+denominator in binary needs \(E+1\) bits. Section~\ref{sec:dyadic} gives the
 length bounds and a shorter encoding with a quantified loss.
 
 \begin{theorem}[Transfer and completion]\label{thm:transfer}
@@ -193,11 +198,11 @@ sign matrix \(T\) of order \(N=3n\) satisfying
  (0\le r\le n,\ \mathbb K=\R,\mathbb C).
 \]
 For every fixed \(0<\eta\le1\), every restriction \(T'\) of order
-\(s\ge\eta N\) has \(\sr(T')\gtrsim_\eta N^{0.520495}\)
+\(s\ge\eta N\) has \(\sr(T')\gtrsim_\eta N^{0.520930}\)
 and satisfies~\eqref{eq:rigid} for all sufficiently large \(n\).
 \item One can prescribe \(O(N^2/\ell(N))\) entries of an order-\(N\)
 sign matrix so that every completion has
-\(\sr(T')\gtrsim_\eta N^{0.520495}\) on all such restrictions.
+\(\sr(T')\gtrsim_\eta N^{0.520930}\) on all such restrictions.
 With independent fair signs elsewhere, for fixed \(0<c<1\), except
 with probability \(2^{-\Omega_{\eta,c}(N^2)}\), simultaneously
 \[
@@ -230,8 +235,8 @@ to recognize them during a query.
 There is a family \(U_N\) of sign matrices of every order \(N\ge1\)
 with
 \begin{equation}\label{eq:uniform}
- \sr(U_N)\gtrsim \frac{N^{1/2+19/1128}}{\ell(N)^C}
-               \gtrsim N^{0.516843}
+ \sr(U_N)\gtrsim \frac{N^{\alpha_{\rm W}}}{\ell(N)^C}
+               \gtrsim N^{0.517813}
 \end{equation}
 for some absolute \(C>0\). A single deterministic algorithm takes
 binary \(N,i,j\) with \(0\le i,j<N\) and computes \(U_N[i,j]\)
@@ -246,8 +251,8 @@ For example, double a complete block order in~\eqref{eq:sizes}.
 \begin{corollary}[Communication and threshold circuits]\label{cor:circuit}
 Identify two \(n\)-bit strings with the row and column indices at
 \(N=2^n\). For the single-field table \(S\) take
-\((\xi,\xi_0)=(\alpha,0.520495)\), and for \(U_N\) take
-\((\xi,\xi_0)=(\alpha_{\rm W},0.516843)\).
+\((\xi,\xi_0)=(\alpha,0.520930)\), and for \(U_N\) take
+\((\xi,\xi_0)=(\alpha_{\rm W},0.517813)\).
 The private-coin unbounded-error communication cost is at least
 \[
  \xi n-O(\log(2+n)),\qquad\text{in particular }\ \xi_0 n-O(1).
@@ -265,8 +270,8 @@ For \(2n\) Boolean input bits in total the bounds specialize to
 \[
 \begin{array}{lcc}
  &\text{Communication (bits)}&\text{Wires in }\TM\\[2pt]
- \text{Single field}&0.520495\,n-O(1)&\Omega(2^{0.520495 n})\\
- \text{Walsh blocks}&0.516843\,n-O(1)&\Omega(2^{0.516843 n}).
+ \text{Single field}&0.520930\,n-O(1)&\Omega(2^{0.520930 n})\\
+ \text{Walsh blocks}&0.517813\,n-O(1)&\Omega(2^{0.517813 n}).
 \end{array}
 \]
 We prove the corollary in Section~\ref{sec:circuits}.
@@ -281,25 +286,29 @@ squares on each line does little to locate the large entries.
 Yet replacing the small entries by zeros could destroy the rank
 bound.
 
-We instead scale the rows and columns of \(M\) to control three
-entry moments and the two orthogonal projections onto its spaces.
-This gives a nuclear norm bound on each rectangle. Interpolating
-with the Frobenius norm retains a dependence on the distribution
-of the entries. We then choose rectangles in two ways. A row of
-a Gram matrix with a large fourth moment forces one rectangle
-with large average magnitude. A level of large entries forces
-another through a tensor square of the projection factorization.
-The level indicator may have full rank. We use it only to count
-weighted pairs. Choosing the entry moment
-\(u=(41+\sqrt{817})/18\) eliminates the unknown size of the
-level from the comparison.
+We scale the rows and columns of \(M\) to control three entry
+moments and the two orthogonal projections onto its spaces.
+The factorization obtained in Section~\ref{sec:balance} bounds
+the nuclear norm on each rectangle. Interpolating with its
+Frobenius norm retains the mean square of the entries there.
 
-Sections~\ref{sec:balance}--\ref{sec:fieldproof} give this argument,
-including the effect of the free signs. The Walsh blocks require a
-separate treatment of pairs on one ray in
-Sections~\ref{sec:walsh}--\ref{sec:uniform}. For the larger flip
-budget we use a sixth moment of \(|M|\) in
-Appendices~\ref{sec:weights} and~\ref{sec:sixth}.
+Theorem~\ref{thm:shared} uses this dependence twice. A tensor
+square of the factorization first bounds the moment of order
+\(u=(41+\sqrt{817})/18\) in terms of a fourth moment of the
+Gram matrices. Large Gram entries then select a family of
+rectangles. We count the overlaps between the columns that
+select these rectangles and the columns carrying their mean
+square. Reversing the order of summation brings the transposed
+family into the same estimate. This step uses an average over
+the Gram rows, so it retains information lost by selecting only
+the largest row.
+
+Section~\ref{sec:fieldproof} verifies the hypotheses even with
+free signs. Sections~\ref{sec:walsh}--\ref{sec:uniform} treat the
+Walsh blocks, where a ray carrying too much weight on one level
+must be removed before the fourth trace is taken. The larger
+flip budget in~\eqref{eq:flips} uses a separate sixth moment
+of \(|M|\) in Appendices~\ref{sec:weights} and~\ref{sec:sixth}.
 
 Ordinary rigidity requires a different argument. In the Hadamard
 case the untouched-rectangle method gives a bound of order \(N^2/r\)
@@ -552,9 +561,9 @@ adding the deleted and exceptional tuples proves~\eqref{eq:energy}.
 \section{Local fourth norms and the contribution of the rays}\label{sec:local}
 We first estimate a single additive character on any rectangle.
 The part off the cone is controlled by Proposition~\ref{prop:energy}.
-For pairs on a common ray we give a sharper estimate here for
-the Walsh construction. For the single-field proof in
-Section~\ref{sec:fieldproof}, counting these pairs will suffice.
+Pairs on a common ray require a different count. We keep the
+diagonal term in this count separate, since it is the part that
+will require a further estimate for Walsh blocks.
 
 For a complex matrix \(D\) write \(D^*\) for its conjugate transpose and
 \[
@@ -719,7 +728,7 @@ Its norm is at most \(\sqrt p\). Summing with weights \(p|g_j|\) gives
 \end{equation}
 Restriction by coordinate projections preserves this upper bound.
 
-\section{Scaling a realization and selecting a rectangle}\label{sec:balance}
+\section{Scaling a realization and its Gram matrices}\label{sec:balance}
 The next steps apply to both constructions. We express the rank
 through the ratio \(L=s/r\). We need a factorization with
 bounded vectors on both sides, even on the lines that carry most
@@ -804,9 +813,9 @@ In particular \(X_{ij}\le4\). After transposition we use \(\Pi'\) in the same wa
  (L/B)^{u-2}\le P_u\le 4^{u-2}.
 \end{equation}
 
-\subsection{A large fourth moment in a Gram row}
+\subsection{A fourth moment averaged over all centers}
 In both applications we will have \(B\lesssim_*\sqrt N\).
-Let \(\tau\) be a power of \(N\) with \(1\le\tau\le N^{1/48}\).
+Let \(\tau=N^\delta\) with \(0<\delta\le0.021\) fixed.
 For the desired lower bound on \(r\) we need only consider
 \begin{equation}\label{eq:range}
  \sqrt N/\tau\le L\lesssim B\lesssim_*\sqrt N .
@@ -814,8 +823,8 @@ For the desired lower bound on \(r\) we need only consider
 In particular \(B/L\lesssim_*\tau\). Define
 \[
  A=MM^\T/L,\quad D=M^\T M/L,\quad
- R=\frac{1}{L}\max\left\{\max_i\sum_k A_{ik}^4,\
-                              \max_j\sum_k D_{jk}^4\right\}.
+ R=\frac{1}{sL}\max\left\{\sum_{i,k} A_{ik}^4,\
+                              \sum_{j,k} D_{jk}^4\right\}.
 \]
 Absolute values inside the Gram products would enlarge the
 fourth moment. We need the following lower bound with all the
@@ -857,226 +866,118 @@ powers cannot decrease. Thus the preceding upper bound is at most
 \(4^4sLR\), as required.
 \end{proof}
 
-\subsection{Selecting rows and columns}
-On a rectangle of \(h=LH\) rows and \(t=LJ\) columns, let
-\(d,q,v\) denote the averages of \(X,X^2,X^u\), respectively.
-Here \(H,J\) are positive real scale factors.
+\section{Mean squares on rectangles with shared columns}\label{sec:shared}
+Suppose row \(i\) has large inner products with many rows \(k\).
+Looking at the columns where row \(i\) is large gives a rectangle
+on which the rows \(k\) have a large mean magnitude. But a few
+entries of a different size could account for most of the mean
+square. We need to know how often the same columns can carry both
+sizes. For instance, if two zero-one matrices \(F,D_0\) record
+the two sizes, then
+\[
+ \sum_{i,k}\Big(\sum_j F_{ij}(D_0)_{kj}\Big)^2
+   =\sum_{j,l}(F^\T F)_{jl}(D_0^\T D_0)_{jl}.
+\]
+The left side counts overlaps of rows. On the right we can
+select the largest overlaps of columns, and so obtain rectangles
+in the transposed problem. We use a single supremum for both
+orientations. Keeping the sum over the centers \(i\) in
+Lemma~\ref{lem:cutoff} is crucial here.
 
-\begin{lemma}\label{lem:choose}
-Under~\eqref{eq:range}, after transposing if necessary, there is
-a rectangle and a number \(\lambda>0\) for which
-\begin{align}
- H\lambda^4&\asymp_* R,\quad
- \lambda\gtrsim_*\tau^{-4/3},\quad
- \lambda\lesssim_*\sqrt J\,d,\label{eq:chosen}\\
- \tau^{-2}&\lesssim_* H\lesssim_*\tau^{10/3},\qquad
- \tau^{-8/3}\lesssim_* J\le\tau^2 .\label{eq:chosenrange}
-\end{align}
-\end{lemma}
-\begin{proof}
-Choose row \(i\) of \(A\) attaining the maximum in \(R\).
-For a dyadic level \(\lambda\le |A_{ik}|<2\lambda\) carrying
-at least a constant times \(1/\ell(N)\) of the fourth-power sum,
-let \(h=LH\) be its size. The entries are bounded by four by
-Cauchy--Schwarz and~\eqref{eq:balance}. Entries below \(N^{-10}\)
-contribute at most \(N^{-39}\), negligible by~\eqref{eq:gram},
-so \(O(\ell(N))\) levels suffice. We obtain
-\[
- H\lambda^4\asymp_*R,\qquad H\lambda\lesssim_*\tau^2 .
-\]
-Dividing gives \(\lambda^3\gtrsim_*\tau^{-4}\). This gives the
-upper bound on \(H\), and boundedness of \(\lambda\) the lower one.
-
-For the selected rows \(k\),
-\[
- \sum_k\sum_j X_{kj}X_{ij}\ge hL\lambda .
-\]
-Group the columns by the size of \(X_{ij}\). Values below
-\(N^{-10}\) cost at most \(4hBN^{-10}\), negligible by the bound
-on \(\lambda\). Choose a level \([\rho_1,2\rho_1)\) carrying a
-fraction \(\gtrsim1/\ell(N)\) of this sum. Writing its size as
-\(LJ\) gives
-\[
- \lambda\lesssim_*\rho_1 Jd,\qquad
- \rho_1 J\lesssim_*\min\{\sqrt J,\tau\}
-\]
-by the square and first moments on row \(i\). If \(J>\tau^2\),
-retain the \(\lfloor L\tau^2\rfloor\) columns with the largest
-sums on the selected rows. Their average can only increase, and
-the new \(J\) is comparable to \(\tau^2\). Thus in either case
-\(\lambda\lesssim_*\sqrt J\,d\). Since \(d\le4\), this gives
-the remaining lower bound on \(J\).
-\end{proof}
-
-\subsection{Interpolating on the chosen rectangle}
-For any rectangle of dimensions \(LH\) and \(LJ\), let \(M_1\)
-be the corresponding restriction of \(M\),
-and let \(C_1\) be a reference sign matrix there. Put
-\[
- \Phi=\frac{\Qf(C_1)}{\sqrt{ht}},\qquad
- e_1=\frac2{ht}\sum_{\sgn(M_1)_{ij}\ne(C_1)_{ij}}|(M_1)_{ij}|.
-\]
-The factorization~\eqref{eq:factors} gives
-\(\|M_1\|_{S_1}\le4\sqrt{ht}\) by the product of the factor
-Frobenius norms. Interpolation of singular values and Schatten duality give
-\begin{align}
- \|M_1\|_{S_{4/3}}&\le \|M_1\|_{S_1}^{1/2}\|M_1\|_{\fro}^{1/2}
-                    \le 2\sqrt{ht}\,q^{1/4},\notag\\
- d&=\frac{\langle C_1,M_1\rangle}{ht}+e_1
-                  \le 2\Phi q^{1/4}+e_1 .\label{eq:pairmass}
-\end{align}
-Here the first line interpolates the nuclear and Frobenius
-norms with equal weights. For the entry moments, H\"older
-and~\eqref{eq:balance} give
-\[
- q\le d^{(u-2)/(u-1)}v^{1/(u-1)},\qquad
- v\le4P_u/\max(H,J),\qquad q\le4/\max(H,J).
-\]
-If \(e_1<d/2\), the first two inequalities give
-\[
- d^{1-(u-2)/(4(u-1))}
-   \lesssim \Phi\big(P_u/\max(H,J)\big)^{1/(4(u-1))}.
-\]
-Otherwise \(d\le2e_1\). With
+\subsection{The local hypotheses}
+Fix the parameters
 \begin{equation}\label{eq:abc}
- a=\frac{4(u-1)}{3u-2},\quad b=\frac1{3u-2},\quad
- c=\frac{3a}{16},\quad t_0=\frac32-4c-2b
-\end{equation}
-we obtain
-\begin{equation}\label{eq:interp}
- d\lesssim \Phi^a P_u^b\max(H,J)^{-b}+e_1 .
-\end{equation}
-We record the consequence used for both tables. Suppose on the
-rectangle of Lemma~\ref{lem:choose} the estimate takes the form
-\begin{equation}\label{eq:shape}
- d\lesssim_* \Lambda^a P_u^b(HJ)^{-c}\max(H,J)^{-b}.
-\end{equation}
-For \(u=(41+\sqrt{817})/18\) and for \(u=4\) one has \(c<1/4<c+b\) and \(t_0>0\).
-Then
-\begin{align}
- R^{1/4}
- &\lesssim_* \Lambda^a P_u^b H^{1/4-c}J^{1/2-c}\max(H,J)^{-b}
-       \notag\\
- &\lesssim_* \Lambda^a P_u^b J^{3/4-2c-b}
- \le \Lambda^a P_u^b \tau^{t_0}.\label{eq:testone}
-\end{align}
-Indeed \(R^{1/4}\lesssim_* H^{1/4}\sqrt J\,d\), and for fixed
-\(J\) the first line is largest at \(H=J\). This estimate still
-allows the moment \(P_u\) to be large. We next use the actual
-locations of its mass.
-
-\section{A second rectangle and the single-field bound}\label{sec:fieldproof}
-We prove~\eqref{eq:strong}. The first rectangle came from
-correlations between rows of the realization. For the second,
-we fix a column and use the rows in which that column has a large
-entry. The projection in~\eqref{eq:factors} supplies weights for
-the other columns. We first quantify the error allowed in either
-rectangle.
-
-\subsection{The mask and the extra changes}
-Delete from \(T''\) every row and column with more than \(N^{0.456}\)
-extra flips. At most \(s/4\) indices are lost on either side.
-Trim to equal sizes, retaining a square of order at least \(3s/4\).
-For the proof reuse \(s\) for this new order. Write \(P\) for the
-restricted incidence matrix, \(E_0\) for the remaining flip
-indicator and \(S\) for the restricted unmodified table.
-The row and column sums of \(E_0\) are each at most \(N^{0.456}\),
-so \(\|E_0\|_{\op}\le N^{0.456}\).
-Use Lemma~\ref{lem:balance} for a minimum-rank realization \(M\)
-of the modified square, taking
-\begin{equation}\label{eq:uvalue}
+\begin{gathered}
  u=\frac{41+\sqrt{817}}{18},\qquad
- \delta=\alpha-\frac12,\qquad \tau=N^\delta .
+ a=\frac{4(u-1)}{3u-2},\quad b=\frac1{3u-2},\quad c=\frac{3a}{16},
+ \qquad \omega=\frac12-c-b,\\
+ \kappa=0.62036,\qquad \Lambda=\tau^{-\kappa},\qquad Z=\Lambda^a P_u^b .
+\end{gathered}
 \end{equation}
-Here \(3.86573<u<3.86574\) and \(0<\delta<1/48\).
+We have \(3.86573<u<3.86574\), \(0<c<1/4\), \(1-c-b=3c\),
+\(\omega>0\) and \(u(2+c+b)=9\). The last identity is equivalent
+to \(9u^2-41u+24=0\).
 
-Tensoring the two factors in~\eqref{eq:factors} row by row gives
-a factorization of \(X^{\circ2}\) with row lengths at most four.
-Hence \(\|X^{\circ2}\|_{S_1}\le16s\). By~\eqref{eq:mix} and then
-Cauchy--Schwarz over at most \(sp^2\) incidences,
+On a rectangle of capacities \(LH,LJ\), use row and column weights
+\(y_i,z_j\in[0,1]\) of sums at most \(LH,LJ\). Write
 \[
- s^{-1}\langle P,X^{\circ2}\rangle\le \rho L+16p,\qquad
- s^{-1}\langle P,X\rangle\le p\sqrt{\rho L+16p}.
+ d=\frac{\sum y_i z_j X_{ij}}{L^2HJ},\qquad
+ q=\frac{\sum y_i z_j X_{ij}^2}{L^2HJ},\qquad
+ v=\frac{\sum y_i z_j X_{ij}^u}{L^2HJ}.
 \]
-The unmodified pairing costs at most
-\(\|S\|_{\op}\|M\|_{S_1}\le s\|S\|_{\op}\). Extra flips cost
-at most \(8sN^{0.456}\) in the pairing since \(X\le4\).
-Using \(\rho\lesssim1/p\), \(p^3\sim N\) and~\eqref{eq:global}
-we obtain
-\[
- L\lesssim B\le \|S\|_{\op}+2p\sqrt{\rho L+16p}+8N^{0.456}
-       \lesssim \sqrt N\,\ell(N)+\sqrt{pL}.
-\]
-Absorbing the last term first for \(L\) gives
-\(L,B\lesssim_*\sqrt N\). If \(L<\sqrt N/\tau\) we already
-have \(r>sN^{\alpha-1}\). Henceforth assume~\eqref{eq:range}.
-
-\subsection{The field estimate on the required scales}
-For the reference signs in~\eqref{eq:pairmass} use the unmodified
-rectangle. Whenever
-\begin{equation}\label{eq:box}
- \tau^{-4}\lesssim_* H,J\lesssim_*\tau^4,\qquad h=LH,\quad t=LJ,
+We allow capacities to differ by fixed powers of \(\ell(N)\)
+from the indicated scales, using the actual capacities in the
+denominators. Equivalently one may keep the indicated denominators
+and allow the same factors in the weight sums. All estimates with
+a star are uniform for any fixed choice of these logarithmic powers.
+For a family with common capacities use \(d,q,v\) also for the
+averages of these quantities. H\"older on the combined weighted
+entries and~\eqref{eq:balance} give, with \(D_*=\max(H,J)\),
+\begin{equation}\label{eq:holderlocal}
+ q\le d^{(u-2)/(u-1)}v^{1/(u-1)},\qquad
+ v\lesssim_* P_u/D_*,\qquad q\lesssim_*1/D_* .
 \end{equation}
-we have \(h,t\le p^2\) and \(h^3/t,t^3/h\le p^4\) for large \(N\).
-Indeed the corresponding exponents of \(N\) are at most
-\(1/2+4\delta<2/3\) and \(1+16\delta<4/3\), apart from logarithms.
-For a nonconstant character, \eqref{eq:off} and~\eqref{eq:energy}
-give \(O(p^2(ht)^{5/4})\) for the part off the cone. Counting
-at most \(ph\) and \(pt\) pairs on common rays bounds the
-remainder in absolute value by \(pht^2+pth^2\).
-The two ratio conditions put both terms within the same bound.
-Taking fourth roots and summing~\eqref{eq:fourier} gives
-\[
- \Phi\lesssim_* p^{1/2}(ht)^{-3/16}
-       =\Lambda(HJ)^{-3/16},\qquad \Lambda=p^{1/2}L^{-3/8}.
-\]
-The constant mode \(1/p\) is smaller since \(ht\le p^4\).
-
-On this rectangle the number of exceptional cells is at most
-\(\rho ht+(p+N^{0.456})\sqrt{ht}\) by~\eqref{eq:mix} and the
-operator norm bound for \(E_0\). Thus~\eqref{eq:interp} gives
-\begin{equation}\label{eq:localmass}
- \begin{aligned}
- d&\lesssim_* \Lambda^a P_u^b(HJ)^{-c}\max(H,J)^{-b}
-                  +p^{-1}+\varepsilon(HJ)^{-1/2},\\
- \varepsilon&=(p+N^{0.456})/L\lesssim\tau^{-g},\qquad
- g=(1/2-0.456)/\delta-1.
- \end{aligned}
+In particular, the implication
+\begin{equation}\label{eq:shape}
+ d\lesssim_*\Lambda(HJ)^{-3/16}q^{1/4}
+ \quad\Longrightarrow\quad
+ d\lesssim_* Z(HJ)^{-c}D_*^{-b}
 \end{equation}
-Here \(1.1468<g<1.1469\). These estimates are invariant under
-interchanging the roles of rows and columns.
+follows by division for \(d>0\), since
+\(1-(u-2)/(4(u-1))=1/a\).
 
-On the rectangle of Lemma~\ref{lem:choose}, the two error terms
-after multiplication by \(\sqrt J\) are at most
-\(\tau/p+\varepsilon/\sqrt H\). They are negligible compared
-with \(\lambda\), even after multiplication by any fixed power of
-\(\ell(N)\). Indeed \(\lambda\gtrsim_*\tau^{-4/3}\),
-\(1/(3\delta)>1+4/3\), and
-\[
- \lambda\sqrt H\asymp_*(RH)^{1/4}\gtrsim_*\tau^{-1}.
-\]
-Thus~\eqref{eq:shape} holds there, proving~\eqref{eq:testone} for
-the modified signs.
+\begin{theorem}[Shared-column mean-square criterion]\label{thm:shared}
+Let \(\tau=N^\delta\) with \(0<\delta\le0.021\) fixed.
+Suppose that for a realization as in Lemma~\ref{lem:balance},
+\(B\lesssim_*\sqrt N\), and that whenever \(L\ge\sqrt N/\tau\)
+the following estimates hold for every weighted rectangle in
+either orientation.
+\begin{enumerate}
+\item In the ranges
+\begin{equation}\label{eq:smallbox}
+\begin{aligned}
+ \tau^{-(u-2)}\le H\le\tau^2,&\qquad J=1,\\
+ \tau^{-1/4}\le H\le\tau^2,&\qquad
+               \tau^{-6/5}\le J\le\tau^{18/5},
+\end{aligned}
+\end{equation}
+one has \(d\lesssim_* Z(HJ)^{-c}D_*^{-b}\).
+\item For \(\tau^{-2.01}\le H\le\tau^{18/5}\) and
+\(1\le J\le\tau^2\), one has, for \(0\le\gamma\le0.035\),
+\begin{equation}\label{eq:widebox}
+ d\lesssim_* \Lambda(HJ)^{-3/16}q^{1/4}
+           +\tau^{-0.51}H^{-1/4-\gamma}J^{-1/2}.
+\end{equation}
+\end{enumerate}
+Then \(r>s\tau/\sqrt N\) for all sufficiently large \(N\).
+\end{theorem}
 
-\subsection{A level set and the tensor square}
-The aim is to bound \(P_u\) in terms of \(R\). Choose a dyadic
-level and define its indicator \(E\) and scale \(H\) by
+The first estimate is linear in the weights on either side.
+The second passes to averages by concavity of \(q^{1/4}\).
+For the rest of this section suppose to the contrary that
+\(L\ge\sqrt N/\tau\), so~\eqref{eq:range} holds.
+
+\subsection{An entry level tested against the projection}
+We first prove
+\begin{equation}\label{eq:testtwo}
+                     P_u^{2+c}\lesssim_* R\Lambda^a .
+\end{equation}
+Choose a dyadic level of \(X\) contributing at least a constant
+times \(1/\ell(N)\) of its \(u\)-th moment. Write
 \[
  E_{ij}=\one_{\{\beta\le X_{ij}<2\beta\}},\qquad
- \sum_{ij}E_{ij}=sLH .
+ \sum E_{ij}=sLH .
 \]
-Here \(H\) is a new scale. Take a level carrying at least a
-constant times \(1/\ell(N)\) of the \(u\)-th moment. The cutoff
-\(N^{-10}\) again suffices by~\eqref{eq:momentbounds} and
-\eqref{eq:range}. We have
+We can ignore values below \(N^{-10}\) by~\eqref{eq:momentbounds}
+and~\eqref{eq:range}. Then
 \begin{equation}\label{eq:level}
  H\beta^u\asymp_* P_u,\qquad H\beta^2\le1,\qquad
  \max_j\sum_i E_{ij}\lesssim_* LH .
 \end{equation}
-For the last assertion use \(\beta^u\sum_i E_{ij}\le4LP_u\).
-Since \(P_u\gtrsim_*\tau^{-(u-2)}\), the first two bounds imply
-\(\beta\gtrsim_*\tau^{-1}\). Also \(\beta\le4\), so
-\(\tau^{-(u-2)}\lesssim_*H\lesssim_*\tau^2\).
+Indeed \(\beta^u\sum_i E_{ij}\le4LP_u\). Since
+\(P_u\gtrsim_*\tau^{-(u-2)}\), we have \(\beta\gtrsim_*\tau^{-1}\).
+Together with \(\beta\le4\) this puts \(H\) in the first range
+of~\eqref{eq:smallbox} up to logarithms.
 
 Let \(U_2,V_2\) have rows \(f_i^{\otimes2},g_j^{\otimes2}\)
 from~\eqref{eq:factors}, and set \(B_0=L\Pi\). Then
@@ -1084,124 +985,413 @@ from~\eqref{eq:factors}, and set \(B_0=L\Pi\). Then
  U_2 V_2^\T=X^{\circ2},\qquad
  U_2 U_2^\T=A^{\circ2},\qquad V_2 V_2^\T=B_0^{\circ2}.
 \end{equation}
-For each row of the level indicator we count pairs of its ones,
-weighting each pair by the squared inner product of the
-corresponding projection vectors. The total is
+Count pairs of entries in the same row of the level, weighting
+each pair by the squared inner product of the projection vectors.
+Their total weight is
 \[
- Z=\|E V_2\|_{\fro}^2
-      =\sum_{i,j,k}E_{ij}E_{ik}(B_0)_{jk}^2 .
+ Y=\|E V_2\|_{\fro}^2=\sum_{i,j,k} E_{ij}E_{ik}(B_0)_{jk}^2 .
 \]
 Schatten duality and interpolation give
 \begin{align*}
  sLH\beta^2&\le\langle E,X^{\circ2}\rangle
-   =\langle U_2,E V_2\rangle
-   \le\|U_2\|_{S_4}\|E V_2\|_{S_{4/3}},\\
+    =\langle U_2,E V_2\rangle\le\|U_2\|_{S_4}\|E V_2\|_{S_{4/3}},\\
  \|U_2\|_{S_4}^4&=\sum_{i,k}A_{ik}^4\le sLR,\\
  \|E V_2\|_{S_{4/3}}^4
-   &\le \|E V_2\|_{S_1}^2 Z
-    \le \|E\|_{\fro}^2\|V_2\|_{\fro}^2 Z\lesssim s^2LH Z.
+    &\le\|E V_2\|_{S_1}^2Y\le\|E\|_{\fro}^2\|V_2\|_{\fro}^2Y
+       \lesssim s^2LHY .
 \end{align*}
-The last inequality uses \(\|g_j\|_2\le2\). Consequently
-\begin{equation}\label{eq:zlower}
- Z\gtrsim sL^2 H^3\beta^8/R .
-\end{equation}
-Only the number of ones of \(E\) has entered this norm estimate.
+Here \(\|g_j\|_2\le2\). Thus \(Y\gtrsim sL^2H^3\beta^8/R\).
 
-For the opposite bound fix \(j\) and write
-\(I_j=\{i:E_{ij}=1\}\), \(w_k=(B_0)_{jk}^2\).
-The weights are bounded and
-\(\sum_k w_k=L(B_0)_{jj}\le4L\) by idempotence. Therefore
+For the upper bound fix \(j\). The weights \(w_k=(B_0)_{jk}^2\)
+are at most \(16\) and sum to \(L(B_0)_{jj}\le4L\) by idempotence.
+Use \(E_{ik}\le X_{ik}/\beta\), then apply~\eqref{eq:smallbox}
+with rows \(\{i:E_{ij}=1\}\), column weights \(w_k/16\)
+and \(J=1\). Summing over \(j\) gives
 \[
- \sum_{i\in I_j,k}E_{ik}w_k\le
-          \beta^{-1}\sum_{i\in I_j,k}X_{ik}w_k .
+ Y\lesssim_* sL^2H\beta^{-1} Z H^{-c}\max(H,1)^{-b}.
 \]
-Enlarge \(I_j\) if necessary to at least \(\lceil LH\rceil\) rows.
-This is possible since \(LH\le s\), and by~\eqref{eq:level} the
-new size is \(\asymp_* LH\). Here \(LH\) tends to infinity
-by~\eqref{eq:range} and the lower bound on \(H\). Keep the
-\(\lceil L\rceil\) largest column sums of \(X\) on these rows.
-Their sum bounds the weighted sum up to an absolute factor.
-Indeed, each omitted sum is at most the average kept sum and
-the omitted weights total at most \(4L\).
+Comparison yields \(H^{2+c+b}\beta^9\lesssim_* R Z\).
+By \(u(2+c+b)=9\), the left side is comparable up to logarithms
+to \(P_u^{2+c+b}\). Cancel \(P_u^b\) to obtain~\eqref{eq:testtwo}.
+The level indicator was used only for counting pairs. No rank
+bound on this indicator is needed.
 
-The two scales are now \(\asymp_*H\) and \(\asymp1\), within
-\eqref{eq:box}. Using~\eqref{eq:localmass} for each \(j\) gives
-\begin{equation}\label{eq:zupper}
- Z\lesssim_* \frac{sL^2H}{\beta}
- \left(\Lambda^a P_u^b H^{-c}\max(H,1)^{-b}
-              +p^{-1}+\varepsilon H^{-1/2}\right).
+\subsection{Selecting a family of rectangles}
+Transpose if necessary so the sum for \(A\) gives \(R\).
+Choose a dyadic level \(\mu\le |A_{ik}|<2\mu\) carrying
+\(\gtrsim_*sLR\) of its fourth sum. The entries are bounded by
+four by~\eqref{eq:balance}, and those below \(N^{-10}\) are
+negligible by~\eqref{eq:gram}. Group the centers \(i\) dyadically
+by their number of neighbors \(k\) in this level. Some group \(I\)
+of \(\sigma s\) centers has neighbor sets \(G_i\) of sizes
+between \(LH\) and \(2LH\) satisfying
+\begin{equation}\label{eq:chosen}
+ \sigma H\mu^4\asymp_* R,\qquad H\mu\lesssim_*\tau^2,\qquad
+ \tau^{-2}\lesssim_* H\lesssim_*\tau^{10/3}.
 \end{equation}
-Thus the same level determines the rows to use and the threshold
-with which the second indicator is bounded.
+Indeed the first two relations and~\eqref{eq:gram} give
+\(\mu^3\gtrsim_*\tau^{-4}\) since \(\sigma\le1\). This gives
+the upper bound for \(H\), and \(\mu\le4\) gives the lower one.
 
-\subsection{Eliminating the level size}
+Split \(X\) into its part below \(1/\tau\) and dyadic layers
+\([\rho,2\rho)\) starting at \(1/\tau\). Write each as a constant
+multiple of \(F/\sqrt J\), with
+\begin{equation}\label{eq:layer}
+ 1\le J\le\tau^2,\qquad 0\le F_{ij}\le\min(1,\sqrt J X_{ij}),
+ \qquad \sum_{\rm line}F\lesssim_* LJ .
+\end{equation}
+For the first part take \(J=\tau^2\), \(F=\tau X\one_{\{X<1/\tau\}}\)
+entrywise. For the others take \(J=\max(1,\rho^{-2})\) and
+multiply the layer by \(\sqrt J/4\). The first and second line
+moments in~\eqref{eq:balance} give the respective line bounds.
+
+For each \(i\in I\), use the rows \(G_i\) and the column weights
+\(F_{ij}\). The family means are
+\begin{equation}\label{eq:family}
+ (d,q)=\frac{1}{\sigma s L^2HJ}
+    \sum_{i\in I}\sum_{k\in G_i}\sum_j F_{ij}(X_{kj},X_{kj}^2).
+\end{equation}
+The corresponding sum of \(X_{ij}X_{kj}\) is at least
+\(\sigma s L^2 H\mu\) by the definition of \(A\). Hence one of
+the \(O(\ell(N))\) layers satisfies
+\begin{equation}\label{eq:familyfirst}
+ \mu\lesssim_*\sqrt J\,d,\qquad
+ R^{1/4}\lesssim_*\sigma^{1/4}H^{1/4}\sqrt J\,d .
+\end{equation}
+Fix this layer \(F,J\) from now on.
+
+\subsection{A supremum over the two orientations}
+We will interpolate two estimates for the column overlaps with
+weight \(g\). To cancel the position in the sorted list and the
+scale \(H\) in the final estimate, choose
+\begin{equation}\label{eq:g}
+\begin{gathered}
+ m=2-(1+c)g,\qquad w=um+g-4,\qquad n=8+3w,\\
+ \xi=\frac{1}{2n},\qquad C=\frac14+\xi=g(1-c-b),\qquad
+ \lambda=\frac{\xi}{1/4-c}.
+\end{gathered}
+\end{equation}
+Specifically \(g\) is the unique solution in
+\((0.42359937,0.42359939)\). The difference
+\(g(1-c-b)-1/4-1/(2n)\) changes sign from negative to positive
+there and has derivative \(1-c-b+3(1-u(1+c))/(2n^2)>0\).
+In particular \(m>1,\ w>0\) and \(0.03459<\xi<0.03460\).
+
+Allow either \((F,X)\) or \((F^\T,X^\T)\) in~\eqref{eq:family},
+any nonempty \(I\) with \(\sigma=|I|/s\), any
+\(\tau^{-2.01}\le H\le\tau^{18/5}\) and sets \(|G_i|\le2LH\).
 Define
-\begin{equation}\label{eq:kappa}
- \kappa=\frac{\frac12+t_0-2b/(2+c)}{a(1+b/(2+c))}
-       =\frac{33+\sqrt{817}}{96},\qquad
- v_*=\frac{2+a\kappa}{2+c}=\frac{2(u-2)}3.
+\begin{equation}\label{eq:phi}
+             \Phi=\sup\,\sigma^{1/4}H^C\sqrt J\,d .
 \end{equation}
-Substitution of~\eqref{eq:abc} and~\eqref{eq:uvalue} gives
-\[
- \delta=\frac{1}{48(\kappa+3/8)},\qquad
- -a\kappa+t_0-bv_*=-\frac12 .
-\]
-In particular, \(L\ge\sqrt N/\tau\) implies
-\(\Lambda\lesssim N^{-1/48}\tau^{3/8}=\tau^{-\kappa}\).
-
-We first show that the errors in~\eqref{eq:zupper} cannot
-dominate. Since \(H\lesssim_*\tau^2\) and
-\(1/(3\delta)>1+g\), their sum is \(\lesssim_*\tau^{-g}H^{-1/2}\).
-If that sum is at least the first term, \eqref{eq:zlower} gives
-\[
- P_u^{5/2}\lesssim_* H^{5/2}\beta^9
-                        \lesssim_* R\tau^{-g},
-\]
-where the first inequality uses~\eqref{eq:level}, \(5u/2>9\)
-and \(\beta\le4\).
-Substitute into~\eqref{eq:testone} and use~\eqref{eq:gram} to get
-\[
- \tau^{-1/2+4b/5}\lesssim_* R^{1/4-2b/5}
-           \lesssim_* \tau^{-a\kappa+t_0-2bg/5}.
-\]
-This is impossible. The left exponent exceeds the right by
-\(b(2(2+g)/5-v_*)>0\), since \(1.2438<v_*<1.2439\) and
-\(g>1.1468\). These rational bounds follow, for example, by
-squaring the endpoints of \(28.5832<\sqrt{817}<28.5833\)
-and using~\eqref{eq:kappa}.
-
-Hence the first term in~\eqref{eq:zupper} suffices. Comparing
-with~\eqref{eq:zlower} gives
-\[
- H^{2+c+b}\beta^9\le H^{2+c}\max(H,1)^b\beta^9
-               \lesssim_* R\Lambda^a P_u^b .
-\]
-To express the left side using the moment in~\eqref{eq:level},
-we need \(u(2+c+b)=9\). By~\eqref{eq:abc} this is precisely
-\(9u^2-41u+24=0\), whose larger root is our choice in
-\eqref{eq:uvalue}. Cancelling \(P_u^b\) now gives the second test
-\begin{equation}\label{eq:testtwo}
- P_u^{2+c}\lesssim_* R\Lambda^a .
+By the strict margins in the range of \(H\), the original family
+from~\eqref{eq:chosen} is admissible for large \(N\). For that family
+the error in~\eqref{eq:widebox} with \(\gamma=0\) contributes
+\(O_*(\tau^{-0.51})\) to~\eqref{eq:familyfirst}, negligible since
+\(R^{1/4}\gtrsim_*\tau^{-1/2}\). Thus~\eqref{eq:shape} gives
+\(R^{1/4}\lesssim_* ZH^{1/4-c}J^\omega\), using \(D_*\ge J\).
+Raise this inequality to \(\lambda\) and multiply by
+\(R^{1/4}\lesssim_* H^{-\xi}\Phi\) to obtain
+\begin{equation}\label{eq:philower}
+ R^{(1+\lambda)/4}\lesssim_* \Phi Z^\lambda J^{\lambda\omega}.
 \end{equation}
+
+For later comparisons put
+\[
+ p_*=\frac{-2-a\kappa}{2+c},\qquad z_*=-a\kappa+bp_*,
+ \qquad f_*=-\frac{1+\lambda}{2}-\lambda(z_*+2\omega).
+\]
+For every fixed \(0\le v_0\le1\),
+\begin{equation}\label{eq:ratio}
+                    \Phi/P_u^{v_0}\gtrsim_*\tau^{f_*-v_0p_*}.
+\end{equation}
+Indeed~\eqref{eq:philower} and \(J\le\tau^2\) give the lower bound
+\(R^{(1+\lambda)/4}\tau^{\lambda(a\kappa-2\omega)}
+P_u^{-b\lambda-v_0}\) up to logarithms. Inserting~\eqref{eq:testtwo}
+leaves the power \((1+\lambda)/4-(b\lambda+v_0)/(2+c)>0\) of \(R\).
+Now use~\eqref{eq:gram}. Since \(f_*>-0.46591\), on a family
+within a factor two of~\eqref{eq:phi} the error in~\eqref{eq:widebox}
+with \(\gamma=\xi\) is again negligible. Thus on any such family
+\begin{equation}\label{eq:near}
+                     d\lesssim_* \Lambda(HJ)^{-3/16}q^{1/4}.
+\end{equation}
+
+\subsection{Counting shared columns}
+Work in either orientation. For \(1/\tau\le\beta\le4\) write
+\[
+ D_0=\one_{\{\beta\le X<2\beta\}},\qquad
+ E=\min\{\beta^{-2},P_u\beta^{-u}\}.
+\]
+Both the row and column degrees of \(D_0\) are \(O(LE)\)
+by~\eqref{eq:balance}.
+
+\begin{lemma}\label{lem:overlap}
+If \(E\ge\tau^{-1/4}\), then
+\begin{equation}\label{eq:overlap}
+ \|F D_0^\T\|_{\fro}^2\lesssim_* sL^3 J\Phi\, E^m(Z/\beta)^g .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put \(U=F^\T F\) and \(V=D_0^\T D_0\). Our sum is
+\(\langle U,V\rangle\). In each row \(j\) rearrange the two
+nonnegative rows separately in decreasing order, writing
+\(U_j^*(r_0),V_j^*(r_0)\) for their entries at rank \(r_0\).
+This can only increase the inner product, by swapping reversed
+pairs. For ranks \(r_0=Lx\) with \(\tau^{-6/5}\le x\le\tau^{18/5}\)
+we claim
+\begin{equation}\label{eq:sorted}
+\begin{aligned}
+ \sum_j U_j^*(r_0)&\lesssim_* sLJ\Phi\, x^{-C},\\
+ V_j^*(r_0)&\lesssim_* L\min\{E^2/x,\ E^{1-c}(Z/\beta)x^{-(c+b)}\}.
+\end{aligned}
+\end{equation}
+To see the first bound, let \(G_j\) index the largest \(r_0\)
+entries of \(U\) in row \(j\). Then
+\[
+ r_0\sum_j U_j^*(r_0)
+ \le\sum_j\sum_{l\in G_j}\sum_i F_{ij}F_{il}
+ \le\sqrt J\sum_j\sum_{l\in G_j}\sum_i F_{ij} X_{il}.
+\]
+The last triple sum equals \(sL^2xJd\) in~\eqref{eq:family}
+with all \(s\) centers, \(H=x\) and the opposite orientation.
+Apply~\eqref{eq:phi} and divide by \(r_0\).
+
+For \(V\), the whole row sums to \(O(L^2E^2)\). Alternatively,
+choose the \(r_0\) largest entries of that row, indexed by \(l\).
+For the rows \(i\) selected by \((D_0)_{ij}=1\) use
+\((D_0)_{il}\le X_{il}/\beta\). Apply the second range
+of~\eqref{eq:smallbox} with scales \(E,x\), since \(E\le\tau^2\).
+The sum is at most a logarithmic factor times
+\(L^2Ex(Z/\beta)(Ex)^{-c}\max(E,x)^{-b}\).
+Use \(\max(E,x)\ge x\) and divide by \(r_0\) to get~\eqref{eq:sorted}.
+
+Each group of ranks in \([Lx,2Lx)\) in this range contributes at most
+\[
+ O_*(sL^3J\Phi)\, x^{-C}
+      \min\{E^2,\ E^{1-c}(Z/\beta)x^{1-c-b}\}.
+\]
+Bound the minimum by the geometric mean with weight \(g\) on
+the second term. The \(x\)-power vanishes by~\eqref{eq:g} and
+the \(E\)-power is \(m\). Summing over the groups costs only
+a logarithm.
+
+For ranks below \(L\tau^{-6/5}\), use
+\(U_{jl}\lesssim_* LJ\) and \(V_{jl}\lesssim LE\).
+This suffices because
+\[
+ \Phi E^{m-1}(Z/\beta)^g
+ \gtrsim_*\tau^{f_*-(m-1)/4-g(a\kappa+b(u-2))}
+ \ge \tau^{-6/5}.
+\]
+Here we used~\eqref{eq:ratio} with \(v_0=0\),
+\eqref{eq:momentbounds} and \(\beta\le4\).
+Above \(L\tau^{18/5}\), use the first bound of~\eqref{eq:sorted}
+at the upper endpoint and the entire row sum of \(V\). This works
+because
+\[
+ E^{1+c}\beta/Z\lesssim_*\tau^{1+2c+a\kappa+b(u-2)}
+                  \le \tau^{(18/5)(1-c-b)}
+\]
+by \(E\le\beta^{-2}\) and \(\beta\ge1/\tau\). Ranks can be rounded
+inwards at the endpoints, with zero entries beyond \(s\), since
+\(L\tau^{-6/5}\) tends to infinity. This proves~\eqref{eq:overlap}.
+\end{proof}
+
+\subsection{The level carrying the mean square}
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:shared}]
+Take a family within a factor two of~\eqref{eq:phi}. In the
+\(X_{kj}^2\) factor of~\eqref{eq:family} choose a layer carrying
+at least a constant times \(1/\ell(N)\) of \(q\).
+We keep the original \(F,J\) in the other factor.
+
+If the chosen entries are below \(1/\tau\), then
+\(q\lesssim_* d/\tau\). Inserting this in~\eqref{eq:near}
+and using the upper bounds on \(H,J\) gives
+\[
+ \Phi\lesssim_* \Lambda^{4/3}\tau^{-1/3} H^\xi J^{1/4}
+        \le\tau^{-4\kappa/3+1/6+(18/5)\xi}.
+\]
+The last exponent is below \(-0.53\), contradicting~\eqref{eq:ratio}
+with \(v_0=0\).
+
+Otherwise take \(\beta,D_0,E\) as in Lemma~\ref{lem:overlap}.
+If \(E<\tau^{-1/4}\), then \(E=P_u\beta^{-u}\) for large \(N\)
+because \(\beta\le4\). For each center, summing over \(k\) first
+costs at most \(O(LE)\) per unit of column weight. Summing over
+\(j\) first costs \(O(LE)\) per selected row. Thus
+\[
+ q\lesssim_*\frac{\beta^2 E}{D_*}
+ \le\frac{P_u^{2/u}\tau^{-(1-2/u)/4}}{D_*}.
+\]
+Since \(H^{1/16+\xi}D_*^{-1/4}\) is largest at \(H=J\) for
+fixed \(J\), equation~\eqref{eq:near} gives
+\[
+ \Phi\lesssim_* \Lambda P_u^{1/(2u)}
+               \tau^{2(1/8+\xi)-(1-2/u)/16}.
+\]
+This contradicts~\eqref{eq:ratio} with \(v_0=1/(2u)\), as
+\(-\kappa+p_* /(2u)+2(1/8+\xi)-(1-2/u)/16<-0.49<f_*\).
+
+Finally suppose \(E\ge\tau^{-1/4}\). Let \(G_{ik}\) indicate
+\(i\in I,\ k\in G_i\), so \(\|G\|_{\fro}^2\le2\sigma sLH\).
+The selected layer gives both
+\[
+ q\lesssim_* \beta d,\qquad
+ q\lesssim_*\frac{\beta^2\langle G,F D_0^\T\rangle}{\sigma sL^2 HJ}.
+\]
+Square the second inequality. By Cauchy--Schwarz,
+Lemma~\ref{lem:overlap} and \(E\le P_u\beta^{-u}\),
+\[
+ q^2\lesssim_*\frac{\Phi Z^g P_u^m}{\sigma HJ}\beta^{-w},
+ \qquad
+ q^{2+w}\lesssim_*\frac{\Phi Z^g P_u^m}{\sigma HJ}d^w .
+\]
+Raise~\eqref{eq:near} to \(4(2+w)\), substitute this estimate
+and cancel \(d^w\). The remaining power of \(d\) is \(n=8+3w\).
+Multiplication by \((\sigma^{1/4}H^C\sqrt J)^n\) cancels \(H\)
+since \(nC=1+3(2+w)/4\). The factor \(\sigma^{n/4-1}\)
+is at most one. Canceling one power of \(\Phi\) gives
+\begin{equation}\label{eq:phiupper}
+ \Phi^{n-1}\lesssim_*
+      \Lambda^{4(2+w)} Z^g P_u^m J^{3/2+3w/4}.
+\end{equation}
+Use \(J\le\tau^2\), divide by \(P_u^{m+bg}\) and compare
+with~\eqref{eq:ratio} at \(v_0=(m+bg)/(n-1)\in(0,1)\).
+The bounds are incompatible, since
+\[
+ \frac{3+3w/2-4\kappa(2+w)+g z_*+m p_*}{n-1}
+           <-0.46593<-0.46591<f_* .
+\]
+These comparisons follow by rational interval substitution
+with the bracket for \(g\) and
+\(28.58321185<\sqrt{817}<28.58321186\), the latter by squaring.
+Each strict gap absorbs the fixed logarithmic losses for large \(N\).
+\end{proof}
+
+\section{The single-field bound with free signs}\label{sec:fieldproof}
+We now verify the two hypotheses of Theorem~\ref{thm:shared}.
+We first record how to pass from a sign rectangle to a weighted
+estimate on a strict realization. The same argument will be used
+for Walsh blocks.
+
+\subsection{Pairing with a rectangular realization}
+For indicator weights, extend the selected rows and columns to the
+capacities \(h=LH,\ t=LJ\), rounding up. Pad the corresponding
+restriction \(M_1\) of \(M\) by zero rows and columns. In both
+applications the capacities are \(o(N^{0.6})\) and the reference
+table has \(\gtrsim_*N\) available labels on each side. This
+allows padding even when the restriction under study is small.
+By~\eqref{eq:factors} the nuclear norm of \(M_1\) is at most
+\(4\sqrt{ht}\), the product bound for the two factor Frobenius norms.
+Consequently
+\[
+ \|M_1\|_{S_{4/3}}\le\|M_1\|_{S_1}^{1/2}\|M_1\|_{\fro}^{1/2}
+             \le 2\sqrt{ht}\,q^{1/4}.
+\]
+Let \(C_1\) be the reference signs, possibly set to zero on some
+cells. By Schatten duality,
+\begin{equation}\label{eq:pairmass}
+ d\le 2\frac{\Qf(C_1)}{\sqrt{ht}}q^{1/4}
+   +\frac{1}{ht}\sum_{i,j}|(M_1)_{ij}|\,
+      |\sgn((M_1)_{ij})-(C_1)_{ij}|.
+\end{equation}
+Only the reference signs are changed in the interior of the
+rectangle. The norm bound uses the entire rectangular realization.
+
+Each vector in \([0,1]^s\) with sum at most an integer capacity is
+a convex combination of indicators of sets within that capacity.
+Indeed, vary two fractional entries oppositely until one becomes
+integral at each endpoint, then split the last fractional entry
+if necessary. Use independent combinations on the two sides.
+Averaging~\eqref{eq:pairmass} and using concavity of \(q^{1/4}\)
+extends any uniform bound of this form to weighted rectangles.
+All capacity roundings cost at most constant factors since the
+smallest capacity is at least \(\sqrt N\,\tau^{-3.01}\) up to
+logarithms. In particular, one can increase each capacity by a fixed power
+of \(\ell(N)\) before this argument and then restore the original
+denominators, at a cost of only a fixed logarithmic factor.
+
+\subsection{The effect of the mask and the flips}
+Delete from \(T''\) every row and column with more than \(N^{0.456}\)
+extra flips. At most \(s/4\) indices are lost on either side.
+Trim to equal sizes, retaining a square of order \(s_0\ge3s/4\).
+Take a minimum-rank realization of this square as in
+Lemma~\ref{lem:balance}, with \(u\) from~\eqref{eq:abc} and
+\(L=s_0/r\). Write \(P\) for the restricted incidence matrix.
+
+Tensoring the two factors in~\eqref{eq:factors} row by row gives
+a factorization of \(X^{\circ2}\) with row lengths at most four.
+Hence \(\|X^{\circ2}\|_{S_1}\le16s_0\). By~\eqref{eq:mix} and
+Cauchy--Schwarz over at most \(s_0p^2\) incidences,
+\[
+ s_0^{-1}\langle P,X^{\circ2}\rangle\le \rho L+16p,\qquad
+ s_0^{-1}\langle P,X\rangle\le p\sqrt{\rho L+16p}.
+\]
+The original signs paired with \(M\) contribute at most
+\(s_0\|S\|_{\op}\), and each extra flip costs at most eight
+since \(X_{ij}\le4\). Thus~\eqref{eq:global} gives
+\[
+ L\lesssim B\le\|S\|_{\op}+2p\sqrt{\rho L+16p}+8N^{0.456}
+     \lesssim \sqrt N\,\ell(N)+\sqrt{pL}.
+\]
+Absorbing the last term first for \(L\) gives \(L,B\lesssim_*\sqrt N\).
+
+Set \(\delta=\alpha-1/2=0.0209301\), \(\tau=N^\delta\).
+Assume \(L\ge\sqrt N/\tau\) and consider all the scales in
+\eqref{eq:smallbox} and~\eqref{eq:widebox}. In particular
+\[
+ h,t\lesssim_*\sqrt N\,\tau^{18/5}=o(p^2),\qquad
+ \max(h/t,t/h)\lesssim_*\tau^{5.61}=o(p^2).
+\]
+For the original signs \(C_1\), the first term in
+Table~\ref{tab:local} absorbs the next three by the size bound,
+and the last two by the ratio bound. For instance the first
+cross term divided by the leading term is \((t/(p^2h))^{1/16}\).
+Hence~\eqref{eq:signlocal} yields
+\[
+ \frac{\Qf(C_1)}{\sqrt{ht}}\lesssim_*
+ p^{1/2}L^{-3/8}(HJ)^{-3/16}
+ +(p/L)^{1/2}(H^{-1/2}+J^{-1/2})
+ \lesssim_*\Lambda(HJ)^{-3/16}.
+\]
+Indeed \(1/(48\delta)-3/8>\kappa\) and
+\(1/(12\delta)-1/2>3\). The largest scale cost for the second
+term relative to \((HJ)^{-3/16}\) is at most
+\(\tau^{(5\cdot2.01+3\cdot3.6)/16}\).
+
+The incidence density is \(O(p^{-1}+p/\sqrt{ht})\)
+by~\eqref{eq:mix}. For the extra flips we use both degree
+bounds. Their number is at most \(N^{0.456}\min(h,t)\).
+Since \(X_{ij}\le4\), the last term in~\eqref{eq:pairmass}
+is at most a constant times
+\begin{equation}\label{eq:flipcost}
+ p^{-1}+\frac{p}{L\sqrt{HJ}}+\frac{N^{0.456}}{L D_*}
+           \lesssim_*\frac{\tau^{-1.10}}{D_*}.
+\end{equation}
+For the three terms multiply by \(D_*\) and use respectively
+\(1/(3\delta)-3.6>1.10\),
+\(1/(6\delta)-1-5.61/2>1.10\) and
+\(0.044/\delta-1>1.10\). This use of the shorter side is
+important when the rectangle is very elongated.
+
+For~\eqref{eq:widebox}, \(D_*\ge1\), so
+\(H^{1/4+\gamma}J^{1/2}\le D_*\) for all allowed \(\gamma\).
+For~\eqref{eq:smallbox}, use \(D_*\ge\tau^{-1/4}\),
+\(HJ\le D_*^2\) and \(Z\gtrsim_*\tau^{-a\kappa-b(u-2)}\).
+The bound in~\eqref{eq:flipcost} is absorbed by
+\(Z(HJ)^{-c}D_*^{-b}\), since
+\[
+       a\kappa+b(u-2)+(1-2c-b)/4<1.048<1.10 .
+\]
+If the first term of~\eqref{eq:pairmass} dominates instead,
+apply~\eqref{eq:shape}. These estimates also hold after
+transposing, as required.
 
 \begin{proof}[Conclusion of the proof of \eqref{eq:strong}]
-Substitute~\eqref{eq:testtwo} into~\eqref{eq:testone}.
-As \(1/4-b/(2+c)>0\), \eqref{eq:gram} gives
-\[
- \tau^{-1/2+2b/(2+c)}
- \lesssim_* R^{1/4-b/(2+c)}
- \lesssim_* \Lambda^{a(1+b/(2+c))}\tau^{t_0}.
-\]
-Thus \(p^{1/2}L^{-3/8}=\Lambda\gtrsim_*\tau^{-\kappa}\), or
-\[
- L\lesssim_* N^{4/9}\tau^{8\kappa/3}=N^{1/2-\delta}.
-\]
-Since \(r=s/L\) and the retained side is at least three quarters
-of the original one, monotonicity under restriction proves the
-first bound. The fixed number of estimates costs only a fixed
-power of \(\ell(N)\). As
-\(0.5204953286<\alpha<0.5204953287\), this power is absorbed
-when the exponent is reduced to \(0.520495\).
+Theorem~\ref{thm:shared} gives sign-rank greater than
+\(s_0N^{\alpha-1}\) on the retained square. Restriction cannot
+increase sign-rank. Since \(s_0\ge3s/4\) and \(\alpha>0.520930\),
+this gives both asserted bounds for sufficiently large \(N\).
 \end{proof}
 
 \section{Walsh blocks with different inner matrices}\label{sec:walsh}
@@ -1445,93 +1635,207 @@ array, forming a square \(S_*\) of order
 We have \(\sr(U_N)\ge\sr(S_*)\).
 By~\eqref{eq:global} and Lemma~\ref{lem:walsh},
 \(\|S_*\|_{\op}\lesssim\sqrt K P^{3/2}\ell(P)\lesssim_*\sqrt N\).
-Use Lemma~\ref{lem:balance} with \(u=4\) for \(S_*\), and let
-\(L,A,D,R\) refer to this realization as in Section~\ref{sec:balance}.
-Then \(B=s^{-1}\langle S_*,M\rangle\le\|S_*\|_{\op}\).
-Set
+Use Lemma~\ref{lem:balance} with \(u\) from~\eqref{eq:abc} on
+\(S_*\). Then \(B=s^{-1}\langle S_*,M\rangle\le\|S_*\|_{\op}\).
+Take
 \[
- \sigma=19/1128,\qquad \tau=N^\sigma,\qquad
+ \delta=\alpha_{\rm W}-1/2=0.01781305,\qquad \tau=N^\delta .
+\]
+The following lemma verifies the remaining hypotheses of
+Theorem~\ref{thm:shared}. Thus
+\[
+ \sr(U_N)\ge\sr(S_*)>sN^{\alpha_{\rm W}-1}
+       \gtrsim_* N^{\alpha_{\rm W}}\gtrsim N^{0.517813}.
+\]
+The strict gap absorbs the logarithmic cost of~\eqref{eq:goodsquare}.
+Sign-rank is at least one at the remaining finitely many orders,
+so decreasing the absolute constant proves the theorem.
+\end{proof}
+
+\subsection{Removing concentrated levels in the Walsh array}
+\begin{lemma}\label{lem:walshcut}
+For the selected square \(S_*\), if \(L\ge\sqrt N/\tau\), then
+the rectangle estimates of Theorem~\ref{thm:shared} hold.
+\end{lemma}
+\begin{proof}
+The difficulty is the diagonal contribution of a ray on the
+short side. A single level on the long side might hold almost
+all its mass. We remove rays with such a level before taking the
+fourth trace. This operation depends on the row block, so we
+estimate the removed cells separately in~\eqref{eq:pairmass}.
+
+Use \(h,t\) for the row and column capacities in the original
+Walsh orientation. They are \(LH,LJ\) in either order. Pad as
+in Section~\ref{sec:fieldproof}, using the array~\eqref{eq:walsh}
+on the good blocks. Put
+\[
  \Lambda_0=P^{1/2}K^{3/16}L^{-3/8},\qquad D_1=(PK/L)^{1/2}.
 \]
-It suffices to show \(L\lesssim_*\sqrt N/\tau\), so assume
-\eqref{eq:range}. Choose the rectangle of Lemma~\ref{lem:choose}.
-Although the good indices are row indices, the rectangle bound
-below is symmetric because the list in Table~\ref{tab:local}
-includes both orientations.
-
-\smallskip
-\noindent\emph{Two contributions to the fourth norm.}
-By~\eqref{eq:signlocal} and~\eqref{eq:walshlocal}, the normalized
-fourth norm \(\Phi\) of the selected sign rectangle is bounded,
-up to logarithms, by the sum of
-\(P^\mu K^{\max(d',e)}h^{-d'}t^{-e}\) over that table, with
-\(d'\) denoting its row exponent. By~\eqref{eq:chosenrange},
-\[
- \max(h,t)\lesssim_* N^{1/2+10\sigma/3}=o(P^2),\qquad
- \max(h/t,t/h)\lesssim_*\tau^6=o(P^2/K).
-\]
-Indeed \(1/2+10\sigma/3<2/(3+\vartheta)\) and
-\(6\sigma<(2-\vartheta)/(3+\vartheta)\).
-Relative to the first term the next three cost at most
-\((t/P^2)^{1/16}\), \((h/P^2)^{1/16}\) and their product,
-respectively. The product bound discards a factor \(K^{-1/16}\).
-The two cross terms on rays cost
-\((Kt/(P^2h))^{1/16}\) and its counterpart with \(h,t\)
-interchanged. The two diagonal terms remain. Hence
-\begin{equation}\label{eq:walshshape}
- \Phi\lesssim_*\Lambda_0(HJ)^{-3/16}
-                     +D_1\min(H,J)^{-1/2}.
+On the required scales,
+\begin{equation}\label{eq:walshranges}
+\begin{gathered}
+ h,t\lesssim_*\sqrt N\,\tau^{18/5}=o(P^2),\qquad
+ K^3\max(h/t,t/h)\lesssim_* P^{3\vartheta}\tau^{5.61}=o(P^2),\\
+ \Lambda_0\lesssim\Lambda,\qquad D_1\lesssim\tau^{-1.39}.
+\end{gathered}
 \end{equation}
-There are no exceptional entries in the selected square.
+Indeed \(1/2+18\delta/5<2/(3+\vartheta)\) and
+\(3\vartheta+5.61(3+\vartheta)\delta<2\). The decay exponents
+in base \(\tau\) for the last two quantities are at least
+\[
+ \frac{1}{16(3+\vartheta)\delta}-\frac38>\kappa,
+ \qquad
+ \frac{1-\vartheta}{4(3+\vartheta)\delta}-\frac12>1.39 ,
+\]
+respectively.
 
 \smallskip
-\noindent\emph{If the first term dominates}, we can use
-\eqref{eq:interp} and~\eqref{eq:testone} with
-\(\Lambda=\Lambda_0\), \(a=6/5\), \(b=1/10\), \(c=9/40\) and
-\(t_0=2/5\). At this moment order the tensor square gives a
-particularly simple bound. By~\eqref{eq:tensors} and~\eqref{eq:product},
+\noindent\emph{Which rays to remove.}
+Use \(h_i,J_y,c_{ik},b_{ik}\) from the proof of
+Lemma~\ref{lem:walsh} and set \(d_y=|J_y|\le K\).
+In block \(i\) each ray representative \(v\) defines levels
+\([v,Y]=s_1\) on the opposite chart. Two distinct rays have at
+most \(2P\) points in any pair of prescribed levels, by the
+affine plane bound in Section~\ref{sec:geometry}.
+
+Use no removal for~\eqref{eq:smallbox}, or for~\eqref{eq:widebox}
+with \(H\ge1\). For~\eqref{eq:widebox} with \(H<1\), set
+\(a_0=\tau^{1/2}\) and use one of the following rules.
+\begin{itemize}
+\item If \(h=LH\), remove in each block the rows on rays
+having a level of column mass greater than \(t/a_0\), with
+inner column \(y\) weighted by \(d_y\).
+\item If \(t=LH\), set aside blocks with \(h_i\le10P a_0^2\)
+in their entirety. Within every other block remove all copies
+of each column on a ray having a level of more than \(h_i/a_0\)
+selected rows.
+\end{itemize}
+For the first rule choose one offending level on each of \(r_0\)
+such rays in a block and denote their total mass by \(B_1\).
+The masses of pairwise intersections are at most \(2PK\).
+Cauchy--Schwarz on the number of these levels covering each
+column gives
 \[
- sLP_4=\|U_2V_2^\T\|_{\fro}^2
- \le \Qf(U_2)^2\Qf(V_2)^2\lesssim (sLR)^{1/2}(sL)^{1/2}.
+ B_1^2\le t(B_1+2PKr_0^2).
 \]
-Indeed \(\sum_{j,k}(B_0)_{jk}^4\lesssim sL\) since the entries
-are bounded and \(\sum_k(B_0)_{jk}^2=L(B_0)_{jj}\le4L\).
-Thus \(P_4\lesssim R^{1/2}\), and
-\[
- \tau^{-2/5}\lesssim_* R^{1/5}
-        \lesssim_*\Lambda_0^{6/5}\tau^{2/5}.
-\]
-This would require \(\Lambda_0\gtrsim_*\tau^{-2/3}\), whereas
-\(K\asymp P^\vartheta\) and \(L\ge\sqrt N/\tau\) give
-\[
- \Lambda_0\lesssim N^{-1/(16(3+\vartheta))}\tau^{3/8}
-                 =\tau^{-103/152}.
-\]
-Since \(103/152>2/3\), the two estimates are incompatible for
-large \(N\).
+If \(r_0>0\) then \(B_1>r_0t/a_0\), and \(t\ge L\) up to
+logarithms, so \(PK a_0^2/t=o(1)\) by~\eqref{eq:walshranges}.
+It follows that \(r_0\le2a_0\). For the second rule replace \(t\)
+by \(h_i\) and \(2PK\) by \(2P\). The condition on \(h_i\)
+gives the same conclusion. Each ray contains at most \(P\)
+inner addresses. The removed fraction of cells is therefore
+\begin{equation}\label{eq:cutfraction}
+ \lesssim \frac{PKa_0}{LH}+\frac{PKa_0^2}{LJ}
+      = D_1^2(a_0/H+a_0^2/J).
+\end{equation}
+The second term accounts for the blocks set aside in their entirety.
 
 \smallskip
-\noindent\emph{If the diagonal term dominates}, we use the
-mean square directly in~\eqref{eq:pairmass}. The bound
-\(q\le4/\max(H,J)\) gives
+\noindent\emph{Weighted fourth traces.}
+Let \(a_r,a_c\) equal \(a_0\) on a side subject to removal and
+one otherwise. In the notation of Lemma~\ref{lem:walsh} zero out
+the removed rows or columns of \(D_i\), or all of \(D_i\) for a
+block set aside. The same \(D_i\) is used across every column
+block, so the formulas for \(P_{ik}\) and~\eqref{eq:agm} continue
+to hold for the remaining array \(C_1\). We claim
+\begin{equation}\label{eq:cuttrace}
+\begin{aligned}
+ P_{ik}^2\lesssim_*{}&
+ P^2 h_i^{5/4}t^{1/2}b_{ik}^{3/4}
+       +P^2t^2/a_r+P^2K^2 h_i^2/a_c\\
+ &{}+P^{3/2}K^{1/2}h_i t^{3/2}+P^{3/2}K h_i^{3/2}t .
+\end{aligned}
+\end{equation}
+Here \(z_y=|c_{ik}(y)|\le d_y\), \(\sum_y z_y\le t\), and
+\(P_{ik}^2=\Qf(D_i\diag(\sqrt z))^4\).
+Apply~\eqref{eq:fourier} and the triangle inequality for \(\Qf\).
+The constant mode costs \(O(P^{-4}h_i^2 t^2)\) in the fourth
+power, absorbed by \(P^2t^2/a_r\) by~\eqref{eq:walshranges}.
+For a nonzero mode, first split the matrix into dyadic column
+levels \(z_0/2<z_y\le z_0\). The positive weights are integers
+at most \(K\), so a second triangle inequality costs only logarithms.
+
+On a level of \(d'\) columns the difference pairing in~\eqref{eq:trace}
+has column pair weights \(z_yz_{y'}\). Off the cone the histogram
+norms are \(O(h_i^{5/4})\) and \(O(z_0^2(d')^{5/4})\)
+by~\eqref{eq:energy} and~\eqref{eq:walshranges}. Since
+\(z_0^2(d')^{5/4}\lesssim t^{1/2}b_{ik}^{3/4}\),
+the pairing norm in~\eqref{eq:off} gives the first term of
+\eqref{eq:cuttrace}. The two same-ray contributions are nonnegative.
+Their intersection is a sum of fourth traces restricted to pairs
+of rays, also nonnegative. We may therefore add the two contributions
+for an upper bound.
+
+On the row side let \(a_v\le P\) count surviving rows on ray \(v\),
+and let \(n_v(s_1)\) be the surviving column weight on its level
+\(s_1\) in the current group. Put \(B_2=\sum_v a_v\sum_{s_1} n_v(s_1)^2\).
+Extending the second scalar on a row ray as in~\eqref{eq:ray}
+costs at most \(P B_2\). Weighted Cauchy--Schwarz on
+\(B_2=\sum_y z_y\sum_v a_v n_v([v,Y_y])\), over surviving columns
+in the group, gives
+\[
+ B_2^2\le t\big((Pt/a_r) B_2+2PK h_i^2 t^2\big).
+\]
+For equal rays use \(a_v n_v(s_1)\le Pt/a_r\) since \(z_y\le d_y\).
+For distinct rays use the common mass bound \(2PK\) and
+\(\sum_v a_v\sum_{s_1}n_v(s_1)\le h_i t\).
+For the column side let \(a_v\le PK\) be the weight on a column
+ray and let \(n_v\) count rows, so \(n_v(s_1)\le h_i/a_c\).
+With \(B_3\) the analogous sum, extending the second scalar costs
+at most \(PK B_3\), since its weight is at most \(K\). Now
+\[
+ B_3^2\le h_i\big((PKh_i/a_c)B_3+2P t^2 h_i^2\big).
+\]
+Solving the two quadratic inequalities gives the four remaining
+terms of~\eqref{eq:cuttrace}.
+
+\smallskip
+\noindent\emph{Summation and the cost of removal.}
+Use~\eqref{eq:agm} with \(u_i=h_i+h/K\). For the first term use
+\(\sum_i u_i^{1/4}b_{ik}^{3/4}\le(2h)^{1/4}(Kt)^{3/4}\)
+by~\eqref{eq:budget}. For the next two use
+\(\sum_{i,k}u_k/u_i\le2K^2\) and \((\sum_i u_i)^2\le4h^2\).
+For the last two use \(\sum_{i,k}u_k\le2Kh\) and
+\(\sum_i\sqrt{u_i}\le\sqrt{2Kh}\). Thus
 \begin{align*}
- \tau^{-1/2}\lesssim_* R^{1/4}
- &\lesssim_* H^{1/4}J^{1/2}d\\
- &\lesssim_* D_1 H^{1/4}J^{1/2}
-       \min(H,J)^{-1/2}\max(H,J)^{-1/4}
- \lesssim_* D_1\tau .
+ \Qf(C_1)^4\lesssim_*{}&
+ P^2K^{3/4}(ht)^{5/4}+P^2K^2(t^2/a_r+h^2/a_c)\\
+ &{}+P^{3/2}K^{3/2}(ht^{3/2}+h^{3/2}t).
 \end{align*}
-The size factor is one for \(J\le H\), and \((J/H)^{1/4}\)
-otherwise, bounded using~\eqref{eq:chosenrange}. It follows that
-\begin{equation}\label{eq:endpoint}
- L\lesssim_* PK\tau^3\asymp N^{1/2-\sigma},
- \qquad \frac{1+\vartheta}{3+\vartheta}=\frac12-4\sigma .
+By~\eqref{eq:walshranges} the last line is absorbed by the first
+term. Taking fourth roots gives
+\begin{equation}\label{eq:walshshape}
+ \frac{\Qf(C_1)}{\sqrt{ht}}\lesssim_*
+ \Lambda(HJ)^{-3/16}
+ +D_1\big((h/L)^{-1/2}a_r^{-1/4}+(t/L)^{-1/2}a_c^{-1/4}\big).
 \end{equation}
-Together with~\eqref{eq:goodsquare} this gives
-\(\sr(U_N)\gtrsim_* N^{1/2+19/1128}\). The strict inequality
-\(1/2+19/1128>0.516843\) absorbs the logarithmic loss.
-Every nonempty sign matrix has sign-rank at least one, so a
-smaller absolute constant covers all remaining orders.
+For~\eqref{eq:smallbox} the two ray terms are absorbed by the
+leading term. Relative to \(D_1/\Lambda\) the possible losses
+have exponents in base \(\tau\) at most
+\[
+ \max\{5(u-2)/16,\ 5/64+3(18/5)/16,\ 5(6/5)/16+6/16\}
+       <1.39-\kappa .
+\]
+Use~\eqref{eq:pairmass} and~\eqref{eq:shape}.
+
+For~\eqref{eq:widebox} multiply the ray terms by
+\(q^{1/4}H^{1/4+\gamma}\sqrt J\), where \(0\le\gamma\le0.035\).
+When \(H\ge1\), the bound \(q\lesssim_*1/D_*\) gives at most
+\(O_*(D_1\tau^{1/2+(18/5)\gamma})\).
+When \(H<1\), the side of capacity \(LH\) contributes at most
+\[
+ O_*(D_1 H^{-1/4+\gamma}J^{1/4}\tau^{-1/8})
+   \lesssim_* D_1\tau^{2.01/4+1/2-1/8}.
+\]
+The side of capacity \(LJ\) contributes \(O_*(D_1)\). Finally the error
+in~\eqref{eq:pairmass} is at most \(\sqrt q\) times the square
+root of the removed fraction~\eqref{eq:cutfraction}. After
+multiplication by \(H^{1/4+\gamma}\sqrt J\) this costs at most
+\(O_*(D_1(\tau^{1/4+2.01/4}+\tau^{1/2}))\).
+All these bounds are \(O_*(\tau^{-0.51})\), since even the
+largest exponent satisfies \(-1.39+2.01/4+1/2-1/8<-0.51\).
+The weight extension following~\eqref{eq:pairmass} proves the
+lemma in both orientations.
 \end{proof}
 
 \subsection*{Symmetry and balance}
@@ -1820,11 +2124,10 @@ contains a square of order \(\gtrsim_\eta N/q^2\).
 By the first inequality of~\eqref{eq:strong} with no extra
 flips, every completion therefore satisfies
 \[
- \sr(T')\gtrsim_\eta\frac{N^\alpha}{q^2\ell(N)^C}
-             \gtrsim_\eta N^{0.520495}.
+ \sr(T')\gtrsim_\eta\frac{N^\alpha}{q^2}
+             \gtrsim_\eta N^{0.520930}.
 \]
-Here the strict gap in~\eqref{eq:exponents} absorbs the loss of
-\(q^2\) as well as the logarithm in the rank bound.
+Here \(\alpha>0.520930\) absorbs the loss of \(q^2\).
 
 \subsection{Transferring an arbitrary input}
 Let \(N=3n\). Repeat an order-\(n\) sign input \(A\) three times
@@ -1928,7 +2231,7 @@ Left block weights \(2^{hu}I\) and right block weights \(2^v I\)
 recover \(2A-(2^{h^2}-1)J\). Correcting the constant costs at most
 one rank. Each edit still affects only one base cell, giving
 \(R_T^{\mathbb K}(r)\ge3 R_A^{\mathbb K}(r+1)\) after transfer
-to order \(3hn\). The expanded bit lengths in
+to order \(3hn\). The full denominator lengths in
 Theorem~\ref{thm:dyadic} make this direct encoding expensive.
 
 \section{Quadratic rigidity of random completions}\label{sec:random}
@@ -2642,8 +2945,8 @@ Thus the fourth moment alone yields
 \(\sr(S)\gtrsim_\eta N^{31/60}/\ell(N)^{3/2}\).
 
 For comparison, Appendix~\ref{sec:sixth} reaches \(0.5167\)
-with the larger flip budget. Section~\ref{sec:fieldproof} uses
-two rectangles to reach \(0.520495\).
+with the larger flip budget. The shared-column estimate of
+Theorem~\ref{thm:shared} gives \(0.520930\) under~\eqref{eq:strong}.
 
 \subsection{The same comparison for Walsh blocks}
 Take the selected square \(S_*\) of~\eqref{eq:goodsquare} and
@@ -2700,9 +3003,9 @@ For \(\vartheta=21/40\), substituting into~\eqref{eq:minor} yields
  \frac{N^{1/2+2/141}}{\ell(N)^{C_0+3/2}(1+\log\ell(2N))^2}.
 \end{equation}
 
-This calculation uses only Lemma~\ref{lem:rank}. The two estimates
-on the rectangle in~\eqref{eq:walshshape} give the larger gain
-\(19/1128\) in Theorem~\ref{thm:main}.
+This calculation uses only Lemma~\ref{lem:rank}. Counting shared
+columns and removing concentrated levels in Lemma~\ref{lem:walshcut}
+gives the larger gain \(0.017813\) in Theorem~\ref{thm:main}.
 
 With \(\vartheta=3/5\), the same proof and the last column of
 Table~\ref{tab:gains} give numerator \(N^{1/2+1/72}\)
@@ -2817,19 +3120,22 @@ in~\eqref{eq:fourier} has magnitude \(2|\cos(\pi j/(2p))|\)
 and its denominator has order \(j/p\). This proves
 \(\sum_j|g_j|\asymp\log p\) together with the upper estimate.
 Termwise Fourier bounds thus lose logarithms both locally and
-globally. The bounds at \(\alpha\) and \(\alpha_{\rm W}\) allow
-fixed logarithmic losses. The bounds at \(0.520495\) and
-\(0.516843\) have none because both roundings are strictly downward.
+globally. The strict exponent comparisons in Theorem~\ref{thm:shared}
+absorb these losses. Passing from the good square to the entire
+Walsh array costs a further logarithmic factor, absorbed by the
+gap \(\alpha_{\rm W}-0.517813\).
 
 \section*{Finite verification}
-The companion Python program checks the identities defining
-\(\alpha,\kappa\), the inequalities for the two error terms, and
-the Walsh exponents using rational arithmetic and
-\(\mathbb Q(\sqrt{817})\). On finite rational examples it checks
-the projection marginals in the scaling argument, the rectangle
-pairing, the squared factors and the two estimates on level pairs
-before asymptotic bounds are inserted. Separate examples test the
-singular-value cutoff and the literal counts in the circuit proof.
+The companion Python program checks the interpolation identities
+in \(\mathbb Q(\sqrt{817})\). Rational intervals certify the root
+bracket in~\eqref{eq:g}, the three strict comparisons in the proof
+of Theorem~\ref{thm:shared}, and the bounds on both ends of the
+sorted lists. The field and Walsh scale inequalities, including
+the flip and removal costs, are checked with rational arithmetic.
+On finite examples the program tests the projection factors,
+the singular-value cutoff, the rectangle pairing, the counts
+of shared columns in both orientations, weighted ray estimates
+and literal counts in the circuit proof.
 The program recomputes Tables~\ref{tab:six} and~\ref{tab:gains}
 and the extrema in Appendix~\ref{sec:sixth}.
 
@@ -2898,6 +3204,11 @@ Ramamohan Paturi and Janos Simon.
 Misha Rudnev.
 \href{https://doi.org/10.1007/s00493-016-3329-6}{On the number of incidences between points and planes in three dimensions}.
 \emph{Combinatorica} \textbf{38} (2018), no.~1, 219--254.
+
+\bibitem{Song}
+Xidan Song.
+\href{https://doi.org/10.5281/zenodo.25659767}{Beyond the square-root barrier for the sign-rank of explicit Paley Hadamard matrices}.
+Preprint, 2026.
 
 \bibitem{Valiant}
 Leslie G. Valiant.

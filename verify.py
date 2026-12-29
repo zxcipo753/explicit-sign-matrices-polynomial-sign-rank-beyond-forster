@@ -151,7 +151,7 @@ def powers():
             out.append(gain)
         check(" ".join(map(str, out)) == results and min(out) == out[0], "table")
         print(f"one-moment gains, short-interval exponent={beta}    {results}")
-    check(F(1, 73) < F(1, 72) < F(2, 141) < F(19, 1128), "Walsh gains")
+    check(F(1, 73) < F(1, 72) < F(2, 141) < F("0.017813"), "Walsh gains")
     for c in (F(1, 36), F(1, 14)):
         h, t = half + 3 * c, half + c
         if c == F(1, 36):
@@ -365,7 +365,7 @@ def ray_test(A, C, p, nu):
     check(max(W - p * t * t, 0) ** 2 <= 2 * p * h * h * t**3, "ray consequence")
     # If f_j = sum_y exp(2pi i j [v,y]/p), then the sum of |f_j|^2
     # over all j is p times the sum of squared level sizes.
-    expanded = 0
+    ray_count = 0
     for v, a in active.items():
         hist = Counter()
         for s, ss in product(levels[v], repeat=2):
@@ -373,8 +373,8 @@ def ray_test(A, C, p, nu):
             for j in range(p):
                 hist[j * (s - ss) % p] += wt
         check(len({hist[j] for j in range(1, p)}) == 1, "ray orthogonality")
-        expanded += a * (hist[0] - hist[1])
-    check(expanded == p * W, "ray Parseval")
+        ray_count += a * (hist[0] - hist[1])
+    check(ray_count == p * W, "ray Parseval")
 
 
 def phase_check(A, C, p, nu):
@@ -476,7 +476,7 @@ def fourth_root_upper(x, scale=10**9):
     k = isqrt(isqrt(q.numerator // q.denominator))
     if k**4 < q:
         k += 1
-    check((k == 0 or (k - 1) ** 4 < q) and k ** 4 >= q, "root enclosure")
+    check((k == 0 or (k - 1) ** 4 < q) and k**4 >= q, "root enclosure")
     return F(k, scale)
 
 
@@ -916,7 +916,7 @@ def exponent_checks():
     flip_exponent = F(5167, 10000)
     beta = 1 - flip_exponent
     check(flip_exponent - F(31, 60) == F(1, 30000), "exponent checks 1")
-    check(flip_exponent < F(1, 2) + F(19, 1128) < F("0.520495"), "exponent comparison")
+    check(flip_exponent < F("0.517813") < F("0.520930"), "exponent comparison")
     main = [(F(5, 2), 0), (F(3), 1)]
     data = [
         ((F(2) - F(i + j, 2)) / 4, F(1, 2) - a / 8, F(1, 2) - b / 8, F(1, 4))
@@ -1347,6 +1347,9 @@ def trimming_checks():
                 for axis in (0, 1):
                     counts = Counter(a[axis] for a in retained)
                     check(max(counts.values(), default=0) <= cap, "retained line bound")
+                for h1, h2 in ((h, 1), (1, h), (h // 2, h), (h, h // 2)):
+                    e = sum(i in I[:h1] and j in J[:h2] for i, j in retained)
+                    check(e <= cap * min(h1, h2), "shorter side flip bound")
                 tests += 1
     print(tests, "small flip supports and line trimming OK")
 
@@ -1446,7 +1449,8 @@ def equal(x, y):
 
 
 def lt(*xs):
-    for x, y in zip(xs, xs[1:]):
+    for index in range(1, len(xs)):
+        x, y = xs[index - 1], xs[index]
         check((quad(y) - x).pos(), (x, y))
 
 
@@ -1455,16 +1459,9 @@ def endpoint_checks():
     a = 4 * (u - 1) / (3 * u - 2)
     b = 1 / (3 * u - 2)
     c = 3 * a / 16
-    t = F(3, 2) - 4 * c - 2 * b
-    k = (F(1, 2) + t - 2 * b / (2 + c)) / (a * (1 + b / (2 + c)))
-    delta = 1 / (48 * (k + F(3, 8)))
-    alpha = F(1, 2) + delta
     equal(9 * u * u - 41 * u + 24, 0)
     equal(u * (2 + c + b), 9)
-    lt(F("28.5832"), Quad(F(0), F(1)), F("28.5833"))
     lt(F("3.86573"), u, F("3.86574"))
-    lt(F("0.64149"), k, F("0.64150"))
-    lt(F("0.5167"), F("0.520495"), F("0.5204953286"), alpha, F("0.5204953287"), F("0.521"))
     # Interpolation on entry moments followed by Schatten interpolation.
     interp = 1 - (u - 2) / (4 * (u - 1))
     equal(a * interp, 1)
@@ -1472,69 +1469,317 @@ def endpoint_checks():
     lt(0, c, F(1, 4), c + b)
     lt(0, 2 * (F(3, 4) - 2 * c - b))
     lt(0, F(1, 4) - b / (2 + c))
-    # The cone hypotheses, including the two different ray contributions.
-    for x, y, z in product([-4, 4], [-4, 4], [0, 1]):
-        h = F(1, 2) + (x - z) * delta
-        j = F(1, 2) + (y - z) * delta
-        lt(0, h, F(2, 3))
-        lt(0, j, F(2, 3))
-        lt(3 * h - j, F(4, 3))
-        lt(3 * j - h, F(4, 3))
-        cost = F(2, 3) + F(5, 4) * (h + j)
-        lt(F(1, 3) + h + 2 * j, cost)
-        lt(F(1, 3) + 2 * h + j, cost)
-        equal((cost - 2 * (h + j)) / 4, F(1, 6) - F(3, 16) * (h + j))
-    # H lambda^4 >= tau^-2 and H lambda <= tau^2.
+    equal(1 - 4 * c, b)
+    equal(1 - c - b, 3 * c)
+    lt(F("28.58321185"), Quad(F(0), F(1)), F("28.58321186"))
+    lt(-F("2.01"), -2, -(u - 2), 0, 2, F(10, 3), F(18, 5))
     equal((4 * 2 + 2) * F(1, 3), F(10, 3))
     equal((F(-2) - F(10, 3)) / 4, -F(4, 3))
-    lt(-4, -F(8, 3), -2, -(u - 2), 0, 2, F(10, 3), 4)
-    # Piecewise linear optimization for the Gram rectangle in log_tau H, log_tau J.
-    for i in range(-36, 61):
-        for j in range(-48, 37):
-            h, w = F(i, 18), F(j, 18)
-            lhs = (F(1, 4) - c) * h + (F(1, 2) - c) * w - b * max(h, w)
-            check(not (lhs - t).pos())
-    # The objective is affine on the two pieces cut out by H=J.
-    # Test every vertex, including both ends of their common edge.
-    for h, w in [*product((-2, F(10, 3)), (-F(8, 3), 2)), (-2, -2), (2, 2)]:
-        lhs = (F(1, 4) - c) * h + (F(1, 2) - c) * w - b * max(h, w)
-        check(not (lhs - t).pos())
-        if h == w == 2:
-            equal(lhs, t)
-    # Lower bound from the indicator tensor test, powers of (s,L,H,beta,R).
+    # Tensor-square lower bound. Powers of s,L,H,beta,R.
     lower = [4 * x - y - z for x, y, z in zip((1, 1, 1, 2, 0), (1, 1, 0, 0, 1), (2, 1, 1, 0, 0))]
-    check(lower == [1, 2, 3, 8, -1])
-    # Check the final identity and the obstruction at equality.
-    equal(F(4, 9) + 8 * k * delta / 3, F(1, 2) - delta)
-    equal(F(1, 6) - F(3, 8) * (F(1, 2) - delta), -k * delta)
-    v = (2 + a * k) / (2 + c)
-    equal(v, 2 * (u - 2) / 3)
-    lt(0, v, u - 2)
-    equal(-a * k - b * v + t, -F(1, 2))
-    equal(-(2 + c) * v, -2 - a * k)
-    # With H=J=tau^2 the Gram level is lambda=tau^-1 and d=tau^-2.
-    equal(-a * k - b * v - 4 * c - 2 * b, -2)
-    # With H=J=1 the entry level is beta=tau^(-v/u).
-    equal(-8 * v / u + 2, v / u - a * k - b * v)
-    # Perturbation proof. Both the ordinary and the exceptional error
-    # alternatives are tested in the same quadratic field.
-    g = (F(1, 2) - F("0.456")) / delta - 1
-    lt(1, g, 2)
-    lt(5 * v / 2, 2 + g)
-    lt(9, 5 * u / 2)
-    lt(0, F(1, 4) - 2 * b / 5)
-    lt(-a * k + t - 2 * b * g / 5, -F(1, 2) + 4 * b / 5)
-    lt(1 + F(4, 3), 1 / (3 * delta))
-    lt(1 + g, 1 / (3 * delta))
-    equal(k, (33 + Quad(F(0), F(1))) / 96)
-    equal(alpha, (1055 - Quad(F(0), F(1))) / 1972)
-    equal(delta, 2 / (69 + Quad(F(0), F(1))))
-    lt(delta, F(1, 48))
-    lt(F("1.1468"), g, F("1.1469"))
-    lt(F("1.2438"), v, F("1.2439"))
-    lt(0, F("0.456"), F("0.4827"), F(1, 2))
-    print("Single field: 0.5204953286 < alpha < 0.5204953287, 0.520495 without logs.")
-    print("Exact interpolation, cone ranges, tensor powers and flip exponent 0.456 OK")
+    check(lower == [1, 2, 3, 8, -1], "projection lower bound")
+    # The first two local ranges have max(H,J) >= tau^(-1/4).
+    lt(0, 1 - 2 * c - b)
+    lt(a * F("0.62036") + b * (u - 2) + (1 - 2 * c - b) / 4, F("1.048"), F("1.10"))
+    print("OK  exact interpolation, aggregate Gram scales, projection and flip costs")
+
+
+class Interval:
+    """Rational endpoints. Each operation rounds outwards to a fixed grid."""
+
+    grid = 10**26
+
+    def __init__(self, l, h=None):
+        h = l if h is None else h
+        check(l <= h)
+        self.l = F((l * self.grid) // 1, self.grid)
+        self.h = F(-((-h * self.grid) // 1), self.grid)
+
+    def __add__(self, t):
+        t = box(t)
+        return Interval(self.l + t.l, self.h + t.h)
+
+    __radd__ = __add__
+
+    def __neg__(self):
+        return Interval(-self.h, -self.l)
+
+    def __sub__(self, t):
+        return self + (-box(t))
+
+    def __rsub__(self, t):
+        return box(t) + (-self)
+
+    def __mul__(self, t):
+        t = box(t)
+        z = [x * y for x in (self.l, self.h) for y in (t.l, t.h)]
+        return Interval(min(z), max(z))
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, t):
+        t = box(t)
+        check(t.l * t.h > 0)
+        return self * Interval(1 / t.h, 1 / t.l)
+
+    def __rtruediv__(self, t):
+        return box(t) / self
+
+    def __lt__(self, t):
+        return self.h < box(t).l
+
+    def __gt__(self, t):
+        return self.l > box(t).h
+
+    def encloses_zero(self):
+        check(self.l <= 0 <= self.h and self.h - self.l < F("0.00001"))
+
+    def bounds(self):
+        return (float(self.l), float(self.h))  # display only
+
+
+def box(x):
+    if isinstance(x, Interval):
+        return x
+    check(not isinstance(x, float))
+    return Interval(F(x))
+
+
+def shared_exponents():
+    base = 10**8
+    j = isqrt(817 * base**2)
+    check(j * j < 817 * base**2 < (j + 1) ** 2)
+    u = (41 + Interval(F(j, base), F(j + 1, base))) / 18
+    a = 4 * (u - 1) / (3 * u - 2)
+    b = 1 / (3 * u - 2)
+    c = 3 * a / 16
+    omega = F(1, 2) - c - b
+    k = F("0.62036")
+    check(F("3.86573") < u < F("3.86574") and 0 < c < F(1, 4) and omega > 0)
+
+    # The moment identities themselves are checked exactly in endpoint_checks.
+    # Interval residuals below test consistency with the isolated root.
+    def pars(g):
+        m = 2 - (1 + c) * g
+        w = u * m + g - 4
+        n = 8 + 3 * w
+        xi = 1 / (2 * n)
+        return m, w, n, xi
+
+    def phi(g):
+        return g * (1 - c - b) - F(1, 4) - pars(g)[3]
+
+    l, h = F("0.42359937"), F("0.42359939")
+    check(phi(l) < 0 < phi(h))
+    g = Interval(l, h)
+    m, w, n, xi = pars(g)
+    deriv = 1 - c - b + 3 * (1 - u * (1 + c)) / (2 * n * n)
+    check(deriv > 0 and m > 1 and w > 0 and n > 4)
+    check(F("0.03459") < xi < F("0.03460"))
+    C = F(1, 4) + xi
+    (C - g * (1 - c - b)).encloses_zero()
+    (C * n - 1 - F(3, 4) * (2 + w)).encloses_zero()
+    (n / 2 - 1 - F(3, 4) * (2 + w) - (F(3, 2) + 3 * w / 4)).encloses_zero()
+    lam = xi / (F(1, 4) - c)
+    p = (-2 - a * k) / (2 + c)
+    z = -a * k + b * p
+    f = -(1 + lam) / 2 - lam * (z + 2 * omega)
+    check((1 + lam) / 4 - (b * lam + 1) / (2 + c) > 0)
+    check(F("-0.4660") < f < F("-0.4658"))
+    check(f - (m - 1) / 4 - g * (a * k + b * (u - 2)) > -F(6, 5))
+    check(1 + 2 * c + a * k + b * (u - 2) < F(18, 5) * (1 - c - b))
+    tail = -4 * k / 3 + F(1, 6) + F(18, 5) * xi
+    light = -k + p / (2 * u) + 2 * (F(1, 8) + xi) - (1 - 2 / u) / 16
+    check(0 < 1 / (2 * u) < 1 and xi < F(3, 16))
+    check(tail < F("-0.53") < f and light < F("-0.49") < f)
+    v = (m + b * g) / (n - 1)
+    check(0 < v < 1)
+    final = (3 + 3 * w / 2 - 4 * k * (2 + w) + g * z + m * p) / (n - 1)
+    check(final < F("-0.46593") < F("-0.46591") < f)
+    print(
+        "OK  shared-column exponent. Upper",
+        final.bounds(),
+        "lower",
+        f.bounds(),
+        "strict gap",
+        (f - final).bounds(),
+    )
+    # Local sign bound, Walsh summation and deletion losses.
+    field_delta, walsh_delta = F("0.0209301"), F("0.01781305")
+    check(F("0.520930") == 1 - F("0.479070") < F(1, 2) + field_delta)
+    check(F("0.517813") < F(1, 2) + walsh_delta)
+    check(F("0.456") < F("0.4827") < F(1, 2))
+    check(F("0.035") + F(1, 4) + F(1, 2) < 1)
+    for theta, delta in [(F(0), field_delta), (F(21, 40), walsh_delta)]:
+        check(0 < delta <= F("0.021"))
+        check(F(1, 2) + F(18, 5) * delta < F("0.6"))
+        check(F("5.61") == F("2.01") + F(18, 5))
+
+        check(F(1, 2) + F(18, 5) * delta < 2 / (3 + theta))
+        check(3 * theta + F("5.61") * (3 + theta) * delta < 2)
+        check(F(1, 2) - F("3.01") * delta > 0)
+        decay = 1 / (16 * (3 + theta) * delta) - F(3, 8)
+        ray = (1 - theta) / (4 * (3 + theta) * delta) - F(1, 2)
+        check(decay > k and ray > F("1.39"))
+        if theta:
+            check(2 * F("1.39") > 1, "Walsh removal threshold")
+        else:
+            # Contribution of mask density, mixing error and trimmed flips.
+            mask = 1 / (3 * delta) - F(18, 5)
+            mixing = 1 / (6 * delta) - 1 - F("5.61") / 2
+            flips = (F(1, 2) - F("0.456")) / delta - 1
+            check(min(mask, mixing, flips) > F("1.10"))
+            check(ray > 3 and F(5, 16) * F("2.01") + F(3, 16) * F("3.6") < 3 - k)
+        check(5 * (u - 2) / 16 < F("1.39") - k)
+        check(max(F(5, 64) + F(3 * 18, 5 * 16), F(5 * 6, 5 * 16) + F(6, 16)) < F("1.39") - k)
+        for loss in (
+            F(1, 2) + F(18, 5) * F("0.035"),
+            F("2.01") / 4 + F(1, 2) - F(1, 8),
+            F(1, 4) + F("2.01") / 4,
+            F(1, 2),
+        ):
+            check(loss - F("1.39") < -F(".51"))
+        name = "Walsh" if theta else "field"
+        print("OK ", name, "leading decay", decay, "ray decay", ray)
+    print(
+        "OK  single field 0.520930, hereditary s N^(-0.479070), Walsh 0.517813 without logarithmic loss"
+    )
+    # Entries of a power vector use the order sigma, s, L, H, J, beta, P, Z, Phi.
+    gram = [1, 1, 1, 1, 0, 0, 0, 0, 0]
+    shared = [0, 1, 3, 0, 1, -u * m - g, m, g, 1]
+    den = [1, 1, 2, 1, 1, -2, 0, 0, 0]
+    expected = [-1, 0, 0, -1, -1, -w, m, g, 1]
+    for x, y, z0, t in zip(gram, shared, den, expected):
+        box(x + y - 2 * z0 - t).encloses_zero()
+
+
+def shared_columns():
+    """Verify the two orientations, sorting and capacity inequalities before
+    substituting estimates for signs. All computations use rational inputs."""
+    curves = ranks = families = 0
+    for n in range(3, 10):
+        for flip in (False, True):
+            a = [
+                [F(1 + (7 * i * i + 3 * i * j + 5 * j * j + n) % 29, 32) for j in range(n)]
+                for i in range(n)
+            ]
+            if flip:
+                a = transpose(a)
+            for rho in map(F, ("1/2", "1/4", "1/8")):
+                f = [[min(F(1), x / rho) if x < 2 * rho else F(0) for x in row] for row in a]
+                for beta in map(F, ("1/2", "1/4", "1/8")):
+                    b = [[int(beta <= x < 2 * beta) for x in row] for row in a]
+                    u, v = gram(transpose(f)), gram(transpose(b))
+                    uv = matmul(f, transpose(b))
+                    check(normsq(uv) == inner(u, v))
+                    sorted_sum = 0
+                    for j in range(n):
+                        cu = sorted(range(n), key=u[j].__getitem__, reverse=True)
+                        cv = sorted(range(n), key=v[j].__getitem__, reverse=True)
+                        sorted_sum += sum(u[j][x] * v[j][y] for x, y in zip(cu, cv))
+                        check(sum(v[j]) <= max(map(sum, b)) * sum(transpose(b)[j]))
+                        for r in range(1, n + 1):
+                            top_u = sum(f[i][j] * a[i][l] for i in range(n) for l in cu[:r])
+                            top_v = sum(b[i][j] * a[i][l] for i in range(n) for l in cv[:r])
+                            check(r * rho * u[j][cu[r - 1]] <= top_u)
+                            check(r * beta * v[j][cv[r - 1]] <= top_v)
+                            ranks += 1
+                    check(inner(u, v) <= sorted_sum)
+                    curves += 1
+                    for size in (1, n // 2, n):
+                        G = [
+                            [int(i < size and (i - j) % n < size) for j in range(n)]
+                            for i in range(n)
+                        ]
+                        t = sum(
+                            f[i][j] * b[k][j]
+                            for i in range(n)
+                            for k in range(n)
+                            if G[i][k]
+                            for j in range(n)
+                        )
+                        check(t == inner(G, uv))
+                        check(t * t <= total(G) * inner(u, v))
+                        q = inner(
+                            G,
+                            matmul(
+                                f,
+                                transpose(
+                                    [[x * x * e for x, e in zip(row, br)] for row, br in zip(a, b)]
+                                ),
+                            ),
+                        )
+                        d = inner(G, matmul(f, transpose(a)))
+                        check(q <= 4 * beta**2 * t and q <= 2 * beta * d)
+                        families += 1
+    print(
+        "OK  common-column products, paired top-rank tests, centered families",
+        curves,
+        ranks,
+        families,
+    )
+
+
+def weighted_rays():
+    """Both orientations of the weighted ray estimate after removing levels."""
+    count = removed = 0
+    for p in (5, 7, 11, 13, 17):
+        nu = parameters(p * p * (p - 1))[1]
+        reps = [lift((1, i, j), nu, p) for i in range(p) for j in range(p)]
+        for k in (1, 2, 3, 4):
+            W = k + 1
+            r = reps[: p * 2 + k]
+            # Concentrate the column multiset on a level of one chosen ray.
+            cols = [lift(label(i, p), nu, p) for i in range(p * p * (p - 1))]
+            cols = [
+                y
+                for j, y in enumerate(cols)
+                if j % (2 * p + 1) == 0 or pairing(r[0], y, nu, p) == k % p
+            ]
+            mult = [1 + j % W for j in range(len(cols))]
+            t = sum(mult)
+            hist = [Counter() for v in r]
+            for h, v in zip(hist, r):
+                for y, d in zip(cols, mult):
+                    h[pairing(v, y, nu, p)] += d
+            for cap in (1, 2, 4, 8):
+                keep = [i for i, h in enumerate(hist) if max(h.values()) * cap <= t]
+                removed += len(keep) < len(r)
+                # Test the coverage count before applying a size condition.
+                bad = [(i, max(hist[i], key=hist[i].get)) for i in range(len(r)) if i not in keep]
+                B = sum(hist[i][s] for i, s in bad)
+                check(B**2 <= t * (B + 2 * p * W * len(bad) ** 2))
+                if t >= 10 * p * W * cap**2:
+                    check(len(bad) <= 2 * cap)
+                cut = [1 + (3 * i + k) % (p - 1) for i in range(len(r))]
+                # A Walsh absolute coefficient may be below its available mass.
+                z = [d if j % 3 else d // 2 for j, d in enumerate(mult)]
+                H = {i: Counter() for i in keep}
+                for i in keep:
+                    for y, d in zip(cols, z):
+                        H[i][pairing(r[i], y, nu, p)] += d
+                mass = sum(cut[i] * dot(h.values(), h.values()) for i, h in H.items())
+                h0 = sum(cut[i] for i in keep)
+                T = sum(z)
+                check(mass**2 * cap <= T * (p * t * mass + 2 * p * W * h0**2 * T**2 * cap))
+                check(all(max(h.values(), default=0) * cap <= t for h in H.values()))
+                # Reverse the roles. The level measure now has unit weights,
+                # and a column ray can have total weight as large as p*W.
+                rows = [y for j, y in enumerate(cols) if j % 4]
+                sizes = [Counter(pairing(v, y, nu, p) for y in rows) for v in r]
+                good = [i for i, h in enumerate(sizes) if max(h.values()) * cap <= len(rows)]
+                weights = [W * cut[i] for i in good]
+                mass3 = sum(
+                    d * dot(sizes[i].values(), sizes[i].values()) for i, d in zip(good, weights)
+                )
+                h0 = len(rows)
+                check(
+                    mass3**2 * cap
+                    <= h0 * (p * W * h0 * mass3 + 2 * p * sum(weights) ** 2 * h0**2 * cap)
+                )
+                count += 1
+    check(removed > 0)
+    print("OK  weighted ray cuts", count, "with removals", removed)
 
 
 def value(p, nu, i, j):
@@ -1554,35 +1799,10 @@ def masked(p, i, j):
 
 
 def uniform_checks():
-    theta = F(21, 40)
-    sigma = F(19, 1128)
-    equal((1 + theta) / (3 + theta), F(1, 2) - 4 * sigma)
-    equal(1 / (16 * (3 + theta) * sigma) - F(3, 8), F(103, 152))
-    lt(F(2, 3), F(103, 152))
-    lt(F(1, 2) + 10 * sigma / 3, 2 / (3 + theta))
-    lt(6 * sigma, (2 - theta) / (3 + theta))
-    lt(F("0.516843"), F("0.5168439716"), F(1, 2) + sigma, F("0.5168439717"))
-    lt(0, sigma, F(1, 48))
-    equal(F(3, 2) - 4 * F(9, 40) - 2 * F(1, 10), F(2, 5))
-    equal(F(1, 4) - F(1, 20), F(1, 5))
-    # Relative powers of (P, K, h, t) for the Walsh rectangle terms.
-    leading = (F(1, 2), F(3, 16), -F(3, 16), -F(3, 16))
-    for mu, d, e, ratio in [
-        (F(3, 8), F(3, 16), F(1, 8), (-2, 0, 0, 1)),
-        (F(1, 4), F(1, 8), F(1, 8), (-4, -1, 1, 1)),
-        (F(3, 8), F(1, 4), F(1, 8), (-2, 1, -1, 1)),
-    ]:
-        powers = (mu, max(d, e), -d, -e)
-        check(tuple(16 * (x - y) for x, y in zip(powers, leading)) == ratio)
-    for h, j in product(range(-12, 21), range(-16, 13)):
-        f = F(h, 24) + F(j, 12) - F(min(h, j), 12) - F(max(h, j), 24)
-        check(f == max(F(0), F(j - h, 24)) and f <= 1)
-    equal(F(1, 2) + sigma, F(583, 1128))
-    equal((F(1, 2) - 4 * sigma) + 3 * sigma, F(1, 2) - sigma)
     for k in range(5, 201):
         q, w, m = sizes(k)
         check(w <= q // 4 and (q - w - 1) * (q - w) ** 2 >= m)
-        a, b, c = sizes(k + 1)
+        _, b, c = sizes(k + 1)
         check(b * c in (8 * w * m, 16 * w * m))
         check(uniform_entry(w * m + 1, w * m, 0) == 1)
     # In the unshifted interval for p=31, 3^2 is positive and 5^2 negative.
@@ -1599,7 +1819,7 @@ def uniform_checks():
     # tables on the active rows. No roots or numerical SVDs are needed.
     cases = 0
     for w in (2, 4, 8):
-        for cut in range(1, 8):
+        for cut, mode in product(range(1, 8), ("full", "rows", "columns")):
             inner = [
                 [
                     [walsh(i + 3 * x, y + cut) * value(7, 3, i + x, 2 * y + cut) for y in range(7)]
@@ -1607,6 +1827,19 @@ def uniform_checks():
                 ]
                 for i in range(w)
             ]
+            # Suppression depends on the row block, and is constant across
+            # all Walsh copies of each retained inner column.
+            if mode == "rows":
+                for i, rows in enumerate(inner):
+                    for x in range(len(rows)):
+                        if (i + 2 * x + cut) % 3 == 0:
+                            rows[x] = [0] * 7
+            if mode == "columns":
+                for i, rows in enumerate(inner):
+                    for row in rows:
+                        for y in range(7):
+                            if (i + y + cut) % 3 == 0 or (i + cut) % 5 == 0:
+                                row[y] = 0
             js = [[j for j in range(w) if (2 * j + 3 * y + cut) % 7 < cut] for y in range(7)]
             t = sum(map(len, js))
             active = [i for i in range(w) if (i + cut) % 3]
@@ -1620,7 +1853,7 @@ def uniform_checks():
                     budget += dot(coeff, coeff)
                     check(sum(map(abs, coeff)) <= t)
 
-                    def block(rows, cols, weight):
+                    def block(rows, cols, weight, inner=inner):
                         return [
                             [sum(x * y * z for x, y, z in zip(r, s, weight)) for s in inner[cols]]
                             for r in inner[rows]
@@ -1640,8 +1873,7 @@ def uniform_checks():
                 for row in inner[i]
             ]
             check(normsq(gram(arr)) == measured <= bound)
-    print("Walsh blocks: 1/2 + 19/1128, 0.516843 without logs.")
-    print("OK  uniform exponent, 196 layout sizes and weighted Walsh block pairs:", cases)
+    print("OK  196 uniform layouts, weighted Walsh block pairs with and without removals:", cases)
 
 
 def mask_tests():
@@ -1912,7 +2144,7 @@ def projection_check(u, v):
     check(matmul(u2, transpose(v2)) == x2)
     check(total(x2) == n * L)
     rectangles = rectangle_check(m, q, k2, L)
-    # The upper bound before inserting the maximum line moment or constants.
+    # The upper bound before inserting the aggregate fourth moment or constants.
     aw = total(epow(a, 4))
     # Fourth-entry moment of the realization versus the two squared Gram factors.
     check(total(epow(x2, 2)) ** 2 <= aw * total(epow(b0, 4)))
@@ -1985,7 +2217,7 @@ def cutoff():
         keep = [int(16 * lam2 * x * x >= L * L) for x in ratios]
         check(0 < sum(keep) < r)
 
-        def make(left, right, multipliers):
+        def make(left, right, multipliers, r=r):
             return [
                 [F(sum(a[j] * b[j] * multipliers[j] for j in range(r)), n) for b in right]
                 for a in left
@@ -2037,6 +2269,9 @@ def circuits():
 
 def run_checks():
     endpoint_checks()
+    shared_exponents()
+    shared_columns()
+    weighted_rays()
     uniform_checks()
     rational_tests()
     cutoff()

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite the preprint when using these matrices, entry algorithms or finite checks."
 type: dataset
 title: "Hereditary Sign-Rank and Rigidity of Explicit Sign Matrices"
-version: "3.2.0"
+version: "3.3.0"
 date-released: "2026-12-28"
 authors:
   - family-names: "Peng"
@@ -23,6 +23,7 @@ license: "CC-BY-4.0"
 keywords:
   - sign-rank
   - matrix rigidity
+  - Schatten norms
   - elliptic cones
   - finite fields
   - Walsh matrices
@@ -41,7 +42,7 @@ preferred-citation:
       given-names: "Peiwei"
       orcid: "https://orcid.org/0009-0008-3096-1669"
   year: 2026
-  version: "3.2.0"
+  version: "3.3.0"
   doi: "10.5281/zenodo.25706751"
   publisher:
     name: "Zenodo"

@@ -2,7 +2,7 @@
   "title": "Hereditary Sign-Rank and Rigidity of Explicit Sign Matrices",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "publication_date": "2026-12-28",
   "creators": [
     {
@@ -17,12 +17,13 @@
       "affiliations": []
     }
   ],
-  "description": "For each sufficiently large N we construct a sign matrix of order N in deterministic polynomial time. On every square restriction of side s ≥ ηN its strict real sign-rank is Ω_η(N^0.520495), without logarithmic loss. The bound holds for arbitrary signs at (1 + o(1)) N^(5/3) prescribed incidences and up to s N^0.456 / 4 additional flips in the square. A separate sixth-moment argument gives Ω_η(N^0.5167) with up to s N^0.4827 / 4 additional flips. The stronger rank bound follows by balancing entry moments and leverage scores, interpolating the nuclear and Frobenius norms on rectangles, and testing a tensor square of the row-space projection factorization. The exponent before logarithmic losses is (1055 − √817) / 1972.\n\nA Walsh-block construction admits deterministic single-entry queries in time polynomial in log(2N) without advice. The whole matrix has sign-rank Ω(N^0.516843), with exponent 1/2 + 19/1128 before logarithmic losses. For two n-bit inputs the single-field and Walsh constructions respectively require at least 0.520495 n − O(1) and 0.516843 n − O(1) bits of private-coin unbounded-error communication. A real threshold of ordinary majorities requires Ω(2^(0.520495 n)) and Ω(2^(0.516843 n)) wires, respectively.\n\nFor every incidence filling before the extra flips, lowering ordinary rank to r ≤ c_η s on a large square requires Ω_η(s²/(r+1)) arbitrary complex edits. A three-row encoding transfers rigidity from any sign input. With prescribed signs and dyadic magnitudes, every square of order s has real and complex rigidity (s−r)² for all ranks r. The binary exponents have polynomial length, although the expanded denominators can have exponentially many bits.",
+  "description": "For every sufficiently large N, a deterministic polynomial-time construction gives a sign matrix of order N with strict real sign-rank Ω(N^0.520930). Every square restriction of side s has sign-rank at least s N^(-0.479070). The bound permits arbitrary signs at (1 + o(1)) N^(5/3) prescribed incidences and up to s N^0.456 / 4 additional flips in the square. A separate sixth-moment estimate gives sign-rank at least (3s/4) N^(-0.4833) with up to s N^0.4827 / 4 flips.\n\nA Walsh-block family has sign-rank Ω(N^0.517813) on the whole matrix and admits deterministic entry queries in time polynomial in log(2N) without advice. Both headline powers hold without logarithmic loss. Counting shared columns relates the mean square on a family of rectangles in a strict realization to the mean magnitude on transposed rectangles. In Walsh blocks the proof removes concentrated levels on rays before estimating fourth traces.\n\nFor two n-bit inputs the single-field and Walsh families require at least 0.520930 n − O(1) and 0.517813 n − O(1) bits of private-coin unbounded-error communication, respectively. A real threshold of ordinary majorities requires Ω(2^(0.520930 n)) and Ω(2^(0.517813 n)) wires, respectively.\n\nBefore the extra flips, reducing ordinary rank to r ≤ c_η s on a square of side s ≥ ηN requires Ω_η(s²/(r+1)) complex edits for every incidence filling. A three-row encoding transfers rigidity from arbitrary sign inputs. For prescribed signs, dyadic magnitudes with short exponent descriptions give real and complex rigidity (s−r)² on every square at every rank.",
   "access_right": "open",
   "license": "cc-by-4.0",
   "keywords": [
     "real sign-rank",
     "matrix rigidity",
+    "Schatten norms",
     "elliptic cones",
     "Walsh matrices",
     "finite fields",
