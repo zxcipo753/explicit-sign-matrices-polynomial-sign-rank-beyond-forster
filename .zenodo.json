@@ -2,7 +2,6 @@
   "title": "Hereditary Sign-Rank and Rigidity of Explicit Sign Matrices",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "3.3.0",
   "publication_date": "2026-12-28",
   "creators": [
     {
@@ -17,7 +16,7 @@
       "affiliations": []
     }
   ],
-  "description": "For every sufficiently large N, a deterministic polynomial-time construction gives a sign matrix of order N with strict real sign-rank Ω(N^0.520930). Every square restriction of side s has sign-rank at least s N^(-0.479070). The bound permits arbitrary signs at (1 + o(1)) N^(5/3) prescribed incidences and up to s N^0.456 / 4 additional flips in the square. A separate sixth-moment estimate gives sign-rank at least (3s/4) N^(-0.4833) with up to s N^0.4827 / 4 flips.\n\nA Walsh-block family has sign-rank Ω(N^0.517813) on the whole matrix and admits deterministic entry queries in time polynomial in log(2N) without advice. Both headline powers hold without logarithmic loss. Counting shared columns relates the mean square on a family of rectangles in a strict realization to the mean magnitude on transposed rectangles. In Walsh blocks the proof removes concentrated levels on rays before estimating fourth traces.\n\nFor two n-bit inputs the single-field and Walsh families require at least 0.520930 n − O(1) and 0.517813 n − O(1) bits of private-coin unbounded-error communication, respectively. A real threshold of ordinary majorities requires Ω(2^(0.520930 n)) and Ω(2^(0.517813 n)) wires, respectively.\n\nBefore the extra flips, reducing ordinary rank to r ≤ c_η s on a square of side s ≥ ηN requires Ω_η(s²/(r+1)) complex edits for every incidence filling. A three-row encoding transfers rigidity from arbitrary sign inputs. For prescribed signs, dyadic magnitudes with short exponent descriptions give real and complex rigidity (s−r)² on every square at every rank.",
+  "description": "For every sufficiently large N, a deterministic construction in time polynomial in N gives a sign matrix with strict real sign-rank at least N^0.523020. Every square restriction of side s has sign-rank at least s N^(-0.476980), even with arbitrary signs at (1 + o(1)) N^(5/3) prescribed incidences and up to s N^(248/543) / 4 further flips. A separate sixth-moment estimate gives at least s N^(-0.483153) with up to s N^0.4827 / 4 flips.\n\nAn affine permutation of row addresses in each Walsh column block gives sign-rank Ω(N^0.519591) on every square of side at least N/log(2N). This large-square bound permits N^1.463 sign flips in the square. Each original entry is computable in deterministic time polynomial in log(2N) without advice. The stated decimal powers have no logarithmic loss. Both families yield lower bounds for private-coin unbounded-error communication and for the wire count of a real threshold of ordinary majorities.\n\nFor fixed 0 < η ≤ 1, reducing the ordinary rank of a filled single-field square of side s ≥ ηN to r ≤ c_η s requires Ω_η(s²/(r+1)) complex edits even after c_η s² extra sign flips. A three-row encoding transfers rigidity from arbitrary sign inputs. With prescribed signs, dyadic magnitudes given by short exponent descriptions give real and complex rigidity (s−r)² on every square at every rank from 0 to s.\n\nThis revision raises both powers using a mixed moment over symmetric pairs and a singular-value cutoff. It extends the advice-free bound to large squares, gives a tradeoff between flips and sign-rank, and permits a constant fraction of flips in the ordinary rigidity estimate. Prescribing O(N^(47/24)/log(2N)) signs suffices to force sign-rank Ω_η(N^0.50122) on every square of side at least ηN for every completion.",
   "access_right": "open",
   "license": "cc-by-4.0",
   "keywords": [
@@ -30,5 +29,6 @@
     "dyadic rationals",
     "threshold circuits",
     "communication complexity"
-  ]
+  ],
+  "version": "3.3.1"
 }

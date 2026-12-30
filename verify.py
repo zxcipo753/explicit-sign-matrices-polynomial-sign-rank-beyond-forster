@@ -4,7 +4,8 @@
 No arguments run all finite checks. Indices start at zero. The field table
 uses the shifted interval in --cone and --filled and the unshifted rule in
 --entry, --search and --field. The Walsh query is --entry (alias --uniform).
-Use --table N for all shifted cone signs at order N.
+Use --hereditary for the large-square family, --prescribed or
+--prescribed-uniform for a partial table, and --table N for the shifted signs.
 The tests use integer and rational arithmetic and fixed reproducible samples.
 """
 
@@ -14,7 +15,6 @@ from fractions import Fraction as F
 from itertools import combinations, permutations, product
 from math import comb, isqrt
 from random import Random
-from typing import NamedTuple
 
 
 def check(ok, context="check failed"):
@@ -151,7 +151,7 @@ def powers():
             out.append(gain)
         check(" ".join(map(str, out)) == results and min(out) == out[0], "table")
         print(f"one-moment gains, short-interval exponent={beta}    {results}")
-    check(F(1, 73) < F(1, 72) < F(2, 141) < F("0.017813"), "Walsh gains")
+    check(F(1, 73) < F(1, 72) < F(2, 141) < F("0.019591"), "Walsh gains")
     for c in (F(1, 36), F(1, 14)):
         h, t = half + 3 * c, half + c
         if c == F(1, 36):
@@ -913,149 +913,76 @@ def cone_test(p):
 
 
 def exponent_checks():
-    flip_exponent = F(5167, 10000)
-    beta = 1 - flip_exponent
-    check(flip_exponent - F(31, 60) == F(1, 30000), "exponent checks 1")
-    check(flip_exponent < F("0.517813") < F("0.520930"), "exponent comparison")
-    main = [(F(5, 2), 0), (F(3), 1)]
-    data = [
-        ((F(2) - F(i + j, 2)) / 4, F(1, 2) - a / 8, F(1, 2) - b / 8, F(1, 4))
-        for (a, i), (b, j) in product(main, repeat=2)
-    ]
-    data.extend(
-        [
-            (F(1, 4), F(1, 4), F(0), F(1, 4)),
-            (F(1, 4), F(0), F(1, 4), F(1, 4)),
-            (F(-1), F(0), F(0), F(0)),
-            (F(1), F(1, 2), F(1, 2), F(0)),
-        ]
-    )
-    rows = []
-    for mu, d, e, theta in data:
-        a = d + theta
-        weight = [F(1, 2) - a, a, F(1, 2) - e, e]
-        check(min(weight) >= 0 and sum(weight) == 1, "exponent checks 13")
-        # Substitute RMS scales B^2, (L^3 v)^.5, B, L^.5 directly.
-        w = 2 * (1 - 2 * a) + (1 - 2 * e)
-        D = 3 - (theta + 3 * a + e)
-        check(D > 0 and D - 2 * e >= 0 and D - w == d + e, "exponent checks 14")
-        check(w - 2 * e == 1 + 2 * (1 - 2 * a) + 2 * (1 - 2 * e) - 2, "exponent checks 15")
-        check(D - 2 * e == 3 - theta - 3 * (a + e), "exponent checks 16")
-        if theta:
-            new_weight = [F(1, 4) - d, d, F(1, 2) - e, e, F(1, 4)]
-            check(min(new_weight) >= 0 and sum(new_weight) == 1, "exponent checks 17")
-            check(2 * (F(1, 2) - 2 * d) + (1 - 2 * e) == w, "exponent checks 18")
-            check(3 - (-F(1, 2) + 3 * d + e + F(6, 4)) == D, "exponent checks 19")
-        C = 30000 * (mu / 3 + w / 2 - beta * D)
-        rows.append((C, a, e, d, theta))
-    check(
-        [r[0] for r in rows]
-        == [
-            F(5, 4),
-            -F(4479, 16),
-            -F(3477, 16),
-            -F(997, 2),
-            -F(2495, 4),
-            -F(1493, 4),
-            -8497,
-            -4499,
-        ],
-        "exponent checks 3",
-    )
-
-    def cut(b):
-        return max((C + (1 - 2 * a) * b) / (1 - a) for C, a, _, _, _ in rows)
-
-    u = cut(0)
-    check(u == F(20, 9), "exponent checks 4")
-    six = max(C - 1002 * e + u * (a + e) for C, a, e, _, _ in rows)
-    bad = cut((u - 24) / 2)
-    tail = cut((u + 24) / 2 - 177)
-    check(six == -F(13337, 72) and six < -185, "exponent checks 5")
-    check(bad == -F(16, 81) and bad < 0, "exponent checks 6")
-    check(tail == -F(2770, 81) and tail < -34, "exponent checks 7")
-    check(max(six + 177, tail + 24) < -8, "exponent checks 8")
-    final = max(C - 2 + u * d if theta else C + u * a for C, a, _, d, theta in rows)
-    check(final == -F(1, 3), "exponent checks 9")
-    # Arbitrary extra flips contribute a ninth line in the weighted estimates.
-    new_C = 30000 * (F(4827, 10000) - beta)
-    check(new_C == -18, "exponent checks 10")
-    rows.append((new_C, F(1, 2), F(1, 2), F(1, 2), 0))
-    check(
-        cut(0) == u and cut((u - 24) / 2) == bad and cut((u + 24) / 2 - 177) == tail,
-        "exponent checks 11",
-    )
-    check(new_C - 501 + u < six and new_C + u / 2 < final, "exponent checks 12")
-    print(
-        "larger flip budget (0.4827), exponent =",
-        flip_exponent,
-        "sixth =",
-        six,
-        "bad =",
-        bad,
-        "tail =",
-        tail,
-        "closing =",
-        final,
-    )
+    """Table of normalized projection estimates and the two competing cutoffs."""
+    endpoint = F(169, 9996)
+    threshold = F(66, 169)
+    c = F(5, 4) - 1 / (48 * endpoint)
+    check(c == F(3, 169) and 22*c == threshold == F(6, 13) - 4*c)
+    check(16*c/5 < F(1, 16))
+    check(F(5, 4) - 1/(48*F(1, 60)) == 0)
+    gamma = F("0.4827")
+    delta = (F(1, 2) - gamma + F(1, 24))*F(2, 7)
+    check(delta == F(1769, 105000) < endpoint)
+    check(1 - F("0.483153") == F("0.516847") < F(1, 2) + delta)
+    check((F(1, 2)-gamma)/delta - 1 == 2*(F(5, 4) - 1/(48*delta)))
+    data = []
+    for x, y in product((F(5, 2), F(3)), repeat=2):
+        mu = 2 - F(int(x == 3)+int(y == 3), 2)
+        data.append((mu/12, F(1, 2)-x/8, F(1, 2)-y/8))
+    data += [(F(1, 12), F(1, 4), F(0)), (F(1, 12), F(0), F(1, 4))]
+    table = []
+    for idx, (lam, d, e) in enumerate(data):
+        w, D = 2*(F(1, 2)-2*d)+1-2*e, 3+F(1, 2)-F(6, 4)-3*d-e
+        w6, D6 = 2*(F(1, 2)-2*d)+3*(1-2*e)+2*e-2, 3+F(1, 2)-F(6, 4)-3*d-3*e
+        check(0 <= d <= F(1, 4) and 0 <= e <= F(1, 4))
+        check(D == 2-3*d-e and D6 == D-2*e > 0 and w6 == w-2*e)
+        cost = (D-w)/2-lam
+        check(cost == (d+e)/2-lam > 0)
+        table.append((D, cost))
+        power = D-cost/endpoint
+        if idx:
+            check(power < -F("0.4") and power-2*e < -F("0.78"))
+            check(power+(F(1, 2)+d)/16 < -F(1, 3))
+            check(power-2*e+(F(1, 2)+d+e)/16 < -F("0.7"))
+        else:
+            check(power == c and d == e == F(3, 16))
+            check(4*(1-d) == F(13, 4))
+            check((1-2*d-F(1, 2)) == F(1, 8))
+            check(1-d-F(1, 8) == F(11, 16))
+            check((c-2*e+4*c*(1-e-F(1, 4)))/(1-e) == 4*c-F(6, 13))
+            check((c-threshold/8+4*c*F(7, 16))*F(16, 11) == 4*c-2*threshold/11)
+    check(table == [(F(a, 16), F(1, b)) for a, b in
+                    ((20, 48), (21, 32), (23, 32), (24, 24), (20, 24), (28, 24))])
+    print("Sixth trace: open gain endpoint", endpoint, "cutoff", threshold,
+          "gain endpoint at flip exponent 0.4827:", delta)
 
 
 def trace_checks():
-    # One tight frame with non-tight column vectors. The projection has
-    # one large diagonal, so trimming J_* is tested non-vacuously.
-    s, L = 12, 6
-    U = [[1, 0], [0, 1]] * (s // 2)
-    V = [[F(3, 5), F(4, 5)]] * (s - 1) + [[F(4, 5), -F(3, 5)]]
-    check(gram(transpose(U)) == [[L, 0], [0, L]], "trace checks 1")
-    M = matmul(U, transpose(V))
-    X = [[abs(v) for v in row] for row in M]
-    check(rank(M) == 2 and all(dot(col, col) == L for col in transpose(M)), "trace checks 2")
-    Pi = [[F(i == j) if max(i, j) == s - 1 else F(1, s - 1) for j in range(s)] for i in range(s)]
-    check(tr(Pi) == 2 and matmul(Pi, Pi) == Pi and matmul(M, Pi) == M, "trace checks 3")
-    J = [j for j in range(s) if L * Pi[j][j] <= 4]
-    check(len(J) == s - 1, "trace checks 4")
-    Y, Z = gram(X), gram(transpose(X))
-    YY = matmul(Y, Y)
-    Vrow = [dot(row, row) for row in Y]
-    check(tr(YY) == sum(Vrow) == inner(Z, Z) >= s * L**3, "trace checks 5")
-    check(tr(matmul(YY, Y)) == inner(X, matmul(matmul(Y, X), Z)), "trace checks 6")
-    check(
-        tr(matmul(YY, Y))
-        == sum(
-            X[i][j] * dot(Y[i], [dot(row, Z[j]) for row in X])
-            for i, j in product(range(s), repeat=2)
-        ),
-        "trace checks 7",
-    )
-    restricted = gram([[row[j] for j in J] for row in X])
-    check(inner(restricted, restricted) >= F(9, 16) * s * L**3, "trace checks 8")
-    Mgram = gram(M)
-    for good in (set(range(s)), {1, 2, 5, 7, 8, 9}):
-        ys = [[Y[i][k] if k in good else 0 for k in range(s)] for i in range(s)]
-        total = 0
-        for y in ys:
-            q = sum(y[k] * y[l] * Y[k][l] ** 2 for k, l in product(good, repeat=2))
-            check(
-                sum(y[k] * y[l] * Mgram[k][l] ** 2 for k, l in product(good, repeat=2)) <= q,
-                "trace checks 12",
-            )
-            total += q
-        check(
-            total == sum(Y[k][l] ** 2 * YY[k][l] for k, l in product(good, repeat=2)),
-            "trace checks 9",
-        )
-        lhs = inner(ys, restricted)
-        check(
-            lhs >= inner(restricted, restricted) - sum(Vrow[k] for k in range(s) if k not in good),
-            "trace checks 10",
-        )
-        lam = F(23, 4)
-        tail = sum(Y[k][l] ** 2 for k, l in product(good, repeat=2) if Y[k][l] > lam)
-        check(
-            total <= lam * tr(matmul(YY, Y)) + max(Vrow[k] for k in good) * tail,
-            "trace checks 11",
-        )
-
+    """Exact pointwise Gram inequalities. No assumption of constant row energies."""
+    for n in (3, 4, 7, 9):
+        M = [[F((i+1)*(2*j+1)-3*(i-j)-4, 7) for j in range(n)] for i in range(n)]
+        X = [[abs(v) for v in row] for row in M]
+        Y = gram(X)
+        YY = matmul(Y, Y)
+        B = max(max(map(sum, X)), max(map(sum, transpose(X))))
+        V = max(dot(row, row) for row in Y)
+        check(rank(M)*tr(YY) >= normsq(M)**2)
+        for i, y in enumerate(Y):
+            y2 = dot(y, y)
+            z = [dot(col, y) for col in transpose(X)]
+            sib = [[x*x for x in row] for row in Y]
+            check(dot(z, z) == dot(YY[i], y) <= B*B*y2)
+            q = sum(y[j]*y[k]*sib[j][k] for j, k in product(range(n), repeat=2))
+            check(q <= V*y2)
+            for t in sorted(set(y)):
+                if not t:
+                    continue
+                cols = [[x if x > t else 0 for x in row] for row in Y]
+                high = max(dot(row, row) for row in cols)
+                check(q <= t*dot(z, z) + high*y2)
+                v = cols[i]
+                check(sum(v)*t <= dot(v, v) == dot(y, v))
+                check(sum(v[j]*v[k]*sib[j][k] for j, k in product(range(n), repeat=2)) <= q)
 
 # Transfer, completion and dyadic rigidity
 
@@ -1396,328 +1323,216 @@ def shifted_examples():
 # Balanced realizations, level tests, field geometry and Walsh exponents
 
 
-class Quad(NamedTuple):
-    """x + y sqrt(817), with rational coefficients."""
-
-    x: F
-    y: F = F(0)
-
-    def __add__(self, b):
-        b = quad(b)
-        return Quad(self.x + b.x, self.y + b.y)
-
-    __radd__ = __add__
-
-    def __neg__(self):
-        return Quad(-self.x, -self.y)
-
-    def __sub__(self, b):
-        return self + (-quad(b))
-
-    def __rsub__(self, b):
-        return quad(b) - self
-
-    def __mul__(self, b):
-        b = quad(b)
-        return Quad(self.x * b.x + 817 * self.y * b.y, self.x * b.y + self.y * b.x)
-
-    __rmul__ = __mul__
-
-    def __truediv__(self, b):
-        b = quad(b)
-        v = b.x * b.x - 817 * b.y * b.y
-        w = self * Quad(b.x, -b.y)
-        return Quad(w.x / v, w.y / v)
-
-    def __rtruediv__(self, b):
-        return quad(b) / self
-
-    def pos(self):
-        if self.y == 0:
-            return self.x > 0
-        if self.y > 0:
-            return self.x >= 0 or self.x * self.x < 817 * self.y * self.y
-        return self.x > 0 and self.x * self.x > 817 * self.y * self.y
-
-
-def quad(x):
-    return x if isinstance(x, Quad) else Quad(F(x))
-
-
-def equal(x, y):
-    check(quad(x) == quad(y), (x, y))
-
-
-def lt(*xs):
-    for index in range(1, len(xs)):
-        x, y = xs[index - 1], xs[index]
-        check((quad(y) - x).pos(), (x, y))
-
-
-def endpoint_checks():
-    u = (41 + Quad(F(0), F(1))) / 18
-    a = 4 * (u - 1) / (3 * u - 2)
-    b = 1 / (3 * u - 2)
-    c = 3 * a / 16
-    equal(9 * u * u - 41 * u + 24, 0)
-    equal(u * (2 + c + b), 9)
-    lt(F("3.86573"), u, F("3.86574"))
-    # Interpolation on entry moments followed by Schatten interpolation.
-    interp = 1 - (u - 2) / (4 * (u - 1))
-    equal(a * interp, 1)
-    equal(b * interp, 1 / (4 * (u - 1)))
-    lt(0, c, F(1, 4), c + b)
-    lt(0, 2 * (F(3, 4) - 2 * c - b))
-    lt(0, F(1, 4) - b / (2 + c))
-    equal(1 - 4 * c, b)
-    equal(1 - c - b, 3 * c)
-    lt(F("28.58321185"), Quad(F(0), F(1)), F("28.58321186"))
-    lt(-F("2.01"), -2, -(u - 2), 0, 2, F(10, 3), F(18, 5))
-    equal((4 * 2 + 2) * F(1, 3), F(10, 3))
-    equal((F(-2) - F(10, 3)) / 4, -F(4, 3))
-    # Tensor-square lower bound. Powers of s,L,H,beta,R.
-    lower = [4 * x - y - z for x, y, z in zip((1, 1, 1, 2, 0), (1, 1, 0, 0, 1), (2, 1, 1, 0, 0))]
-    check(lower == [1, 2, 3, 8, -1], "projection lower bound")
-    # The first two local ranges have max(H,J) >= tau^(-1/4).
-    lt(0, 1 - 2 * c - b)
-    lt(a * F("0.62036") + b * (u - 2) + (1 - 2 * c - b) / 4, F("1.048"), F("1.10"))
-    print("OK  exact interpolation, aggregate Gram scales, projection and flip costs")
-
-
-class Interval:
-    """Rational endpoints. Each operation rounds outwards to a fixed grid."""
-
-    grid = 10**26
-
-    def __init__(self, l, h=None):
-        h = l if h is None else h
-        check(l <= h)
-        self.l = F((l * self.grid) // 1, self.grid)
-        self.h = F(-((-h * self.grid) // 1), self.grid)
-
-    def __add__(self, t):
-        t = box(t)
-        return Interval(self.l + t.l, self.h + t.h)
-
-    __radd__ = __add__
-
-    def __neg__(self):
-        return Interval(-self.h, -self.l)
-
-    def __sub__(self, t):
-        return self + (-box(t))
-
-    def __rsub__(self, t):
-        return box(t) + (-self)
-
-    def __mul__(self, t):
-        t = box(t)
-        z = [x * y for x in (self.l, self.h) for y in (t.l, t.h)]
-        return Interval(min(z), max(z))
-
-    __rmul__ = __mul__
-
-    def __truediv__(self, t):
-        t = box(t)
-        check(t.l * t.h > 0)
-        return self * Interval(1 / t.h, 1 / t.l)
-
-    def __rtruediv__(self, t):
-        return box(t) / self
-
-    def __lt__(self, t):
-        return self.h < box(t).l
-
-    def __gt__(self, t):
-        return self.l > box(t).h
-
-    def encloses_zero(self):
-        check(self.l <= 0 <= self.h and self.h - self.l < F("0.00001"))
-
-    def bounds(self):
-        return (float(self.l), float(self.h))  # display only
-
-
-def box(x):
-    if isinstance(x, Interval):
-        return x
-    check(not isinstance(x, float))
-    return Interval(F(x))
-
-
-def shared_exponents():
-    base = 10**8
-    j = isqrt(817 * base**2)
-    check(j * j < 817 * base**2 < (j + 1) ** 2)
-    u = (41 + Interval(F(j, base), F(j + 1, base))) / 18
-    a = 4 * (u - 1) / (3 * u - 2)
-    b = 1 / (3 * u - 2)
-    c = 3 * a / 16
-    omega = F(1, 2) - c - b
-    k = F("0.62036")
-    check(F("3.86573") < u < F("3.86574") and 0 < c < F(1, 4) and omega > 0)
-
-    # The moment identities themselves are checked exactly in endpoint_checks.
-    # Interval residuals below test consistency with the isolated root.
-    def pars(g):
-        m = 2 - (1 + c) * g
-        w = u * m + g - 4
-        n = 8 + 3 * w
-        xi = 1 / (2 * n)
-        return m, w, n, xi
-
-    def phi(g):
-        return g * (1 - c - b) - F(1, 4) - pars(g)[3]
-
-    l, h = F("0.42359937"), F("0.42359939")
-    check(phi(l) < 0 < phi(h))
-    g = Interval(l, h)
-    m, w, n, xi = pars(g)
-    deriv = 1 - c - b + 3 * (1 - u * (1 + c)) / (2 * n * n)
-    check(deriv > 0 and m > 1 and w > 0 and n > 4)
-    check(F("0.03459") < xi < F("0.03460"))
-    C = F(1, 4) + xi
-    (C - g * (1 - c - b)).encloses_zero()
-    (C * n - 1 - F(3, 4) * (2 + w)).encloses_zero()
-    (n / 2 - 1 - F(3, 4) * (2 + w) - (F(3, 2) + 3 * w / 4)).encloses_zero()
-    lam = xi / (F(1, 4) - c)
-    p = (-2 - a * k) / (2 + c)
-    z = -a * k + b * p
-    f = -(1 + lam) / 2 - lam * (z + 2 * omega)
-    check((1 + lam) / 4 - (b * lam + 1) / (2 + c) > 0)
-    check(F("-0.4660") < f < F("-0.4658"))
-    check(f - (m - 1) / 4 - g * (a * k + b * (u - 2)) > -F(6, 5))
-    check(1 + 2 * c + a * k + b * (u - 2) < F(18, 5) * (1 - c - b))
-    tail = -4 * k / 3 + F(1, 6) + F(18, 5) * xi
-    light = -k + p / (2 * u) + 2 * (F(1, 8) + xi) - (1 - 2 / u) / 16
-    check(0 < 1 / (2 * u) < 1 and xi < F(3, 16))
-    check(tail < F("-0.53") < f and light < F("-0.49") < f)
-    v = (m + b * g) / (n - 1)
-    check(0 < v < 1)
-    final = (3 + 3 * w / 2 - 4 * k * (2 + w) + g * z + m * p) / (n - 1)
-    check(final < F("-0.46593") < F("-0.46591") < f)
-    print(
-        "OK  shared-column exponent. Upper",
-        final.bounds(),
-        "lower",
-        f.bounds(),
-        "strict gap",
-        (f - final).bounds(),
-    )
-    # Local sign bound, Walsh summation and deletion losses.
-    field_delta, walsh_delta = F("0.0209301"), F("0.01781305")
-    check(F("0.520930") == 1 - F("0.479070") < F(1, 2) + field_delta)
-    check(F("0.517813") < F(1, 2) + walsh_delta)
-    check(F("0.456") < F("0.4827") < F(1, 2))
-    check(F("0.035") + F(1, 4) + F(1, 2) < 1)
-    for theta, delta in [(F(0), field_delta), (F(21, 40), walsh_delta)]:
-        check(0 < delta <= F("0.021"))
-        check(F(1, 2) + F(18, 5) * delta < F("0.6"))
-        check(F("5.61") == F("2.01") + F(18, 5))
-
-        check(F(1, 2) + F(18, 5) * delta < 2 / (3 + theta))
-        check(3 * theta + F("5.61") * (3 + theta) * delta < 2)
-        check(F(1, 2) - F("3.01") * delta > 0)
-        decay = 1 / (16 * (3 + theta) * delta) - F(3, 8)
-        ray = (1 - theta) / (4 * (3 + theta) * delta) - F(1, 2)
-        check(decay > k and ray > F("1.39"))
-        if theta:
-            check(2 * F("1.39") > 1, "Walsh removal threshold")
+def mixed_exponents():
+    """Track the local inequality in the two orientations with exact rational powers."""
+    u, k, half = F(28, 9), F(3, 16), F(1, 2)
+    # beta H^(1/4) J (HJ)^(-k), followed by q <= W/(beta H^(1/4)J).
+    q = F(1, 4)
+    beta, h, j = 1 - q, F(1, 4) - k - q / 4, 1 - k - q
+    check(h == 0 and beta + 1 == u * j and 2 * j - beta == F(3, 8))
+    check(F(2, 3) * 2 + F(1, 3) * 8 == 4)
+    check(q * F(1, 3) == F(1, 12) and j / (1 - q) == F(3, 4))
+    # Exponents (J0, b, R, W) in the level comparison and the cutoff bound.
+    first = [4, 13, -F(5, 4), -1]
+    second = [3, 8, -1, 0]
+    powers = [x + F(5, 12) * y for x, y in zip(first, second)]
+    check(powers == [F(21, 4), F(21, 4) * u, -F(5, 3), -1])
+    w = F(3, 4) / powers[0]
+    K = 1 / ((1 - q) * (1 - w))
+    r = -powers[2] * w / (1 - w)
+    check((w, K, r) == (F(1, 7), F(14, 9), F(5, 18)))
+    # Divide the Gram estimate by R^(1/4), using R >=_* tau^(-2).
+    main = (F(3, 8) + 2 * q * (1 - r), 1 + q * K)
+    check(main == (F(53, 72), F(25, 18)))
+    decay = main[0] / main[1]
+    check(decay == F(53, 100))
+    check(F(3, 8) + 2 * q * (1 - q) == F(3, 4))
+    check(2 * (q - F(1, 12)) == F(1, 3))
+    check((F(3, 8) - q * F(3, 4) + half) * (1 - q) == F(33, 64) < decay)
+    check(F(3, 2) > half and F(10, 3) / 4 > half)  # projection tails
+    # With tau=N^delta the three N-exponents are affine in (delta,gamma).
+    # Check both endpoints and the intersection of the two error lines.
+    stop = F(25, 1086)
+    kink = (F(7, 12) - half) / (F(11, 2) - F(4, 3))
+    check(0 < kink < stop)
+    for delta in (F(0), kink, stop):
+        gamma = min(F(7, 12) - F(11, 2)*delta, half - F(4, 3)*delta)
+        lam, eps = -F(1, 48) + 2*k*delta, gamma - half + delta
+        z0 = main[0]*delta + main[1]*lam
+        z1 = F(3, 4)*delta + lam + eps/4
+        z2 = delta/3 + eps
+        check(z0 == F(181, 144)*delta - F(25, 864) <= 0)
+        check(z1 == F(11, 8)*delta + gamma/4 - F(7, 48) <= 0)
+        check(z2 == F(4, 3)*delta + gamma - half <= 0)
+        check(max(z1, z2) == 0)
+    check(gamma == F(248, 543))
+    for theta, gain, display in (
+        (F(0), F(25, 1086), "0.523020"),
+        (F(21, 40), F(500, 25521), "0.519591"),
+    ):
+        dim = 3 + theta
+        check(half + gain > F(display))
+        check((half + theta * k) / dim - 2 * k * (half - gain) == -decay * gain)
+        ray = (1 - theta) / (4 * dim * gain) - half
+        check((half + F(10, 3) * gain) * dim < 2)
+        check(3 * theta + F(16, 3) * dim * gain < 2)
+        if not theta:
+            eps = (half - F(248, 543)) / gain - 1
+            check(eps == F(22, 25) > F(1, 3))
+            check(decay + eps / 4 == F(3, 4))
+            check(main[1] * 2 * k == F(25, 48) and 2 * k + q == F(5, 8))
+            check(ray > 3 and F(7, 48) > gain)
+            check(F("0.523020") == 1 - F("0.476980"))
         else:
-            # Contribution of mask density, mixing error and trimmed flips.
-            mask = 1 / (3 * delta) - F(18, 5)
-            mixing = 1 / (6 * delta) - 1 - F("5.61") / 2
-            flips = (F(1, 2) - F("0.456")) / delta - 1
-            check(min(mask, mixing, flips) > F("1.10"))
-            check(ray > 3 and F(5, 16) * F("2.01") + F(3, 16) * F("3.6") < 3 - k)
-        check(5 * (u - 2) / 16 < F("1.39") - k)
-        check(max(F(5, 64) + F(3 * 18, 5 * 16), F(5 * 6, 5 * 16) + F(6, 16)) < F("1.39") - k)
-        for loss in (
-            F(1, 2) + F(18, 5) * F("0.035"),
-            F("2.01") / 4 + F(1, 2) - F(1, 8),
-            F(1, 4) + F("2.01") / 4,
-            F(1, 2),
-        ):
-            check(loss - F("1.39") < -F(".51"))
-        name = "Walsh" if theta else "field"
-        print("OK ", name, "leading decay", decay, "ray decay", ray)
-    print(
-        "OK  single field 0.520930, hereditary s N^(-0.479070), Walsh 0.517813 without logarithmic loss"
-    )
-    # Entries of a power vector use the order sigma, s, L, H, J, beta, P, Z, Phi.
-    gram = [1, 1, 1, 1, 0, 0, 0, 0, 0]
-    shared = [0, 1, 3, 0, 1, -u * m - g, m, g, 1]
-    den = [1, 1, 2, 1, 1, -2, 0, 0, 0]
-    expected = [-1, 0, 0, -1, -1, -w, m, g, 1]
-    for x, y, z0, t in zip(gram, shared, den, expected):
-        box(x + y - 2 * z0 - t).encloses_zero()
+            check(ray == F("1.2195"))
+            degree = half - (1+F(22, 25))*gain
+            check(degree == F(503, 1086) > F("0.463"))
+            for power in range(1, 6):
+                # rho >= 1/b^power, good density >= 1/(b log^2 b).
+                check(1 + power + 1 - (2*power+3) == -power-1)
+            check((half + F(10, 3) * gain) * dim == F(86563, 43440))
+            check(3 * theta + F(16, 3) * dim * gain == F(42209, 21720))
+        # Piecewise linear in log_tau H, log_tau J. Include diagonal endpoints.
+        corners = list(product((-2, F(10, 3)), (-1, 2))) + [(-1, -1), (2, 2)]
+        costs = []
+        for i0, j0 in corners:
+            i, j = sorted((F(i0), F(j0)))
+            costs.append(((3*i-5*j)/16, -5*i/16+5*j/48, (-5*i-j)/16))
+            check(ray - F(1, 2) > 0)
+            if not theta:
+                check((-5*i+3*j)/16 <= F(5, 4) and -3 <= i+j <= F(16, 3))
+        worst = tuple(map(max, zip(*costs)))
+        check(worst == (F(1, 8), F(5, 6), F(11, 16)))
+        check(min(ray - worst[0], 7*ray/6 - worst[1], ray - worst[2]) > decay)
+        print("Mixed moments: gain", gain, "ray decay", ray, "power without logs", display)
 
 
-def shared_columns():
-    """Verify the two orientations, sorting and capacity inequalities before
-    substituting estimates for signs. All computations use rational inputs."""
-    curves = ranks = families = 0
+def pair_tests():
+    """Ordered pairs, including diagonals, irregular batches and both orientations."""
+    rng = Random(586)
+    tests = 0
     for n in range(3, 10):
-        for flip in (False, True):
-            a = [
-                [F(1 + (7 * i * i + 3 * i * j + 5 * j * j + n) % 29, 32) for j in range(n)]
-                for i in range(n)
-            ]
-            if flip:
-                a = transpose(a)
-            for rho in map(F, ("1/2", "1/4", "1/8")):
-                f = [[min(F(1), x / rho) if x < 2 * rho else F(0) for x in row] for row in a]
-                for beta in map(F, ("1/2", "1/4", "1/8")):
-                    b = [[int(beta <= x < 2 * beta) for x in row] for row in a]
-                    u, v = gram(transpose(f)), gram(transpose(b))
-                    uv = matmul(f, transpose(b))
-                    check(normsq(uv) == inner(u, v))
-                    sorted_sum = 0
-                    for j in range(n):
-                        cu = sorted(range(n), key=u[j].__getitem__, reverse=True)
-                        cv = sorted(range(n), key=v[j].__getitem__, reverse=True)
-                        sorted_sum += sum(u[j][x] * v[j][y] for x, y in zip(cu, cv))
-                        check(sum(v[j]) <= max(map(sum, b)) * sum(transpose(b)[j]))
-                        for r in range(1, n + 1):
-                            top_u = sum(f[i][j] * a[i][l] for i in range(n) for l in cu[:r])
-                            top_v = sum(b[i][j] * a[i][l] for i in range(n) for l in cv[:r])
-                            check(r * rho * u[j][cu[r - 1]] <= top_u)
-                            check(r * beta * v[j][cv[r - 1]] <= top_v)
-                            ranks += 1
-                    check(inner(u, v) <= sorted_sum)
-                    curves += 1
-                    for size in (1, n // 2, n):
-                        G = [
-                            [int(i < size and (i - j) % n < size) for j in range(n)]
-                            for i in range(n)
-                        ]
-                        t = sum(
-                            f[i][j] * b[k][j]
-                            for i in range(n)
-                            for k in range(n)
-                            if G[i][k]
-                            for j in range(n)
-                        )
-                        check(t == inner(G, uv))
-                        check(t * t <= total(G) * inner(u, v))
-                        q = inner(
-                            G,
-                            matmul(
-                                f,
-                                transpose(
-                                    [[x * x * e for x, e in zip(row, br)] for row, br in zip(a, b)]
-                                ),
-                            ),
-                        )
-                        d = inner(G, matmul(f, transpose(a)))
-                        check(q <= 4 * beta**2 * t and q <= 2 * beta * d)
-                        families += 1
-    print(
-        "OK  common-column products, paired top-rank tests, centered families",
-        curves,
-        ranks,
-        families,
-    )
+        mat = [[F(rng.randrange(1, 65), 32) for _ in range(n)] for _ in range(n)]
+        for x in (mat, transpose(mat)):
+            for cut in range(1, n + 1):
+                pairs = [(i, k) for i in range(n) for k in range(n)
+                         if min(i, k) == 0 or (i + k) % n < cut]
+                size = (len(pairs) + n - 1) // n
+                rows = [[k for i, k in pairs if i == a] for a in range(n)]
+                batches = [(i, row[p:p+size]) for i, row in enumerate(rows)
+                           for p in range(0, len(row), size)]
+                check(len(batches) <= 2*n and sum(len(r) for _, r in batches) == len(pairs))
+                mixed = sum(x[i][j]**2 * x[k][j] for i, k in pairs for j in range(n))
+                check(mixed == sum(x[i][j] * x[k][j]**2 for i, k in pairs for j in range(n)))
+                levels = [F(1, 4), F(1, 2), F(1), F(2), F(4)]
+                corr = upper = 0
+                for b in levels:
+                    f = [[v/b if (v < b and (v >= b/2 or b == levels[0])) else 0
+                          for v in row] for row in x]
+                    q = sum(f[i][j]*x[k][j]**2 for i, r in batches for k in r for j in range(n))
+                    y = b*sum(f[i][j]*x[k][j] for i, k in pairs for j in range(n))
+                    check(b*q <= mixed)
+                    corr += y
+                    upper += b*y
+                    bad = {(k, (k+1) % n) for k in range(n)} | {(0, 0), (2, 0)}
+                    deg = max(max(sum(z[t] == a for z in bad) for a in range(n)) for t in (0, 1))
+                    hits = sum(f[i][j] for i, k in pairs for j in range(n) if (k, j) in bad)
+                    check(hits <= deg * min(len(pairs), total(f)))
+                    tests += 1
+                check(corr == sum(x[i][j]*x[k][j] for i, k in pairs for j in range(n)))
+                check(upper >= mixed)
+    print("Reversed row pairs, irregular batches and degree costs:", tests)
+
+
+def masked_levels():
+    """Choose individual heavy levels. Compare both scalar sums by exact histograms."""
+    full = partial = 0
+    for p in (5, 7, 11, 13):
+        nu = parameters((p-1)*p*p)[1]
+        pts = [lift(label(i, p), nu, p) for i in range((p-1)*p*p)]
+        rays = [lift((1, k, k*k % p), nu, p) for k in range(4)]
+        forms = [[pairing(v, y, nu, p) for y in pts] for v in rays]
+        for K in (1, 3, 7):
+            for a in (2, 3, 5, 9):
+                mass = [K if (v == 1 or w == 2) else int(i % 7 == 0)
+                        for i, (v, w) in enumerate(zip(forms[0], forms[1]))]
+                t = sum(mass)
+                levels = [Counter() for _ in rays]
+                for k, f in enumerate(forms):
+                    for i, v in enumerate(f):
+                        levels[k][v] += mass[i]
+                heavy = [{v for v, w in h.items() if a*w > t} for h in levels]
+                b = sum(map(len, heavy))
+                B = sum(h[v] for h, ss in zip(levels, heavy) for v in ss)
+                check(B*B <= t*(B+2*p*K*b*b))
+                for k, v in enumerate(forms):
+                    if heavy[k] and any(i not in heavy[k] and j for i, j in levels[k].items()):
+                        partial += 1
+                    for l in range(k):
+                        hist = Counter()
+                        for j, z in enumerate(mass):
+                            if v[j] not in heavy[k] and forms[l][j] not in heavy[l]:
+                                hist[v[j], forms[l][j]] += (z if j % 2 else z//2)
+                        check(max(hist.values(), default=0) <= 2*p*K)
+                        sq = sum(r*r for r in hist.values())
+                        check(p*p*sq <= 2*p**3*K*t)
+                        # Direct orthogonality sum over all two-frequency differences.
+                        if p == 5 and K == 3:
+                            acc = 0
+                            for c, d in product(range(p), repeat=2):
+                                counts = Counter()
+                                for (u, w), z in hist.items():
+                                    counts[(c*u-d*w) % p] += z
+                                acc += p*sum(z*z for z in counts.values()) - sum(counts.values())**2
+                            check(acc == (p-1)*p*p*sq)
+                            full += 1
+    check(partial > 0 and full > 0)
+    print("Level masks with partially retained rays and joint-fiber tests:", partial, full)
+
+
+def boundary_levels():
+    """An actual block with a=8 and two different partially erased rays."""
+    P, K, m = sizes(10)
+    p = 1021
+    nu = nonsquare_test(p, p-1)
+    check(is_prime(p) and P-K <= p < P and nu <= (10).bit_length()**2)
+    # The row rays through (0,0) and (1,0) see levels 1 and 2.
+    # Solve for the first coordinate, using only labels below m.
+    roots = defaultdict(list)
+    for x in range(p):
+        roots[x*x % p].append(x)
+    target = 8**3 * P
+    labels = set()
+    for b in range(1, 81):
+        inv_b = pow(b, -1, p)
+        for y in range(p):
+            for shift, level in ((0, 1), (1, 2)):
+                for x in roots[(nu*y*y + level*inv_b) % p]:
+                    labels.add((b-1)*p*p + y*p + (x+shift) % p)
+    check(len(labels) < target and max(labels) < m)
+    for i in range(target):
+        if len(labels) == target:
+            break
+        labels.add(i)
+    pairs = Counter()
+    for i in labels:
+        b, x, y = label(i, p)
+        u = b*(x*x-nu*y*y) % p
+        pairs[u, (u + b*(1-2*x)) % p] += 1
+    check(sum(pairs.values()) == target and max(pairs.values()) <= 2*P)
+    for z in (1, K):
+        mass = z * target
+        towers = [Counter(), Counter()]
+        for (u, w), size in pairs.items():
+            towers[0][u] += z*size
+            towers[1][w] += z*size
+        heavy = [{i for i, n in h.items() if 8*n > mass} for h in towers]
+        check(heavy == [{1}, {2}])
+        B = towers[0][1] + towers[1][2]
+        check(B*B <= mass*(B + 8*P*z) and B <= 2*mass)
+        keep = [z*n for (u, w), n in pairs.items() if u != 1 and w != 2]
+        check(0 < sum(keep) < mass and p*p*sum(n*n for n in keep) <= 2*P**3*z*mass)
+    print("Heavy levels at the cutoff a=8 with unit weights and full Walsh multiplicity OK")
 
 
 def weighted_rays():
@@ -1819,7 +1634,7 @@ def uniform_checks():
     # tables on the active rows. No roots or numerical SVDs are needed.
     cases = 0
     for w in (2, 4, 8):
-        for cut, mode in product(range(1, 8), ("full", "rows", "columns")):
+        for cut, mode in product(range(1, 8), ("full", "rows", "columns", "cells")):
             inner = [
                 [
                     [walsh(i + 3 * x, y + cut) * value(7, 3, i + x, 2 * y + cut) for y in range(7)]
@@ -1839,6 +1654,12 @@ def uniform_checks():
                     for row in rows:
                         for y in range(7):
                             if (i + y + cut) % 3 == 0 or (i + cut) % 5 == 0:
+                                row[y] = 0
+            if mode == "cells":
+                for i, rows in enumerate(inner):
+                    for x, row in enumerate(rows):
+                        for y in range(7):
+                            if (i + x//2 + y + cut) % 3 == 0:
                                 row[y] = 0
             js = [[j for j in range(w) if (2 * j + 3 * y + cut) % 7 < cut] for y in range(7)]
             t = sum(map(len, js))
@@ -1877,6 +1698,9 @@ def uniform_checks():
 
 
 def mask_tests():
+    # The two upper-half supports need not have the same size after truncation.
+    check([sum(inc(i, j, 5, e) for i in range(9) for j in range(19))
+           for e in (0, 1)] == [25, 29])
     pairs = design = 0
     for p in (3, 5, 7):
         n = p * p * (p - 1)
@@ -2238,6 +2062,28 @@ def cutoff():
         for g, vec in ((ff, h), (gg, v)):
             a = scale(make(vec, vec, [x * x for x in ratios]), lam2 / L)
             check(256 * total(epow(a, 4)) >= lam2**2 * total(epow(g, 4)))
+        # Retain a second projection at the scale of each entry level.
+        Rsum = max(total(epow(scale(gram(a), lam2/L), 4)) for a in (m, transpose(m)))
+        for b in sorted({abs(z) for row in m for z in row}):
+            E = [[int(b <= abs(z) < 2*b) for z in row] for row in m]
+            size = total(E)
+            J0 = size/(n*L)
+            sig2 = b*b*lam2*J0/4
+            selected = [int(lam2*u*u >= sig2*L*L) for u in ratios]
+            mp = make(h, v, [u*a for a, u in zip(selected, ratios)])
+            Ap = scale(gram(mp), lam2/L)
+            Bp = scale(make(v, v, selected), L)
+            G = epow(Bp, 2)
+            check(matmul(mp, Bp) == scale(mp, L))
+            check(inner(E, epow(mp, 2)) >= size*b*b/4)
+            check(total(G) <= n*L and sig2**4*normsq(G) <= Rsum)
+            check(total(epow(Ap, 4)) <= Rsum)
+            Y = inner(gram(transpose(E)), G)
+            check(Y == normsq(matmul(E, scale(tsq(Bp), 1/L))))
+            lhs = lam2*inner(E, epow(mp, 2))
+            check(lhs**4 <= Rsum*size*tr(G)*Y)
+            ab = [[abs(x) for x in row] for row in m]
+            check(b**3*Y <= inner(G, matmul(transpose(epow(m, 2)), ab)))
         cases += 1
     print("OK  exact singular-value cutoff examples:", cases)
 
@@ -2267,10 +2113,223 @@ def circuits():
     print("OK  literal-count tables and strict tie shifts:", n)
 
 
+# Binary shifts for the hereditary entry rule and sparse prescriptions.
+
+
+def poly_rem(a, f):
+    while a and a.bit_length() >= f.bit_length():
+        a ^= f << (a.bit_length() - f.bit_length())
+    return a
+
+
+def binary_mul(a, b, modulus):
+    acc = 0
+    high = 1 << (modulus.bit_length() - 1)
+    while b:
+        if b & 1:
+            acc ^= a
+        b >>= 1
+        a <<= 1
+        if a >= high:
+            a ^= modulus
+    return acc
+
+
+def binary_modulus(t):
+    """First monic irreducible in bit order, by the Frobenius gcd test."""
+    check(t >= 1)
+    for f in range(1 << t, 2 << t):
+        power = 2
+        for _ in range(t // 2):
+            power = binary_mul(power, power, f)
+            a, b = f, power ^ 2
+            while b:
+                a, b = b, poly_rem(a, b)
+            if a != 1:
+                break
+        else:
+            return f
+    raise ArithmeticError("missing irreducible")
+
+
+def translation(d, x, y, modulus):
+    beta = 0
+    for j in range(d):
+        beta |= (y & 1) << j
+        y = binary_mul(y, x, modulus)
+    return beta
+
+
+def permute_address(z, w, d, t, modulus):
+    q = 1 << t
+    block, seed = divmod(w, q*q)
+    a = block + 1
+    x, y = divmod(seed, q)
+    result = translation(d, x, y, modulus)
+    for i in range(0, d, t):
+        result ^= binary_mul((z >> i) & (q-1), a, modulus) << i
+    return result
+
+
+def hereditary_parameters(n):
+    check(n > 0, "positive order")
+    chosen = None
+    for k in range(5, n.bit_length()+1):
+        _, K, m = sizes(k)
+        M = K*m
+        b = M.bit_length()-1
+        t = 5*(b-1).bit_length()
+        d = t*((b+t-1)//t)
+        D = 1 << (3*t-1)
+        if D*M > n:
+            break
+        chosen = M, D, d, t
+    return chosen
+
+
+def hereditary_entry(n, i, j):
+    """Address rule for V_N. The small-order fallback is U_N."""
+    check(0 <= i < n and 0 <= j < n, "hereditary indices")
+    param = hereditary_parameters(n)
+    if param is None:
+        return uniform_entry(n, i, j)
+    M, D, d, t = param
+    w, c = divmod(j % (D*M), M)
+    addr = permute_address(i % (1 << d), w, d, t, binary_modulus(t))
+    return uniform_entry(M, addr % M, c)
+
+
+def prescription_parameters(n, num, den):
+    check(n > 0 and 0 <= num < den, "order and rational sparsity")
+    b = n.bit_length()
+    l = (b-1).bit_length()
+    d = (num*b+den-1)//den + 5*l
+    m = 1 << d
+    return d, 2*l, m, (n+m-1)//m
+
+
+def prescribed_entry(n, num, den, i, j, uniform=False):
+    """Zero denotes a free sign. Group by low bits and order locally by high bits."""
+    check(0 <= i < n and 0 <= j < n, "prescription indices")
+    d, t, m, order = prescription_parameters(n, num, den)
+    if not t or m > n:
+        return 0
+    mod = binary_modulus(t)
+    target = (i ^ j) % m
+    rule = hereditary_entry if uniform else cone_entry
+    if target == 0:
+        return rule(order, i//m, j//m)
+    # For a fixed x the map on y is binary linear. Test membership in its image.
+    for x in range(1 << t):
+        basis = {}
+        for j0 in range(t):
+            mask = translation(d, x, 1 << j0, mod)
+            while mask and mask.bit_length() in basis:
+                mask ^= basis[mask.bit_length()]
+            if mask:
+                basis[mask.bit_length()] = mask
+        rest = target
+        while rest and rest.bit_length() in basis:
+            rest ^= basis[rest.bit_length()]
+        if not rest:
+            return rule(order, i//m, j//m)
+    return 0
+
+
+def sampler_checks():
+    """Compute intersection variances directly, without the Fourier argument."""
+    for t in range(1, 10):
+        for f in range(1 << t, 2 << t):
+            if all(poly_rem(f, g) for g in range(2, 2 << (t//2))):
+                break
+        check(f == binary_modulus(t))
+    rng = Random(618)
+    tests = 0
+    for t, d in ((2, 2), (2, 4), (3, 3), (3, 6), (4, 4)):
+        q, Q = 1 << t, 1 << d
+        mod = binary_modulus(t)
+        D = q**3//2
+        shifts = [translation(d, x, y, mod) for x, y in product(range(q), repeat=2)]
+        for mask in range(1, Q):
+            bias = sum(walsh(mask, v) for v in shifts)
+            check(abs(bias) <= (d-1)*q)
+        perms = [[permute_address(z, w, d, t, mod) for z in range(Q)] for w in range(D)]
+        check(all(sorted(perm) == list(range(Q)) for perm in perms))
+        for a in range(1, q//2+1):
+            for b in range(1, a):
+                diffs = {perms[(a-1)*q*q][i] ^ perms[(b-1)*q*q][i] for i in range(Q)}
+                check(len(diffs) == Q)
+        if Q == 4:
+            sets = [tuple(i for i in range(Q) if (a >> i) & 1) for a in range(1 << Q)]
+            pairs = product(sets, repeat=2)
+        else:
+            sets = [rng.sample(range(Q), rng.randrange(1, Q+1)) for i in range(26)]
+            pairs = zip(sets, reversed(sets))
+        for R, G in pairs:
+            cells = len(R)*len(G)
+            G = set(G)
+            hits = [sum(row[z] in G for z in R) for row in perms]
+            variance = sum((Q*z - cells)**2 for z in hits)
+            check(q*variance <= (d+1)*D*cells*Q*Q)
+            check(q*cells*sum(2*Q*z < cells for z in hits) <= 4*(d+1)*D*Q*Q)
+            tests += 1
+    # Independent cyclic addressing and first full layout.
+    start = 1 << 74
+    check(hereditary_parameters(start-1) is None)
+    check(hereditary_parameters(start) == (1 << 15, 1 << 59, 20, 20))
+    for n in (1, 18, 32768, start-1, start, start+513, start*2+20, 1 << 256):
+        params = hereditary_parameters(n)
+        for i, j in ((0, 0), (n-1, n-1), (n//2, n//3), (n//3, n//2)):
+            real = hereditary_entry(n, i, j)
+            if not params:
+                check(real == uniform_entry(n, i, j))
+                continue
+            M, D, d, t = params
+            q, mod = 1 << t, binary_modulus(t)
+            check(M <= 1 << d < M*q <= M*D <= n)
+            # Multiply as polynomials first, then reduce by long division.
+            def mult(a, b):
+                acc = 0
+                for r in range(t):
+                    if (a >> r) & 1:
+                        acc ^= b << r
+                return poly_rem(acc, mod)
+            a = 1 + ((j//M) % D)//(q*q)
+            x, y = (j//(M*q)) % q, (j//M) % q
+            power = 1
+            row = 0
+            for h in range(d):
+                if h % t == 0:
+                    row ^= mult(a, (i >> h) % q) << h
+                row ^= (mult(y, power) & 1) << h
+                power = mult(power, x)
+            check(real == uniform_entry(M, row % M, j % M))
+    n = (1 << 30) + 17
+    d, t, m, order = prescription_parameters(n, 1, 24)
+    check(d == 27 and t == 10 and m < n and d > 2*t)
+    check(prescribed_entry(n, 1, 24, 2*m+5, m+5) == cone_entry(order, 2, 1))
+    check(prescribed_entry(n, 1, 24, 2*m+5, m+4) == cone_entry(order, 2, 1))
+    check(prescribed_entry(n, 1, 24, 2*m+5, m+4, True) == hereditary_entry(order, 2, 1))
+    # A sequence zero for its first t terms stays zero by the field recurrence.
+    check(prescribed_entry(n, 1, 24, 0, 1 << t) == 0)
+    check(prescribed_entry(1 << 12, 0, 1, 0, 1) == 0)  # small order fallback
+    check(F(23, 24)*(F(1, 2)+F(25, 1086)) > F("0.50122"))
+    # Reflecting the upper triangle leaves a strictly separated square.
+    for n in range(2, 10):
+        for s in range(2, n+1):
+            k = s//2
+            for I, J in product(combinations(range(n), s), repeat=2):
+                check(I[k-1] < J[-k] or J[k-1] < I[-k])
+    print("Affine maps, translation bias, variances, entries and sparse blocks OK", tests)
+
+
+
 def run_checks():
-    endpoint_checks()
-    shared_exponents()
-    shared_columns()
+    sampler_checks()
+    mixed_exponents()
+    pair_tests()
+    masked_levels()
+    boundary_levels()
     weighted_rays()
     uniform_checks()
     rational_tests()
@@ -2315,6 +2374,10 @@ def main():
         ("cone", cone_entry, "shifted field table S with prime search"),
         ("filled", lambda n, i, j: cone_entry(n, i, j, True), "sheared filling T^1"),
         ("entry", uniform_entry, "advice-free Walsh algorithm"),
+        ("hereditary", hereditary_entry, "affine Walsh address rule for large squares"),
+        ("prescribed", prescribed_entry, "sparse prescription with sigma=NUM/DEN, 0 if free"),
+        ("prescribed-uniform", lambda *a: prescribed_entry(*a, uniform=True),
+         "advice-free sparse prescription with sigma=NUM/DEN, 0 if free"),
         ("search", search_entry, "unshifted single-prime table with Bertrand search"),
         ("field", field_entry, "unshifted table with supplied odd prime and nonsquare"),
         (
@@ -2325,6 +2388,8 @@ def main():
     ]
     for name, _, description in commands:
         labels = ("P", "NU", "ROW", "COL") if name == "field" else ("N", "ROW", "COL")
+        if name.startswith("prescribed"):
+            labels = ("N", "NUM", "DEN", "ROW", "COL")
         group.add_argument(
             *(["--entry", "--uniform"] if name == "entry" else ["--" + name]),
             nargs=len(labels),
@@ -2341,7 +2406,7 @@ def main():
             print(" ".join(map(str, row)))
         return
     for name, fn, _ in commands:
-        values = getattr(args, name)
+        values = getattr(args, name.replace("-", "_"))
         if values is not None:
             try:
                 result = fn(*values)
